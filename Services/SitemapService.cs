@@ -1,6 +1,7 @@
 using System.Xml.Linq;
 using personal_website_blazor.Interfaces;
 using personal_website_blazor.Models;
+using personal_website_blazor.Utilities;
 
 namespace personal_website_blazor.Services;
 
@@ -33,7 +34,8 @@ public class SitemapService : ISitemapService
             ("rss.xml", "monthly", "0.4"),
             ("support", "yearly", "0.3"),
             ("readme", "weekly", "0.5"),
-            ("about", "monthly", "0.6"),
+            (ProfileUrls.EnglishPath.TrimStart('/'), "monthly", "0.6"),
+            (ProfileUrls.TurkishPath.TrimStart('/'), "monthly", "0.6"),
             ("timeline", "monthly", "0.5"),
             ("skills", "monthly", "0.5"),
             ("cv", "monthly", "0.5"),

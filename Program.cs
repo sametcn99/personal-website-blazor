@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Localization;
@@ -9,10 +10,11 @@ using personal_website_blazor.Interfaces;
 using personal_website_blazor.Middleware;
 using personal_website_blazor.Models;
 using personal_website_blazor.Services;
+using personal_website_blazor.Utilities;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ── Localization (UI chrome only — content stays as authored) ──────────
+// ── Localization ───────────────────────────────────────────────────────
 var supportedUiCultures = new[] { "en", "tr" };
 
 // ── Configuration ──────────────────────────────────────────────────────
@@ -65,10 +67,13 @@ builder.Services.Configure<RequestLocalizationOptions>(options =>
         .AddSupportedCultures(supportedUiCultures)
         .AddSupportedUICultures(supportedUiCultures);
     options.ApplyCurrentCultureToResponseHeaders = true;
-    // Cookie wins once the user has explicitly picked a language (set via /set-language);
-    // until then, fall back to the browser's Accept-Language header on first visit.
+    // Profile URLs select their own language. Other pages respect the user's saved preference.
     options.RequestCultureProviders = new List<IRequestCultureProvider>
     {
+        new CustomRequestCultureProvider(context => Task.FromResult(
+            ProfileUrls.LanguageForPath(context.Request.Path.Value) is { } language
+                ? new ProviderCultureResult(language)
+                : null)),
         new CookieRequestCultureProvider(),
         new AcceptLanguageHeaderRequestCultureProvider(),
     };
@@ -325,10 +330,14 @@ app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 // Blazor Server negotiates its culture once when the SignalR circuit starts,
 // so switching the UI language requires setting the cookie and doing a full
 // navigation rather than an in-place interactive update.
-app.MapGet("/set-language/{culture}", (string culture, string? returnUrl, HttpContext context) =>
+app.MapGet("/set-language/{culture}", SetLanguage);
+app.MapPost("/set-language", ([FromForm] string culture, [FromForm] string? returnUrl, HttpContext context) =>
+    SetLanguage(culture, returnUrl, context));
+
+IResult SetLanguage(string culture, string? returnUrl, HttpContext context)
 {
-    var culturesById = new HashSet<string>(supportedUiCultures, StringComparer.OrdinalIgnoreCase);
-    var targetCulture = culturesById.Contains(culture) ? culture : supportedUiCultures[0];
+    var targetCulture = supportedUiCultures.FirstOrDefault(
+        supported => string.Equals(supported, culture, StringComparison.OrdinalIgnoreCase)) ?? supportedUiCultures[0];
 
     context.Response.Cookies.Append(
         CookieRequestCultureProvider.DefaultCookieName,
@@ -340,9 +349,18 @@ app.MapGet("/set-language/{culture}", (string culture, string? returnUrl, HttpCo
             SameSite = SameSiteMode.Lax,
         });
 
+    context.Response.Headers.CacheControl = "no-store";
     var target = IsSafeLocalReturnUrl(returnUrl) ? returnUrl! : "/";
+    var suffixIndex = target.IndexOfAny(['?', '#']);
+    var path = suffixIndex < 0 ? target : target[..suffixIndex];
+    if (ProfileUrls.LanguageForPath(path) is not null)
+    {
+        var suffix = suffixIndex < 0 ? string.Empty : target[suffixIndex..];
+        target = ProfileUrls.ForLanguage(targetCulture) + suffix;
+    }
+
     return Results.LocalRedirect(target);
-});
+}
 
 // ── Razor Components ──────────────────────────────────────────────────
 app.MapStaticAssets();
@@ -380,7 +398,8 @@ static bool IsSafeLocalReturnUrl(string? url) =>
     !string.IsNullOrWhiteSpace(url)
     && url.StartsWith('/')
     && !url.StartsWith("//", StringComparison.Ordinal)
-    && !url.StartsWith("/\\", StringComparison.Ordinal);
+    && !url.StartsWith("/\\", StringComparison.Ordinal)
+    && !url.Any(char.IsControl);
 
 static bool IsStaticExtension(string ext)
     => ext.Equals(".css", StringComparison.OrdinalIgnoreCase)

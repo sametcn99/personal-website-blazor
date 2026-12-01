@@ -1,0 +1,144 @@
+using System.Net;
+using System.Text.Json;
+using System.Xml.Linq;
+using HtmlAgilityPack;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Xunit;
+
+namespace personal_website_blazor.IntegrationTests;
+
+public sealed class ProfileNavigationTests : IClassFixture<WebApplicationFactory<Program>>
+{
+    private const string PersonId = "https://sametcc.me/#samet-can-cincik";
+    private readonly HttpClient _client;
+
+    public ProfileNavigationTests(WebApplicationFactory<Program> factory)
+    {
+        _client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+    }
+
+    [Theory]
+    [InlineData("/about", "en", "tr", "Software Developer", "Led the redesign")]
+    [InlineData("/tr/about", "tr", "en", "Yazılım Geliştirici", "yeniden tasarım ve geliştirme sürecini yönettim")]
+    public async Task ProfileRoute_PinsLanguageAndPublishesReciprocalMetadata(
+        string path, string language, string browserLanguage, string title, string experience)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, $"{path}?source=test");
+        request.Headers.AcceptLanguage.ParseAdd(browserLanguage);
+        request.Headers.Add("Cookie", $".AspNetCore.Culture=c%3D{browserLanguage}%7Cuic%3D{browserLanguage}");
+
+        using var response = await _client.SendAsync(request);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(language, Assert.Single(response.Content.Headers.ContentLanguage));
+
+        var document = await ReadHtmlAsync(response);
+        Assert.Equal(language, document.DocumentNode.SelectSingleNode("//html").GetAttributeValue("lang", ""));
+        Assert.Equal($"https://sametcc.me{path}", GetHeadLink(document, "rel='canonical'"));
+        Assert.Equal("https://sametcc.me/about", GetHeadLink(document, "rel='alternate' and @hreflang='en'"));
+        Assert.Equal("https://sametcc.me/tr/about", GetHeadLink(document, "rel='alternate' and @hreflang='tr'"));
+        Assert.NotNull(document.DocumentNode.SelectSingleNode($"//footer//a[@href='{path}']"));
+
+        var profile = HtmlEntity.DeEntitize(document.DocumentNode.SelectSingleNode("//article").InnerText);
+        Assert.Contains(title, profile);
+        Assert.Contains(experience, profile);
+
+        using var schema = ReadSchema(document);
+        Assert.Equal(PersonId, schema.RootElement.GetProperty("mainEntity").GetProperty("@id").GetString());
+    }
+
+    [Fact]
+    public async Task Sitemap_ContainsBothProfileUrlsWithoutLanguageActions()
+    {
+        using var response = await _client.GetAsync("/sitemap.xml");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var urls = XDocument.Parse(await response.Content.ReadAsStringAsync())
+            .Descendants(XName.Get("loc", "http://www.sitemaps.org/schemas/sitemap/0.9"))
+            .Select(node => new Uri(node.Value).AbsolutePath)
+            .ToArray();
+        Assert.Single(urls, url => url == "/about");
+        Assert.Single(urls, url => url == "/tr/about");
+        Assert.DoesNotContain(urls, url => url.StartsWith("/set-language", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("/", "/about")]
+    [InlineData("/blog/hype-driven-development", "/about")]
+    [InlineData("/blog/projeler-icin-ortak-developer-ve-ai-dokumantasyonu", "/tr/about")]
+    [InlineData("/project/repotruck", "/about")]
+    public async Task PublishedPage_LinksTheNamedAuthorAndUsesTheirSharedPersonId(string path, string profilePath)
+    {
+        using var response = await _client.GetAsync(path);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var document = await ReadHtmlAsync(response);
+        var selector = path == "/"
+            ? "//section[contains(@class,'home-intro')]//p/a"
+            : "//header//a[@rel='author']";
+        var authorLink = document.DocumentNode.SelectSingleNode(selector);
+        Assert.Equal(profilePath, authorLink.GetAttributeValue("href", ""));
+        Assert.Equal("Samet Can Cıncık", HtmlEntity.DeEntitize(authorLink.InnerText));
+
+        using var schema = ReadSchema(document);
+        var person = path == "/" ? schema.RootElement : schema.RootElement.GetProperty("author");
+        Assert.Equal(PersonId, person.GetProperty("@id").GetString());
+    }
+
+    [Fact]
+    public async Task LanguageForm_UsesPostAndReturnsToLocalizedProfileWithQueryAndFragment()
+    {
+        using var page = await _client.GetAsync("/about?source=test");
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+
+        var document = await ReadHtmlAsync(page);
+        Assert.Null(document.DocumentNode.SelectSingleNode("//a[starts-with(@href,'/set-language')]"));
+        var form = document.DocumentNode.SelectSingleNode("//form[@action='/set-language' and @method='post']");
+        Assert.Equal("/about?source=test", form.SelectSingleNode("input[@name='returnUrl']").GetAttributeValue("value", ""));
+        Assert.NotNull(form.SelectSingleNode("button[@type='submit' and @name='culture' and @value='tr']"));
+        Assert.NotNull(form.SelectSingleNode("button[@type='submit' and @name='culture' and @value='en']"));
+        var token = form.SelectSingleNode("input[@name='__RequestVerificationToken']").GetAttributeValue("value", "");
+
+        using var request = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["culture"] = "tr",
+            ["returnUrl"] = "/about?source=test#experience",
+            ["__RequestVerificationToken"] = token,
+        });
+        using var response = await _client.PostAsync("/set-language", request);
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal("/tr/about?source=test#experience", response.Headers.Location?.OriginalString);
+        Assert.Contains(response.Headers.GetValues("Set-Cookie"), header => header.StartsWith(".AspNetCore.Culture="));
+
+        using var home = await _client.GetAsync("/");
+        Assert.Equal("tr", Assert.Single(home.Content.Headers.ContentLanguage));
+    }
+
+    [Fact]
+    public async Task LanguageEndpoint_RejectsMissingTokenAndKeepsLegacyRedirectsWorking()
+    {
+        using var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["culture"] = "tr" });
+        using var rejected = await _client.PostAsync("/set-language", form);
+        Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
+
+        using var legacy = await _client.GetAsync("/set-language/en?returnUrl=%2Fskills");
+        Assert.Equal(HttpStatusCode.Redirect, legacy.StatusCode);
+        Assert.Equal("/skills", legacy.Headers.Location?.OriginalString);
+    }
+
+    private static async Task<HtmlDocument> ReadHtmlAsync(HttpResponseMessage response)
+    {
+        var document = new HtmlDocument();
+        document.LoadHtml(await response.Content.ReadAsStringAsync());
+        return document;
+    }
+
+    private static string GetHeadLink(HtmlDocument document, string condition) =>
+        document.DocumentNode.SelectSingleNode($"//head/link[@{condition}]").GetAttributeValue("href", "");
+
+    private static JsonDocument ReadSchema(HtmlDocument document)
+    {
+        var script = document.DocumentNode.SelectNodes("//head/script[@type]").Single(node =>
+            HtmlEntity.DeEntitize(node.GetAttributeValue("type", "")) == "application/ld+json");
+        return JsonDocument.Parse(script.InnerText);
+    }
+}

@@ -1,3 +1,4 @@
+@using System.Globalization
 @inject IJSRuntime JS
 @inject NavigationManager Navigation
 @inject IStringLocalizer<SharedResources> Localizer
@@ -60,7 +61,7 @@
             </div>
             <div class="footer-link-group">
                 <p>@Localizer["Footer_ProfileAndWork"]</p>
-                <a href="/about">@Localizer["Footer_About"]</a>
+                <a href="@ProfileUrls.ForLanguage(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)" target="_top">@Localizer["Footer_About"]</a>
                 <a href="/timeline">@Localizer["Footer_Timeline"]</a>
                 <a href="/skills">@Localizer["Footer_Skills"]</a>
                 <a href="/readme">@Localizer["Footer_GitHubReadme"]</a>

@@ -153,7 +153,8 @@ This website is optimized for AI agents. Consult multiple sources together (prof
   <data name="NotFound_ReturnHome" xml:space="preserve"><value>Anasayfaya Dön</value></data>
 
   <data name="Home_Heading" xml:space="preserve"><value>Yazılım üretiyor,&lt;br /&gt;notlar tutuyorum.</value></data>
-  <data name="Home_Intro" xml:space="preserve"><value>Ben Samet. Burada geliştirdiğim yazılımlardan denemeler, pratik referanslar, düşünceler ve notlar yayınlıyorum.</value></data>
+  <data name="Home_IntroGreeting" xml:space="preserve"><value>Ben</value></data>
+  <data name="Home_Intro" xml:space="preserve"><value>Burada geliştirdiğim yazılımlardan denemeler, pratik referanslar, düşünceler ve notlar yayınlıyorum.</value></data>
   <data name="Home_ReadLatest" xml:space="preserve"><value>En son içeriği oku</value></data>
   <data name="Home_BrowseAll" xml:space="preserve"><value>Tüm içeriğe göz at</value></data>
   <data name="Home_ArchiveContentsLabel" xml:space="preserve"><value>Arşiv içeriği</value></data>

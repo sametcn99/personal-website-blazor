@@ -1,4 +1,5 @@
 @page "/about"
+@page "/tr/about"
 @page "/timeline"
 @page "/skills"
 @using personal_website_blazor.Interfaces
@@ -14,6 +15,11 @@
 <HeadContent>
     <meta name="description" content="@Localizer[DescriptionKey]" />
     <link rel="canonical" href="@CanonicalUrl" />
+    @if (PageKind == "about")
+    {
+        <link rel="alternate" hreflang="en" href="@(ProfileUrls.SiteOrigin + ProfileUrls.EnglishPath)" />
+        <link rel="alternate" hreflang="tr" href="@(ProfileUrls.SiteOrigin + ProfileUrls.TurkishPath)" />
+    }
     <StructuredData Data="@StructuredData" />
 </HeadContent>
 
@@ -78,7 +84,7 @@
             @foreach (var experience in _profile.Experience)
             {
                 <h3>@experience.Role — @experience.Organization</h3>
-                <p><strong>@experience.StartDate to @experience.EndDate</strong> · @experience.Location</p>
+                <p><strong>@experience.StartDate – @experience.EndDate</strong> · @experience.Location</p>
                 <ul>
                     @foreach (var highlight in experience.Highlights)
                     {
@@ -199,12 +205,15 @@
 
 @code {
     private ProfileDocument? _profile;
+    private string? _profileLanguage;
     private Dictionary<string, PostModel> _projectLookup = new(StringComparer.OrdinalIgnoreCase);
 
-    private string PageKind => Navigation.ToBaseRelativePath(Navigation.Uri).Trim('/').ToLowerInvariant() switch
+    private string PagePath => new Uri(Navigation.Uri).AbsolutePath.TrimEnd('/').ToLowerInvariant();
+
+    private string PageKind => PagePath switch
     {
-        "timeline" => "timeline",
-        "skills" => "skills",
+        "/timeline" => "timeline",
+        "/skills" => "skills",
         _ => "about",
     };
 
@@ -222,7 +231,9 @@
         _ => "Page_About_Description",
     };
 
-    private string CanonicalUrl => Navigation.ToAbsoluteUri($"/{PageKind}").ToString();
+    private string CanonicalUrl => PageKind == "about"
+        ? ProfileUrls.SiteOrigin + PagePath
+        : Navigation.ToAbsoluteUri($"/{PageKind}").ToString();
 
     private LocalizedString? GetStatusLabel(string? projectStatus)
         => ProjectStatusLabels.GetKey(projectStatus) is { } key ? Localizer[key] : null;
@@ -236,12 +247,12 @@
             ["mainEntity"] = new Dictionary<string, object?>
             {
                 ["@type"] = "Person",
-                ["@id"] = "https://sametcc.me/#samet-can-cincik",
+                ["@id"] = ProfileUrls.PersonId,
                 ["name"] = _profile.Name,
                 ["alternateName"] = _profile.AlternateName,
                 ["jobTitle"] = _profile.JobTitle,
                 ["description"] = _profile.Summary,
-                ["url"] = "https://sametcc.me/about",
+                ["url"] = ProfileUrls.SiteOrigin + ProfileUrls.EnglishPath,
                 ["sameAs"] = _profile.Links.Where(link => link.Type is "github" or "linkedin").Select(link => link.Url),
                 ["knowsAbout"] = _profile.Skills.Concat(_profile.AreasOfInterest),
                 ["knowsLanguage"] = _profile.Languages,
@@ -250,8 +261,6 @@
 
     protected override async Task OnInitializedAsync()
     {
-        _profile = await ProfileService.GetProfileAsync();
-
         try
         {
             var projects = await ContentService.GetPostMetadataListAsync("projects");
@@ -260,6 +269,16 @@
         catch
         {
             // Evidence links degrade gracefully when the project index is unavailable.
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var language = ProfileUrls.LanguageForPath(PagePath);
+        if (_profile is null || language != _profileLanguage)
+        {
+            _profile = await ProfileService.GetProfileAsync(language);
+            _profileLanguage = language;
         }
     }
 }

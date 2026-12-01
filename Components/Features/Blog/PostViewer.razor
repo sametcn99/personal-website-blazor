@@ -215,6 +215,18 @@ else
             if (Post is null)
                 return null;
 
+            var isSiteAuthor = ProfileUrls.IsSiteAuthor(Post.Author);
+            var author = new Dictionary<string, object?>
+            {
+                ["@type"] = "Person",
+                ["name"] = isSiteAuthor ? ProfileUrls.AuthorName : Post.Author,
+            };
+            if (isSiteAuthor)
+            {
+                author["@id"] = ProfileUrls.PersonId;
+                author["url"] = ProfileUrls.SiteOrigin + ProfileUrls.ForLanguage(Post.Language);
+            }
+
             var data = new Dictionary<string, object?>
             {
                 ["@context"] = "https://schema.org",
@@ -229,13 +241,7 @@ else
                 ["dateModified"] = (Post.UpdatedAt ?? Post.PublishDate)?.ToString("O"),
                 ["inLanguage"] = Post.Language,
                 ["keywords"] = GetMetadataKeywords().ToArray(),
-                ["author"] = new Dictionary<string, object?>
-                {
-                    ["@type"] = "Person",
-                    ["@id"] = "https://sametcc.me/#samet-can-cincik",
-                    ["name"] = string.IsNullOrWhiteSpace(Post.Author) ? "Samet Can Cıncık" : Post.Author,
-                    ["url"] = "https://sametcc.me/about",
-                },
+                ["author"] = author,
             };
 
             if (!string.IsNullOrWhiteSpace(Post.Repo))

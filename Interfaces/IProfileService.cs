@@ -4,6 +4,6 @@ namespace personal_website_blazor.Interfaces;
 
 public interface IProfileService
 {
-    Task<ProfileDocument> GetProfileAsync();
+    Task<ProfileDocument> GetProfileAsync(string? language = null);
     Task<string> GetProfileMarkdownAsync(string baseUrl);
 }

@@ -34,20 +34,19 @@
                     <AppIcon Name="search" />
                     <span>@Localizer["Nav_Search"]</span>
                 </button>
-                <div class="site-lang-switch" role="group" aria-label="@Localizer["Lang_SwitchAriaLabel"]">
-                    <a class="site-lang-option @(IsCurrentCulture("tr") ? "active" : null)"
-                       href="@BuildSetLanguageUrl("tr")"
-                       aria-current="@(IsCurrentCulture("tr") ? "true" : null)"
-                       data-enhance-nav="false"
-                       onclick="@ScrollCaptureOnClick"
-                       data-umami-event="header-lang-tr-click">@Localizer["Lang_Turkish"]</a>
-                    <a class="site-lang-option @(IsCurrentCulture("en") ? "active" : null)"
-                       href="@BuildSetLanguageUrl("en")"
-                       aria-current="@(IsCurrentCulture("en") ? "true" : null)"
-                       data-enhance-nav="false"
-                       onclick="@ScrollCaptureOnClick"
-                       data-umami-event="header-lang-en-click">@Localizer["Lang_English"]</a>
-                </div>
+                <form class="site-lang-switch" method="post" action="/set-language"
+                      aria-label="@Localizer["Lang_SwitchAriaLabel"]" onsubmit="@PrepareLanguageSubmit">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="returnUrl" value="@CurrentPath" />
+                    <button type="submit" name="culture" value="tr"
+                            class="site-lang-option @(IsCurrentCulture("tr") ? "active" : null)"
+                            aria-pressed="@(IsCurrentCulture("tr") ? "true" : "false")"
+                            data-umami-event="header-lang-tr-click">@Localizer["Lang_Turkish"]</button>
+                    <button type="submit" name="culture" value="en"
+                            class="site-lang-option @(IsCurrentCulture("en") ? "active" : null)"
+                            aria-pressed="@(IsCurrentCulture("en") ? "true" : "false")"
+                            data-umami-event="header-lang-en-click">@Localizer["Lang_English"]</button>
+                </form>
             </div>
         </nav>
 
@@ -59,12 +58,10 @@
 </header>
 
 @code {
-    // Plain native onclick (not Blazor's @onclick) so the scroll position is captured
-    // synchronously before the browser follows the link — avoids a race with the
-    // Blazor Server round trip, and data-enhance-nav="false" forces a real full page
-    // reload so the new culture cookie is actually picked up by the interactive circuit.
-    private const string ScrollCaptureOnClick =
-        "try{sessionStorage.setItem('scroll-restore-y', String(window.scrollY))}catch(e){}";
+    // The native form reloads the page so the next Blazor circuit reads the new culture.
+    private const string PrepareLanguageSubmit =
+        "this.elements.namedItem('returnUrl').value=location.pathname+location.search+location.hash;"
+        + "try{sessionStorage.setItem('scroll-restore-y',String(window.scrollY))}catch(e){}";
 
     private bool isMenuOpen;
     private IJSObjectReference? _domModule;
@@ -72,11 +69,7 @@
     private static bool IsCurrentCulture(string twoLetterCode) =>
         string.Equals(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, twoLetterCode, StringComparison.OrdinalIgnoreCase);
 
-    private string BuildSetLanguageUrl(string culture)
-    {
-        var returnUrl = "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
-        return $"/set-language/{culture}?returnUrl={Uri.EscapeDataString(returnUrl)}";
-    }
+    private string CurrentPath => "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

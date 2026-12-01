@@ -1,4 +1,5 @@
 ﻿@page "/"
+@using System.Globalization
 @inject IContentService ContentService
 @inject personal_website_blazor.Interfaces.IProfileService ProfileService
 @inject PersistentComponentState ApplicationState
@@ -21,6 +22,8 @@
         <div class="home-intro-copy">
             <h1 id="home-title">@((MarkupString)Localizer["Home_Heading"].Value)</h1>
             <p>
+                @Localizer["Home_IntroGreeting"]
+                <a href="@ProfileUrls.ForLanguage(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)" target="_top">@(ProfileUrls.AuthorName)</a>.
                 @Localizer["Home_Intro"]
             </p>
             <div class="home-actions">
@@ -348,10 +351,12 @@ _projectPosts.FirstOrDefault() }
         {
             ["@context"] = "https://schema.org",
             ["@type"] = "Person",
+            ["@id"] = ProfileUrls.PersonId,
             ["name"] = _profile.Name,
+            ["alternateName"] = _profile.AlternateName,
             ["jobTitle"] = _profile.JobTitle,
             ["description"] = _profile.Summary,
-            ["url"] = "https://sametcc.me/",
+            ["url"] = ProfileUrls.SiteOrigin + ProfileUrls.EnglishPath,
             ["sameAs"] = _profile.Links.Where(link => link.Type is "github" or "linkedin").Select(link => link.Url),
             ["knowsAbout"] = _profile.Skills.Concat(_profile.AreasOfInterest),
             ["knowsLanguage"] = _profile.Languages,

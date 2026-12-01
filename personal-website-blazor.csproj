@@ -26,8 +26,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="content/**/*" Exclude="content/profile.json" CopyToPublishDirectory="PreserveNewest" />
-    <Content Update="content/profile.json" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="content/**/*" Exclude="content/profile.json;content/profile.tr.json" CopyToPublishDirectory="PreserveNewest" />
+    <Content Update="content/profile.json;content/profile.tr.json" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <Target Name="BuildClientAssets"

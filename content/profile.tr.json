@@ -1,0 +1,37 @@
+{
+  "jobTitle": "Yazılım Geliştirici",
+  "summary": "Modern, sürdürülebilir ve kullanıcı odaklı yazılım çözümleri geliştiriyorum.",
+  "biography": "Güncel yazılım geliştirme yaklaşımlarını takip ediyor, problem çözmeye, sürekli öğrenmeye ve yeni teknolojilere uyum sağlamaya önem veriyorum. Araştırma, analiz, hata ayıklama ve kodu iyileştirme süreçlerinde yapay zekâ araçlarından yararlanıyor, farklı çözüm yollarını değerlendiriyorum.",
+  "publicNotes": [
+    "Askerlik görevimi Kasım 2025’te tamamladım."
+  ],
+  "experience": {
+    "Mekanet Enerji Otomasyon": {
+      "role": "Full Stack Geliştirici",
+      "highlights": [
+        "Next.js, TypeScript ve Node.js ile kurumsal web sitesinin yeniden tasarım ve geliştirme sürecini yönettim.",
+        "Enerji otomasyon sistemleri için web tabanlı bir insan-makine arayüzünün (HMI) geliştirilmesine katkıda bulundum.",
+        "Gerçek zamanlı veri takibi, yetkilendirme ve alarm yönetimi için React.js ile ön yüz, NestJS ile arka uç modülleri geliştirdim.",
+        "GitHub Actions ile CI/CD süreçlerini, Docker ile konteynerleştirmeyi ve otomatik dağıtımları yönettim."
+      ]
+    },
+    "Boru Hatları İle Petrol Taşıma Anonim Şirketi (BOTAŞ)": {
+      "role": "Yazılım Geliştirme Stajyeri",
+      "highlights": [
+        "Kotlin ile yapay zekâ ve görüntü işleme odaklı bir Android uygulaması üzerinde çalıştım.",
+        "Görüntü işleme ve model entegrasyonu için OpenCV, TensorFlow Lite ve Google ML Kit kullandım.",
+        "Mobil uygulama geliştirme ve yapay zekâ modellerini mobilde çalıştırma konusunda deneyim kazandım."
+      ]
+    }
+  },
+  "expertiseLabels": {
+    "Full-stack product engineering": "Uçtan uca ürün geliştirme",
+    "Next.js / NestJS product delivery": "Next.js / NestJS ile ürün geliştirme",
+    "Backend architecture and infrastructure": "Arka uç mimarisi ve altyapı",
+    "Rust systems and networking tools": "Rust ile sistem ve ağ araçları",
+    "Go CLI tooling": "Go ile komut satırı araçları",
+    "AI-native developer tooling": "Yapay zekâ destekli geliştirici araçları",
+    "AI-agent workspace tooling": "Yapay zekâ ajanları için çalışma alanı araçları",
+    "AI-assisted development workflows": "Yapay zekâ destekli geliştirme iş akışları"
+  }
+}

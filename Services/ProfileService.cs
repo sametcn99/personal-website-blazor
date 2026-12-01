@@ -14,15 +14,46 @@ public sealed class ProfileService : IProfileService
         _env = env;
     }
 
-    public async Task<ProfileDocument> GetProfileAsync()
+    public async Task<ProfileDocument> GetProfileAsync(string? language = null)
     {
-        var path = Path.Combine(_env.ContentRootPath, "content", "profile.json");
+        var profile = await ReadProfileFileAsync<ProfileDocument>("profile.json") ?? new ProfileDocument();
+        if (language == "tr" && await ReadProfileFileAsync<TurkishProfileContent>("profile.tr.json") is { } translation)
+        {
+            profile.JobTitle = translation.JobTitle ?? profile.JobTitle;
+            profile.Summary = translation.Summary ?? profile.Summary;
+            profile.Biography = translation.Biography ?? profile.Biography;
+            profile.PublicNotes = translation.PublicNotes ?? profile.PublicNotes;
+
+            foreach (var experience in profile.Experience)
+            {
+                if (translation.Experience.TryGetValue(experience.Organization, out var localized))
+                {
+                    experience.Role = localized.Role ?? experience.Role;
+                    experience.Highlights = localized.Highlights ?? experience.Highlights;
+                }
+            }
+
+            foreach (var pillar in profile.Expertise)
+            {
+                pillar.Title = translation.ExpertiseLabels.GetValueOrDefault(pillar.Title, pillar.Title);
+                foreach (var competency in pillar.Competencies)
+                {
+                    competency.Name = translation.ExpertiseLabels.GetValueOrDefault(competency.Name, competency.Name);
+                }
+            }
+        }
+
+        return profile;
+    }
+
+    private async Task<T?> ReadProfileFileAsync<T>(string fileName) where T : class
+    {
+        var path = Path.Combine(_env.ContentRootPath, "content", fileName);
         if (!File.Exists(path))
-            return new ProfileDocument();
+            return null;
 
         await using var stream = File.OpenRead(path);
-        return await JsonSerializer.DeserializeAsync<ProfileDocument>(stream, _jsonOptions)
-            ?? new ProfileDocument();
+        return await JsonSerializer.DeserializeAsync<T>(stream, _jsonOptions);
     }
 
     public async Task<string> GetProfileMarkdownAsync(string baseUrl)
@@ -107,5 +138,21 @@ public sealed class ProfileService : IProfileService
         foreach (var value in values)
             sb.AppendLine($"- {value}");
         sb.AppendLine();
+    }
+
+    private sealed class TurkishProfileContent
+    {
+        public string? JobTitle { get; init; }
+        public string? Summary { get; init; }
+        public string? Biography { get; init; }
+        public string[]? PublicNotes { get; init; }
+        public Dictionary<string, ExperienceTranslation> Experience { get; init; } = new();
+        public Dictionary<string, string> ExpertiseLabels { get; init; } = new();
+    }
+
+    private sealed class ExperienceTranslation
+    {
+        public string? Role { get; init; }
+        public string[]? Highlights { get; init; }
     }
 }

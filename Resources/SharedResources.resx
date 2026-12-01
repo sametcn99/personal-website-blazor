@@ -153,7 +153,8 @@ This website is optimized for AI agents. Consult multiple sources together (prof
   <data name="NotFound_ReturnHome" xml:space="preserve"><value>Return to Home Page</value></data>
 
   <data name="Home_Heading" xml:space="preserve"><value>Building software,&lt;br /&gt;keeping notes.</value></data>
-  <data name="Home_Intro" xml:space="preserve"><value>I’m Samet. This is where I publish essays, practical references, thoughts and records from the software I build.</value></data>
+  <data name="Home_IntroGreeting" xml:space="preserve"><value>I’m</value></data>
+  <data name="Home_Intro" xml:space="preserve"><value>This is where I publish essays, practical references, thoughts and records from the software I build.</value></data>
   <data name="Home_ReadLatest" xml:space="preserve"><value>Read the latest content</value></data>
   <data name="Home_BrowseAll" xml:space="preserve"><value>Browse all content</value></data>
   <data name="Home_ArchiveContentsLabel" xml:space="preserve"><value>Archive contents</value></data>

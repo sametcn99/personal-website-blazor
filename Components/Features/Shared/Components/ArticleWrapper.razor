@@ -12,6 +12,14 @@
             <div class="article-record-header-inner">
                 <div class="flow-sm">
                     <div class="meta-list text-muted text-caption">
+                        @if (ProfileUrls.IsSiteAuthor(Post.Author))
+                        {
+                            <a href="@ProfileUrls.ForLanguage(Post.Language)" target="_top" rel="author">@ProfileUrls.AuthorName</a>
+                        }
+                        else
+                        {
+                            <span>@Post.Author</span>
+                        }
                         @if (Post.PublishDate.HasValue)
                         {
                             <span>
