@@ -117,7 +117,7 @@
                             @foreach (var competency in pillar.Competencies)
                             {
                                 var resolvedEvidence = competency.Evidence
-                                    .Where(_projectLookup.ContainsKey)
+                                    .Where(_evidenceProjectTitles.ContainsKey)
                                     .ToList();
                                 if (resolvedEvidence.Count == 0)
                                 {
@@ -129,7 +129,7 @@
                                         @foreach (var evidenceSlug in resolvedEvidence)
                                         {
                                             <a href="/project/@evidenceSlug"
-                                               data-umami-event="home-expertise-evidence-click">@_projectLookup[evidenceSlug].Title</a>
+                                               data-umami-event="home-expertise-evidence-click">@_evidenceProjectTitles[evidenceSlug]</a>
                                         }
                                     </span>
                                 </li>
@@ -274,7 +274,7 @@
     private List<ContentMetadata> _blogPosts = new();
     private List<ContentMetadata> _gistPosts = new();
     private List<ContentMetadata> _projectPosts = new();
-    private Dictionary<string, PostModel> _projectLookup = new(StringComparer.OrdinalIgnoreCase);
+    private Dictionary<string, string> _evidenceProjectTitles = new(StringComparer.OrdinalIgnoreCase);
     private ProfileDocument? _profile;
     private int _blogTotal;
     private int _gistTotal;
@@ -307,11 +307,14 @@ _projectPosts.FirstOrDefault() }
 
     protected override void OnInitialized()
     {
-        if (ApplicationState.TryTakeFromJson<HomePageState>(nameof(HomePageState), out var state) && state is not null)
+        if (ApplicationState.TryTakeFromJson<HomePageState>(nameof(HomePageState), out var state)
+            && state is { Profile: not null, EvidenceProjectTitles: not null })
         {
             _blogPosts = state.BlogPosts;
             _gistPosts = state.GistPosts;
             _projectPosts = state.ProjectPosts;
+            _profile = state.Profile;
+            _evidenceProjectTitles = new(state.EvidenceProjectTitles, StringComparer.OrdinalIgnoreCase);
             _blogTotal = state.BlogTotal;
             _gistTotal = state.GistTotal;
             _projectTotal = state.ProjectTotal;
@@ -323,13 +326,12 @@ _projectPosts.FirstOrDefault() }
 
     protected override async Task OnInitializedAsync()
     {
-        _profile = await ProfileService.GetProfileAsync();
-
         if (!_isLoading)
         {
             return;
         }
 
+        _profile = await ProfileService.GetProfileAsync();
         var blogs = await ContentService.GetPostsAsync("posts");
         var projects = await ContentService.GetPostsAsync("projects");
         var gists = await ContentService.GetPostsAsync("gists");
@@ -337,7 +339,12 @@ _projectPosts.FirstOrDefault() }
         _blogTotal = blogs.Count;
         _projectTotal = projects.Count;
         _gistTotal = gists.Count;
-        _projectLookup = projects.ToDictionary(project => project.Slug, StringComparer.OrdinalIgnoreCase);
+        var evidenceSlugs = _profile.Expertise
+            .SelectMany(pillar => pillar.Competencies)
+            .SelectMany(competency => competency.Evidence)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        _evidenceProjectTitles = projects.Where(project => evidenceSlugs.Contains(project.Slug))
+            .ToDictionary(project => project.Slug, project => project.Title, StringComparer.OrdinalIgnoreCase);
 
         _blogPosts = blogs.OrderByDescending(GetEffectiveDate).Take(5).Select(ToMeta("blog")).ToList();
         _gistPosts = gists.OrderByDescending(GetEffectiveDate).Take(5).Select(ToMeta("gist")).ToList();
@@ -395,6 +402,8 @@ _projectPosts.FirstOrDefault() }
             BlogPosts = _blogPosts,
             GistPosts = _gistPosts,
             ProjectPosts = _projectPosts,
+            Profile = _profile,
+            EvidenceProjectTitles = _evidenceProjectTitles,
             BlogTotal = _blogTotal,
             GistTotal = _gistTotal,
             ProjectTotal = _projectTotal,
@@ -440,6 +449,8 @@ _projectPosts.FirstOrDefault() }
         public List<ContentMetadata> BlogPosts { get; set; } = [];
         public List<ContentMetadata> GistPosts { get; set; } = [];
         public List<ContentMetadata> ProjectPosts { get; set; } = [];
+        public ProfileDocument? Profile { get; set; }
+        public Dictionary<string, string>? EvidenceProjectTitles { get; set; }
         public int BlogTotal { get; set; }
         public int GistTotal { get; set; }
         public int ProjectTotal { get; set; }
