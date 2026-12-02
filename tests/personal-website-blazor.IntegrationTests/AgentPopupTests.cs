@@ -50,6 +50,8 @@ public sealed class AgentPopupTests : IClassFixture<WebApplicationFactory<Progra
         Assert.Contains("Research and analyze Samet Can Cıncık's personal website", enPrompt.Value);
         Assert.Contains("## 2. Research & Execution Instructions", enPrompt.Value);
         Assert.Contains("Guided Site Discovery", enPrompt.Value);
+        Assert.Contains("Always include a contact section", enPrompt.Value);
+        Assert.Contains("https://sametcc.me/link.md", enPrompt.Value);
         Assert.Contains("https://sametcc.me/blog/{slug}.md", enPrompt.Value);
 
         // Test Turkish (unified detailed prompt template)
@@ -68,6 +70,8 @@ public sealed class AgentPopupTests : IClassFixture<WebApplicationFactory<Progra
         Assert.Contains("Research and analyze Samet Can Cıncık's personal website", trPrompt.Value);
         Assert.Contains("## 2. Research & Execution Instructions", trPrompt.Value);
         Assert.Contains("Guided Site Discovery", trPrompt.Value);
+        Assert.Contains("Always include a contact section", trPrompt.Value);
+        Assert.Contains("https://sametcc.me/link.md", trPrompt.Value);
         Assert.Contains("https://sametcc.me/blog/{slug}.md", trPrompt.Value);
     }
 
