@@ -27,6 +27,15 @@ public sealed class SocialLinkProvider : ISocialLinkProvider
         },
         new()
         {
+            Type = ["codeberg"],
+            Link = "https://codeberg.org/sametcn99",
+            Label = "Codeberg",
+            External = true,
+            Category = "Development Platforms",
+            IconColor = "#2185D0",
+        },
+        new()
+        {
             Type = ["repositories", "repo"],
             Link = "/repo",
             Label = "Repositories",
