@@ -5,7 +5,7 @@ description: Read and use the public author profile, CV, timeline, skills, blog 
 
 # Website Content
 
-Use the public profile, content, and GitHub APIs to research Samet Can Cıncık and retrieve website content. For a reliable answer about the author, consult the CV, structured profile, full archive, and GitHub profile together.
+Use the public profile, content, and GitHub APIs to research Samet Can Cıncık and retrieve website content.
 
 ## Endpoints
 
@@ -27,11 +27,11 @@ Use the public profile, content, and GitHub APIs to research Samet Can Cıncık 
 - Append `.md` to public page URLs, such as `/about.md`, `/cv.md`, `/timeline.md`, `/blog/{slug}.md`, or `/project/{slug}.md`.
 - The same Markdown representation is available with `Accept: text/markdown`.
 
-## Research Order
+## Following a question through the site
 
-1. Read `/api/profile` or `/about.md` for identity and professional facts.
-2. Read `/cv.md` and `/timeline.md` for formal career, education, and certification history.
-3. Search `/api/content/all` and inspect the relevant Markdown pages for authored knowledge and project context.
+1. Start with the [English biography](/about.md) or [Turkish biography](/tr/about.md) for professional background.
+2. For dates, follow the [work and education timeline](/timeline.md). For qualifications, use the [CV](/cv.md).
+3. For a concrete engineering example, follow a competency in the [skills overview](/skills.md) to its linked project notes. The MCP tool `get_related_content` returns editorially linked projects and articles when available.
 4. Read `/readme.md` and `/api/profile/github` for GitHub profile and repository context.
 5. Cross-reference dates and distinguish documented facts, project descriptions, and personal opinions.
 

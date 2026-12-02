@@ -33,8 +33,18 @@
         {
             <h1>@_profile.Name</h1>
             <p><strong>@_profile.JobTitle</strong> · @_profile.Location</p>
-            <p>@_profile.Summary</p>
-            <p>@_profile.Biography</p>
+            <p>@_profile.Summary <a href="/link">@Localizer["Profile_ElsewhereLink"]</a></p>
+            <p>
+                @_profile.Biography
+                @if (PagePath == ProfileUrls.TurkishPath)
+                {
+                    <span>Bu yaklaşımı <a href="@ProfileUrls.TurkishDocumentationArticle">geliştiriciler ve yapay zekâ ajanları için ortak dokümantasyon</a> üzerine yazımda anlatıyorum.</span>
+                }
+                else
+                {
+                    <span>Samet explores the trade-offs behind new AI tools in <a href="@ProfileUrls.EnglishAiArticle">Hype-Driven Development in the Age of AI</a>.</span>
+                }
+            </p>
 
             @if (_profile.PublicNotes.Length > 0)
             {
@@ -81,6 +91,7 @@
             }
 
             <h2>@Localizer["Profile_ExperienceHeading"]</h2>
+            <p><a href="/timeline">@Localizer["Profile_CareerTimelineLink"]</a></p>
             @foreach (var experience in _profile.Experience)
             {
                 <h3>@experience.Role — @experience.Organization</h3>
@@ -96,7 +107,8 @@
         else if (PageKind == "timeline")
         {
             <h1>@Localizer["Profile_TimelineHeading"]</h1>
-            <p>@string.Format(Localizer["Profile_TimelineIntroFormat"], _profile.Name)</p>
+            <p>@string.Format(Localizer["Profile_TimelineIntroFormat"], _profile.Name)
+                <a href="/cv">@Localizer["Profile_CvQualificationsLink"]</a></p>
 
             <h2>@Localizer["Profile_ExperienceHeading"]</h2>
             @foreach (var experience in _profile.Experience)
@@ -127,7 +139,8 @@
         else
         {
             <h1>@Localizer["Profile_SkillsHeading"]</h1>
-            <p>@Localizer["Profile_SkillsIntro"]</p>
+            <p>@Localizer["Profile_SkillsIntro"]
+                <a href="/project">@Localizer["Profile_ProjectNotesLink"]</a></p>
 
             @if (_profile.Expertise.Length > 0)
             {

@@ -9,6 +9,9 @@ internal static class ProfileUrls
     public const string EnglishPath = "/about";
     public const string TurkishPath = "/tr/about";
 
+    public const string TurkishDocumentationArticle = "/blog/projeler-icin-ortak-developer-ve-ai-dokumantasyonu";
+    public const string EnglishAiArticle = "/blog/hype-driven-development";
+
     public static string ForLanguage(string language) =>
         string.Equals(language, "tr", StringComparison.OrdinalIgnoreCase) ? TurkishPath : EnglishPath;
 

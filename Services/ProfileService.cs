@@ -1,6 +1,7 @@
 using System.Text.Json;
 using personal_website_blazor.Interfaces;
 using personal_website_blazor.Models;
+using personal_website_blazor.Utilities;
 
 namespace personal_website_blazor.Services;
 
@@ -77,8 +78,11 @@ public sealed class ProfileService : IProfileService
         sb.AppendLine(profile.Summary);
         sb.AppendLine();
         sb.AppendLine(profile.Biography);
+        sb.AppendLine($"For Samet’s perspective on new AI tools, read [Hype-Driven Development in the Age of AI]({normalizedBaseUrl}{ProfileUrls.EnglishAiArticle}.md).");
         sb.AppendLine();
 
+        sb.AppendLine($"The [skills overview]({normalizedBaseUrl}/skills.md) pairs technical skills with project notes. The [timeline]({normalizedBaseUrl}/timeline.md) puts work and education in chronological context.");
+        sb.AppendLine();
         AppendBulletSection(sb, "Skills", profile.Skills);
         AppendBulletSection(sb, "Areas Of Interest", profile.AreasOfInterest);
         AppendBulletSection(sb, "Languages", profile.Languages);
@@ -123,6 +127,7 @@ public sealed class ProfileService : IProfileService
 
         sb.AppendLine("## Profiles And Sources");
         sb.AppendLine();
+        sb.AppendLine($"- [Codeberg, GitHub and other public profiles]({normalizedBaseUrl}/link.md)");
         sb.AppendLine($"- [Full CV]({normalizedBaseUrl}/cv.md)");
         sb.AppendLine($"- [GitHub profile]({normalizedBaseUrl}/readme.md)");
         foreach (var link in profile.Links)

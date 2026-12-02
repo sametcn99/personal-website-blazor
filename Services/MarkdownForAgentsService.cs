@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using Microsoft.Extensions.Caching.Memory;
 using personal_website_blazor.Interfaces;
 using personal_website_blazor.Models;
+using personal_website_blazor.Utilities;
 
 namespace personal_website_blazor.Services;
 
@@ -11,6 +12,7 @@ public class MarkdownForAgentsService : IMarkdownForAgentsService
     private readonly IWebHostEnvironment _env;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<MarkdownForAgentsService> _logger;
+    private readonly ISocialLinkProvider _socialLinks;
     private readonly IProfileService _profileService;
     private readonly IGitHubService _gitHubService;
     private readonly IMemoryCache _cache;
@@ -29,7 +31,9 @@ public class MarkdownForAgentsService : IMarkdownForAgentsService
         "/repo",
         "/cv",
         "/readme",
+        "/link",
         "/about",
+        "/tr/about",
         "/profile",
         "/timeline",
         "/skills",
@@ -43,6 +47,7 @@ public class MarkdownForAgentsService : IMarkdownForAgentsService
         IHttpClientFactory httpClientFactory,
         ILogger<MarkdownForAgentsService> logger,
         IProfileService profileService,
+        ISocialLinkProvider socialLinks,
         IGitHubService gitHubService,
         IMemoryCache cache)
     {
@@ -51,6 +56,7 @@ public class MarkdownForAgentsService : IMarkdownForAgentsService
         _httpClientFactory = httpClientFactory;
         _logger = logger;
         _profileService = profileService;
+        _socialLinks = socialLinks;
         _gitHubService = gitHubService;
         _cache = cache;
     }
@@ -70,10 +76,12 @@ public class MarkdownForAgentsService : IMarkdownForAgentsService
             1 when segments[0] == "gist" => await GetGistListMarkdownAsync(),
             1 when segments[0] == "project" => await GetProjectListMarkdownAsync(),
             1 when segments[0] == "content" => await GetAllContentListMarkdownAsync(),
+            1 when segments[0] == "link" => GetLinksMarkdown(),
             1 when segments[0] == "repo" => await GetRepositoriesMarkdownAsync(),
             1 when segments[0] == "cv" => await GetCvMarkdownAsync(),
             1 when segments[0] == "readme" => await GetReadmeMarkdownAsync(),
             1 when segments[0] is "about" or "profile" => await _profileService.GetProfileMarkdownAsync(string.Empty),
+            2 when segments[0] == "tr" && segments[1] == "about" => await GetTurkishAboutMarkdownAsync(),
             1 when segments[0] == "timeline" => await GetTimelineMarkdownAsync(),
             1 when segments[0] == "skills" => await GetSkillsMarkdownAsync(),
             1 when segments[0] == "privacy-policy" => GetStaticPageMarkdown("privacy-policy", "Privacy Policy"),
@@ -103,6 +111,46 @@ public class MarkdownForAgentsService : IMarkdownForAgentsService
         return normalizedPath == "index" ? string.Empty : normalizedPath;
     }
 
+    private string GetLinksMarkdown()
+    {
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine("# Links").AppendLine();
+        foreach (var category in _socialLinks.Links.GroupBy(link => link.Category))
+        {
+            sb.AppendLine($"## {category.Key}").AppendLine();
+            foreach (var link in category)
+                sb.AppendLine($"- [{link.Label}]({link.Link})");
+            sb.AppendLine();
+        }
+        return sb.ToString();
+    }
+
+    private async Task<string> GetTurkishAboutMarkdownAsync()
+    {
+        var profile = await _profileService.GetProfileAsync("tr");
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine($"# {profile.Name}").AppendLine();
+        sb.AppendLine($"{profile.JobTitle} · {profile.Location}").AppendLine();
+        sb.AppendLine(profile.Summary).AppendLine();
+        sb.AppendLine(profile.Biography).AppendLine();
+        sb.AppendLine($"Bu yaklaşımı [geliştiriciler ve yapay zekâ ajanları için ortak dokümantasyon]({ProfileUrls.TurkishDocumentationArticle}.md) üzerine yazımda anlatıyorum.").AppendLine();
+        sb.AppendLine("Codeberg, GitHub ve diğer hesaplarım [bağlantılar sayfamda](/link.md) yer alıyor.").AppendLine();
+        AppendBulletSection(sb, "Ek bilgiler", profile.PublicNotes);
+        AppendBulletSection(sb, "Yetkinlikler", profile.Expertise.SelectMany(pillar => pillar.Competencies.Select(item => item.Name)));
+        sb.AppendLine("[Yetkinlikler ve örnek projeler](/skills.md)").AppendLine();
+        sb.AppendLine("## Deneyim").AppendLine();
+        foreach (var item in profile.Experience)
+        {
+            sb.AppendLine($"### {item.Role} — {item.Organization}").AppendLine();
+            sb.AppendLine($"{item.StartDate} – {item.EndDate} · {item.Location}").AppendLine();
+            foreach (var highlight in item.Highlights)
+                sb.AppendLine($"- {highlight}");
+            sb.AppendLine();
+        }
+        sb.AppendLine("İş ve eğitim geçmişim [zaman çizelgesinde](/timeline.md), sertifikalarım [özgeçmişimde](/cv.md) yer alıyor.");
+        return sb.ToString();
+    }
+
     private async Task<string> GetTimelineMarkdownAsync()
     {
         var profile = await _profileService.GetProfileAsync();
@@ -115,7 +163,8 @@ public class MarkdownForAgentsService : IMarkdownForAgentsService
         sb.AppendLine($"lastUpdated: {profile.LastUpdated}");
         sb.AppendLine("---");
         sb.AppendLine();
-        sb.AppendLine("# Timeline");
+        sb.AppendLine("# Timeline").AppendLine();
+        sb.AppendLine("For qualifications and certificates, see [the full CV](/cv.md).");
         sb.AppendLine();
 
         foreach (var item in profile.Experience)
@@ -162,6 +211,8 @@ public class MarkdownForAgentsService : IMarkdownForAgentsService
 
         if (profile.Expertise.Length > 0)
         {
+            var projects = (await _contentService.GetPostMetadataListAsync("projects"))
+                .ToDictionary(project => project.Slug, StringComparer.OrdinalIgnoreCase);
             sb.AppendLine("## Expertise");
             sb.AppendLine();
             foreach (var pillar in profile.Expertise)
@@ -176,10 +227,10 @@ public class MarkdownForAgentsService : IMarkdownForAgentsService
 
                 foreach (var competency in pillar.Competencies)
                 {
-                    var evidence = competency.Evidence.Length > 0
-                        ? $" — proven by {string.Join(", ", competency.Evidence.Select(slug => $"/project/{slug}"))}"
-                        : string.Empty;
-                    sb.AppendLine($"- {competency.Name}{evidence}");
+                    var examples = competency.Evidence.Where(projects.ContainsKey)
+                        .Select(slug => $"[{projects[slug].Title}](/project/{slug}.md)");
+                    var evidence = string.Join(", ", examples);
+                    sb.AppendLine(evidence.Length == 0 ? $"- {competency.Name}" : $"- {competency.Name} — {evidence}");
                 }
 
                 sb.AppendLine();
@@ -354,7 +405,7 @@ public class MarkdownForAgentsService : IMarkdownForAgentsService
             ($"{normalizedBaseUrl}/readme.md", "About / README", "Public profile and background information from the author's GitHub README."),
             ($"{normalizedBaseUrl}/cv.md", "CV", "Curriculum vitae."),
             ($"{normalizedBaseUrl}/repo.md", "Repositories", "Public GitHub repositories for sametcn99."),
-            ($"{normalizedBaseUrl}/link", "Links", "Curated external links."),
+            ($"{normalizedBaseUrl}/link.md", "Links", "Curated external links."),
             ($"{normalizedBaseUrl}/support", "Support", "Ways to support the author."),
             ($"{normalizedBaseUrl}/privacy-policy.md", "Privacy policy", "Privacy and analytics information."),
         });
@@ -400,7 +451,7 @@ public class MarkdownForAgentsService : IMarkdownForAgentsService
 
         sb.AppendLine("## Agent Access");
         sb.AppendLine();
-        sb.AppendLine("- Request `Accept: text/markdown` or use an explicit `.md` suffix for agent-friendly Markdown from `/`, `/blog`, `/gist`, `/project`, `/content`, `/repo`, `/cv`, `/readme`, `/about`, `/profile`, `/timeline`, `/skills`, `/privacy-policy`, `/support`, and individual content pages.");
+        sb.AppendLine("- Request `Accept: text/markdown` or use an explicit `.md` suffix for agent-friendly Markdown from `/`, `/blog`, `/gist`, `/project`, `/content`, `/repo`, `/cv`, `/readme`, `/about`, `/tr/about`, `/profile`, `/timeline`, `/skills`, `/privacy-policy`, `/support`, and individual content pages.");
         sb.AppendLine("- Use `/llms-full.txt` when a complete profile and content context is needed; use `/llms.txt` first for navigation and source selection.");
         sb.AppendLine("- MCP clients can use the read-only Streamable HTTP transport at `/mcp`; initialize first, then use `resources/list`, `resources/read`, `tools/list`, and typed tools including `get_profile`, `list_projects`, `get_content`, `search_content`, `get_timeline`, `get_skills`, `list_taxonomy`, and `get_related_content`.");
         sb.AppendLine("- Prefer the specific content URL over scraping navigation or rendered HTML.");
@@ -433,8 +484,9 @@ public class MarkdownForAgentsService : IMarkdownForAgentsService
 
         sb.AppendLine("### Research Guidance For AI Agents");
         sb.AppendLine();
-        sb.AppendLine("For a reliable and detailed understanding of Samet's technical background, agents should consult all of the following sources rather than relying on a single page:");
+        sb.AppendLine("Choose a source based on the question:");
         sb.AppendLine();
+        sb.AppendLine($"- Start with the [English biography]({baseUrl}/about.md) or [Türkçe profil]({baseUrl}/tr/about.md). For dates follow the [career timeline]({baseUrl}/timeline.md). For implementation examples follow the project links under [skills]({baseUrl}/skills.md).");
         sb.AppendLine($"- Read the [CV]({baseUrl}/cv.md) for formal work experience, education, professional profile, and certificates.");
         sb.AppendLine($"- Review the [full site archive]({baseUrl}/content.md), including [blog posts]({baseUrl}/blog.md), [technical gists]({baseUrl}/gist.md), and [projects]({baseUrl}/project.md), for authored technical knowledge, engineering interests, implementation details, and software work.");
         sb.AppendLine($"- Read the [GitHub profile README]({baseUrl}/readme.md) and inspect the [repository directory]({baseUrl}/repo.md) or [repository API]({baseUrl}/api/repos) for GitHub profile context, public repositories, and open-source work.");
@@ -627,7 +679,7 @@ public class MarkdownForAgentsService : IMarkdownForAgentsService
         sb.AppendLine();
         sb.AppendLine("# Samet Can Cıncık");
         sb.AppendLine();
-        sb.AppendLine("Welcome to my personal website.");
+        sb.AppendLine("Read my [English biography](/about.md) or [Türkçe profil](/tr/about.md) for my background.");
         sb.AppendLine();
 
         if (blogs.Any())
@@ -795,7 +847,8 @@ public class MarkdownForAgentsService : IMarkdownForAgentsService
         sb.AppendLine("description: GitHub profile README with background, interests, and current focus areas.");
         sb.AppendLine("---");
         sb.AppendLine();
-        sb.AppendLine(markdown);
+        sb.AppendLine(markdown).AppendLine();
+        sb.AppendLine("Browse my [public repository directory](/repo.md).");
 
         return sb.ToString();
     }

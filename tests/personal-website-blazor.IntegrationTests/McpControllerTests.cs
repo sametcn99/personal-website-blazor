@@ -15,6 +15,24 @@ public sealed class McpControllerTests : IClassFixture<WebApplicationFactory<Pro
         _client = factory.CreateClient();
     }
 
+    [Theory]
+    [InlineData("gists", "git-clone-repo-tui", "projects", "/project/repotruck")]
+    [InlineData("projects", "repotruck", "posts", "/blog/projeler-icin-ortak-developer-ve-ai-dokumantasyonu")]
+    public async Task RelatedContent_ResolvesEditorialLinks(string section, string slug, string group, string href)
+    {
+        using var response = await _client.PostAsJsonAsync("/mcp", new
+        {
+            jsonrpc = "2.0",
+            id = 1,
+            method = "tools/call",
+            @params = new { name = "get_related_content", arguments = new { section, slug } },
+        });
+        response.EnsureSuccessStatusCode();
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var related = document.RootElement.GetProperty("result").GetProperty("structuredContent");
+        Assert.Contains(related.GetProperty(group).EnumerateArray(), item => item.GetProperty("href").GetString() == href);
+    }
+
     [Fact]
     public async Task ToolsList_ExposesTimelineOutputAsAnObjectSchema()
     {

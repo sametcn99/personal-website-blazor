@@ -91,14 +91,14 @@
 
 ## 1. Sources &amp; Endpoints to Inspect
 
-This website is optimized for AI agents. Consult multiple sources together (profile, CV, timeline, skills, archive, and GitHub repositories) rather than relying on a single page:
+Start at the entry page and follow a link that adds context to the question. These sources cover the site:
 
 - **Entry Page**: `{0}`
 - **LLM Context Indexes**:
   - `{1}/llms.txt` — Concise navigation index and source directory.
   - `{1}/llms-full.txt` — Complete context containing structured profile, published articles/gists/projects, and GitHub repository snapshot.
 - **Clean Markdown Surfaces** (append `.md` to public routes or send `Accept: text/markdown`):
-  - Profile, CV &amp; Career: `{1}/about.md`, `{1}/cv.md`, `{1}/timeline.md`, `{1}/skills.md`, `{1}/readme.md`
+  - Profile, CV &amp; Career: `{1}/about.md`, `{1}/tr/about.md`, `{1}/cv.md`, `{1}/timeline.md`, `{1}/skills.md`, `{1}/readme.md`
   - Content Archives: `{1}/content.md`, `{1}/blog.md`, `{1}/gist.md`, `{1}/project.md`, `{1}/repo.md`
   - Individual Items: `{1}/blog/{{slug}}.md`, `{1}/gist/{{slug}}.md`, `{1}/project/{{slug}}.md`
 - **Structured JSON APIs**:
@@ -110,7 +110,7 @@ This website is optimized for AI agents. Consult multiple sources together (prof
 
 ## 2. Research &amp; Execution Instructions
 
-1. **Multi-Source Synthesis**: Fetch `{1}/llms.txt` or `{1}/llms-full.txt` along with `{1}/about.md`, `{1}/cv.md`, `{1}/skills.md`, and `{1}/content.md` to build an accurate, complete picture of Samet Can Cıncık's background, engineering experience, certifications, technical stack, and built work.
+1. **Multi-Source Synthesis**: Fetch `{1}/llms.txt` or `{1}/llms-full.txt` along with `{1}/about.md`, `{1}/tr/about.md`, `{1}/cv.md`, `{1}/skills.md`, and `{1}/content.md` to build an accurate, complete picture of Samet Can Cıncık's background, engineering experience, certifications, technical stack, and built work.
 2. **User-Interest &amp; Context Adaptation**: If you have memory or context about me (my technical background, role, or areas of interest), perform deeper targeted research into the projects, blog posts, technical gists, and skills on the site that best match my interests.
 3. **Guided Site Discovery**: Present a clear, well-structured overview and actively guide me to explore more of the website. Include direct clickable links to relevant blog posts (`{1}/blog/...`), technical gists (`{1}/gist/...`), projects (`{1}/project/...`), and key pages, and suggest specific follow-up topics or articles on the site to check out next.
 4. **Language**: Respond in my primary or preferred language (use your user memory, account locale, or conversation context to determine my language).</value></data>
@@ -345,4 +345,9 @@ This website is optimized for AI agents. Consult multiple sources together (prof
   <data name="Project_LatestReleaseLabel" xml:space="preserve"><value>Son release</value></data>
   <data name="Project_RepositoryLinkLabel" xml:space="preserve"><value>Depo</value></data>
   <data name="Project_NpmLinkLabel" xml:space="preserve"><value>npm paketi</value></data>
+  <data name="Profile_CareerTimelineLink" xml:space="preserve"><value>İş ve eğitim geçmişimi zaman çizelgesinde inceleyebilirsin.</value></data>
+  <data name="Profile_CvQualificationsLink" xml:space="preserve"><value>Sertifikalarımın tamamı özgeçmişimde yer alıyor.</value></data>
+  <data name="Profile_ProjectNotesLink" xml:space="preserve"><value>Projelerin teknik ayrıntılarını inceleyebilirsin.</value></data>
+  <data name="Readme_RepoDirectoryLink" xml:space="preserve"><value>Üzerinde çalıştığım açık kaynak depolarına göz atabilirsin.</value></data>
+  <data name="Profile_ElsewhereLink" xml:space="preserve"><value>Codeberg, GitHub ve diğer platformlardaki profillerime göz atabilirsin.</value></data>
 </root>

@@ -1,6 +1,7 @@
 @page "/readme"
 @using personal_website_blazor.Models
 @using personal_website_blazor.Utilities
+@inject IStringLocalizer<SharedResources> Localizer
 @inject IHttpClientFactory HttpClientFactory
 @inject NavigationManager NavigationManager
 @inject IJSRuntime Runtime
@@ -30,6 +31,7 @@
         <article class="readme-article">
             <TableOfContents Items="_tocItems" />
             <HtmlRenderer HtmlContent="@_htmlContent" />
+            <p><a href="/repo">@Localizer["Readme_RepoDirectoryLink"]</a></p>
         </article>
     }
 </div>

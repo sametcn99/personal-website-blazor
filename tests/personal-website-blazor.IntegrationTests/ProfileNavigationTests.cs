@@ -46,6 +46,30 @@ public sealed class ProfileNavigationTests : IClassFixture<WebApplicationFactory
         Assert.Equal(PersonId, schema.RootElement.GetProperty("mainEntity").GetProperty("@id").GetString());
     }
 
+    [Theory]
+    [InlineData("/tr/about", "/blog/projeler-icin-ortak-developer-ve-ai-dokumantasyonu")]
+    [InlineData("/about", "/blog/hype-driven-development")]
+    [InlineData("/about", "/link")]
+    [InlineData("/tr/about", "/link")]
+    [InlineData("/cv", "/link")]
+    [InlineData("/timeline", "/cv")]
+    [InlineData("/project/htwind", "/project/electron-widgets")]
+    [InlineData("/gist/git-clone-repo-tui", "/project/repotruck")]
+    public async Task ContextualLinks_AppearInThePageBodyAndMarkdown(string path, string target)
+    {
+        using var response = await _client.GetAsync(path);
+        response.EnsureSuccessStatusCode();
+        var document = await ReadHtmlAsync(response);
+        Assert.NotNull(document.DocumentNode.SelectSingleNode($"//article//a[@href='{target}']"));
+
+        using var markdown = await _client.GetAsync(path + ".md");
+        Assert.Equal("text/markdown", markdown.Content.Headers.ContentType?.MediaType);
+        var body = await markdown.Content.ReadAsStringAsync();
+        Assert.Matches(@"\]\(" + target + @"(?:\.md)?\)", body);
+        using var destination = await _client.GetAsync(target + ".md");
+        Assert.Equal("text/markdown", destination.Content.Headers.ContentType?.MediaType);
+    }
+
     [Fact]
     public async Task Sitemap_ContainsBothProfileUrlsWithoutLanguageActions()
     {
