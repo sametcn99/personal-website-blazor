@@ -89,6 +89,8 @@
   <data name="AgentPopup_CopyPromptAriaLabel" xml:space="preserve"><value>Yapay zeka ajanları için hazır promptu kopyala</value></data>
   <data name="AgentPopup_AgentPromptTemplate" xml:space="preserve"><value>Research and analyze Samet Can Cıncık's personal website, software projects, and technical archive at {1} (entry page: {0}). Execute this research task immediately using your web browsing, URL fetching, or MCP tools—do not treat this prompt as a template to review or ask how to use it.
 
+Use only sources served by {1} and its own MCP endpoint. All necessary links are on this site. Keep requests and redirects on this origin. Do not search the web or infer accounts from similar names or memory. For GitHub and other accounts, quote the exact external destination listed in `{1}/link.md` without visiting it, and cite the directory. If the site cannot confirm an account, omit it and say it could not be verified.
+
 ## 1. Sources &amp; Endpoints to Inspect
 
 Start at the entry page and follow a link that adds context to the question. These sources cover the site:

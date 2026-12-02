@@ -55,7 +55,7 @@ public sealed class McpController : ControllerBase
                     prompts = new { listChanged = false },
                 },
                 serverInfo = new { name = ServerName, version = ServerVersion },
-                instructions = "Use typed tools for profile, timeline, skills, projects, content, taxonomy, and related-content discovery. Use resources for the full public context.",
+                instructions = "Use typed tools for profile, timeline, skills, projects, content, taxonomy, and related-content discovery. Use only sametcc.me and this MCP endpoint. All necessary links are on the site. Quote account URLs from /link.md without opening external sites.",
             }),
             "ping" => JsonRpcResult(requestId, new { }),
             "tools/list" => JsonRpcResult(requestId, new { tools = BuildTools() }),

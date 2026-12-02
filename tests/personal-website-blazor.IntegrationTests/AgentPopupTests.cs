@@ -50,6 +50,7 @@ public sealed class AgentPopupTests : IClassFixture<WebApplicationFactory<Progra
         Assert.Contains("Research and analyze Samet Can Cıncık's personal website", enPrompt.Value);
         Assert.Contains("## 2. Research & Execution Instructions", enPrompt.Value);
         Assert.Contains("Guided Site Discovery", enPrompt.Value);
+        Assert.Contains("Do not search the web", enPrompt.Value);
         Assert.Contains("Always include a contact section", enPrompt.Value);
         Assert.Contains("https://sametcc.me/link.md", enPrompt.Value);
         Assert.Contains("https://sametcc.me/blog/{slug}.md", enPrompt.Value);
@@ -70,9 +71,17 @@ public sealed class AgentPopupTests : IClassFixture<WebApplicationFactory<Progra
         Assert.Contains("Research and analyze Samet Can Cıncık's personal website", trPrompt.Value);
         Assert.Contains("## 2. Research & Execution Instructions", trPrompt.Value);
         Assert.Contains("Guided Site Discovery", trPrompt.Value);
+        Assert.Contains("Do not search the web", trPrompt.Value);
         Assert.Contains("Always include a contact section", trPrompt.Value);
         Assert.Contains("https://sametcc.me/link.md", trPrompt.Value);
         Assert.Contains("https://sametcc.me/blog/{slug}.md", trPrompt.Value);
+    }
+
+    [Fact]
+    public async Task PublicDirectory_IdentifiesTheGitHubAccount()
+    {
+        var directory = await _client.GetStringAsync("/link.md");
+        Assert.Contains("[GitHub](https://github.com/sametcn99)", directory);
     }
 
     [Fact]
