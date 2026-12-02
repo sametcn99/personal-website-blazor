@@ -1,0 +1,41 @@
+---
+title: "th0ughts"
+publishedAt: "2026-12-02"
+summary: "A self-hosted microblog for one author. Publish Markdown posts on your own domain, host threaded discussions, and customize the timeline with a single HTML file."
+tags: [Go, React, Markdown, Microblogging, Self-hosted, RSS, Docker]
+language: "en"
+type: "project"
+status: "published"
+projectStatus: active
+repo: sametcn99/th0ughts
+---
+
+# th0ughts
+
+A self-hosted microblog for the things you want to publish on your own domain, from a two-line note to a longer write-up with diagrams.
+
+[GitHub Repository](https://github.com/sametcn99/th0ughts) ·
+[Documentation and Screenshots](https://sametcn99.github.io/th0ughts/) ·
+[Releases](https://github.com/sametcn99/th0ughts/releases)
+
+## How it works
+
+Readers open the timeline at `/`. The owner signs in at `/login` and writes on the same timeline. Short Markdown posts appear in full. Longer or titled posts get a preview and a permanent link to the full article. The editor supports drafts, tags, media, and Mermaid diagrams. English and Turkish versions of a post share the same ID, so you can add a translation later without changing the original link.
+
+![The public th0ughts timeline with short notes and an article preview](https://sametcn99.github.io/th0ughts/screenshots/timeline.webp)
+
+## What can it do?
+
+- **Host a conversation.** Enable guest replies with Markdown and images, moderate submissions, and lock individual threads.
+- **Change the look from one file.** Upload an HTML theme, preview it from the appearance settings, and apply it to the timeline.
+- **Keep reading simple.** Go renders the initial HTML, so reading, search, pagination, and permanent links work with JavaScript disabled. React powers the composer and interactive controls. Readers can also subscribe over RSS or fetch posts as Markdown.
+- **Choose where the data lives.** Start with SQLite or choose redb, LMDB, PostgreSQL, MySQL, MariaDB, MongoDB, or either JSON store. Media can live on disk or in S3-compatible storage.
+- **Connect your own tools.** The project exposes a REST API with an OpenAPI description, a CLI, and MCP interfaces.
+
+## Getting started
+
+The deployment guide covers the interactive VPS installer, Docker Compose, and deployment on Coolify or Dokploy. Once the server is running, open `/login` to finish setup and publish your first post.
+
+[Deployment Guide](https://sametcn99.github.io/th0ughts/docs/deployment/) ·
+[Theme Authoring](https://sametcn99.github.io/th0ughts/docs/themes/) ·
+[Türkçe Dokümantasyon](https://sametcn99.github.io/th0ughts/tr/)
