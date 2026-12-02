@@ -1,4 +1,5 @@
 using System.Text;
+using personal_website_blazor.Utilities;
 using personal_website_blazor.Interfaces;
 
 namespace personal_website_blazor.Middleware;
@@ -38,6 +39,7 @@ public class MarkdownForAgentsMiddleware
         context.Response.Headers.Vary = "Accept";
         context.Response.Headers.CacheControl = "public, max-age=3600";
 
+        markdown = AgentSearchDiscovery.AddFrontMatter(markdown);
         var tokenCount = await markdownService.EstimateTokenCountAsync(markdown);
         context.Response.Headers["x-markdown-tokens"] = tokenCount.ToString();
 
