@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-hidden="true">
+<title>The Frontend Architecture I Use Every Day</title>
+<!-- semantic content asset: posts/the-frontend-architecture-i-use-every-day -->
+<rect x="0" y="0" width="1200" height="675" rx="0" fill="#000000" opacity="1"/>
+<rect x="48" y="48" width="1104" height="579" rx="14" fill="#0a0a0a" stroke="#1f1f1f" stroke-width="2" opacity="1"/>
+<rect x="48" y="48" width="1104" height="6" rx="3" fill="#7d7d7d" opacity="1"/>
+<line x1="96" y1="76" x2="96" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="192" y1="76" x2="192" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="288" y1="76" x2="288" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="384" y1="76" x2="384" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="480" y1="76" x2="480" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="576" y1="76" x2="576" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="672" y1="76" x2="672" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="768" y1="76" x2="768" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="864" y1="76" x2="864" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="960" y1="76" x2="960" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="1056" y1="76" x2="1056" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="72" y1="120" x2="1128" y2="120" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="72" y1="192" x2="1128" y2="192" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="72" y1="264" x2="1128" y2="264" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="72" y1="336" x2="1128" y2="336" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="72" y1="408" x2="1128" y2="408" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="72" y1="480" x2="1128" y2="480" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="72" y1="552" x2="1128" y2="552" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="72" y1="120" x2="1128" y2="120" stroke="#1f1f1f" stroke-width="2" opacity="0.75" stroke-linecap="round"/>
+<g fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <g stroke="#878787" stroke-width="4">
+    <path d="M600 252V288M320 358V288H880V358M600 288V358"/>
+    <path d="M600 430V463M496 503V463H704V503"/>
+  </g>
+  <g fill="#111" stroke="#a1a1a1" stroke-width="3">
+    <rect x="486" y="158" width="228" height="94" rx="12" stroke="#ededed"/>
+    <rect x="222" y="358" width="196" height="72" rx="10"/>
+    <rect x="502" y="358" width="196" height="72" rx="10" stroke="#ededed"/>
+    <rect x="782" y="358" width="196" height="72" rx="10"/>
+    <rect x="425" y="503" width="142" height="56" rx="9"/>
+    <rect x="633" y="503" width="142" height="56" rx="9" fill="#ededed" stroke="#ededed"/>
+  </g>
+  <path d="M486 186H714M545 186V252" stroke="#7d7d7d" stroke-width="3"/>
+  <g fill="#ededed">
+    <circle cx="504" cy="172" r="4"/><circle cx="519" cy="172" r="4"/><circle cx="534" cy="172" r="4"/>
+    <circle cx="600" cy="288" r="6"/><circle cx="600" cy="463" r="6"/>
+  </g>
+  <g stroke="#ededed" stroke-width="5">
+    <path d="M563 208H654M563 229H609M248 383H392M248 405H335"/>
+    <path d="M529 384H534M551 384H669M529 405H534M551 405H633"/>
+    <path d="M809 395H878M902 395H946M448 531H544"/>
+    <path d="M681 530L697 544L728 517" stroke="#0a0a0a" stroke-width="7"/>
+  </g>
+</g>
+</svg>

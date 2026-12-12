@@ -1,0 +1,2375 @@
+---
+title: The Frontend Architecture I Use Every Day
+summary: "How I organize React and TypeScript frontends, from a Next.js server-rendered inbox to a live Vite dashboard, with examples of component boundaries, forms, centralized theming, data fetching, outbound links, and testing."
+publishedAt: "2026-12-12"
+tags: [React, TypeScript, Next.js, Vite, Frontend Architecture, Radix UI, Material UI, TanStack Query, Zod, UTM]
+language: "en"
+type: "post"
+status: "published"
+---
+
+# The Frontend Architecture I Use Every Day
+
+Take a button that marks a message as read. It lives in a row, the row belongs
+to a filtered inbox, and the unread count lives in a sidebar outside the page.
+Clicking the button can make the row disappear. It can also leave you looking
+at an empty page with a badge that still says **1**.
+
+I find that button more useful for explaining my frontend architecture than a
+tour of my `src` folder. Where does the count come from? Which component knows
+what “read” means? What happens if I switch workspaces while the request is
+still running?
+
+I build most of these interfaces with React and TypeScript. I keep coming back
+to two setups. In a Next.js app I can read the inbox on
+the server and ship a small interactive control with each row. In a Vite
+dashboard I might keep the inbox open for hours, subscribe to changes, and
+refresh it while someone is working in another panel.
+
+I'll use a fictional inbox throughout. The code samples focus on one decision
+at a time. I've left out app-specific imports and the backend implementation.
+The Next.js and Vite examples are two ways to build the same screen.
+
+If you're here for a specific decision, start with
+[component boundaries](#which-components-can-import-each-other),
+[state ownership](#how-i-decide-where-state-should-live),
+[the HTTP client](#how-my-components-communicate-with-the-backend),
+[outbound links and UTMs](#how-i-handle-outbound-links-and-utm-parameters),
+[the theme](#how-i-make-a-visual-change-in-one-place),
+[the review checklist](#my-checklist-for-a-new-feature) or
+[the complete directory tree](#a-complete-example-of-the-project-structure).
+
+## The principles behind my architecture
+
+**TL;DR** I start with the page. I move code up when another part of the
+app needs it, keep the data with the layer that can refresh it, and put
+shared visual decisions in the theme. I try to make the cost of a change
+match the scope of the decision.
+
+When I come back to a feature after a few months, I want to answer three
+questions by opening the route. Where do these rows come from? What happens
+when I submit this form? If I change this button, which other screens will
+look different?
+
+```mermaid
+flowchart TD
+    R[Route and layout] --> P[Inbox feature]
+    P --> C[Local controls and hooks]
+    P --> U[Shared UI]
+    U --> T[Theme]
+    P --> Q[Read messages]
+    C --> W[Submit a change]
+    Q --> A[API]
+    W --> A
+```
+
+The diagram shows responsibilities shared by both implementations. In
+Next.js a server page can start the read before the button reaches the
+browser. In the SPA a request hook or query starts it. In both, the row
+should know how to display a message and the theme should know how to
+display an outlined button. Neither needs to understand the other's job.
+
+I make a distinction between **a local workflow** and **a shared decision**.
+I can live with two pages composing their toolbars a little differently.
+I don't want two pages independently choosing the focus ring for the same
+button. That distinction guides both my folder structure and my reviews.
+
+### How this relates to other architectures
+
+I borrow the idea of keeping a feature's UI, types and actions together
+from feature-oriented organization. A route often gives me a convenient
+boundary for that work. There's also a vertical slice through the app when
+I follow a form from its inputs to its server action and back to the view.
+
+I don't assign every file a fixed layer or every component a place in an
+Atomic Design hierarchy. A component can start inside one page and become
+shared later. The useful part of separating concerns for me is being able
+to change the transport, presentation or business rule independently.
+I wouldn't describe this as a strict implementation of Feature-Sliced
+Design or Clean Architecture.
+
+## Where I put a new file
+
+My first version of `MessageRow` lives next to the page that renders it.
+If a search results page inside the inbox needs the same row, I move it up to
+the inbox folder. It takes another use outside the inbox to make me consider
+moving it again.
+
+Here's the shape of a Next.js App Router feature after a few of those moves.
+
+```text
+src/
+├── app/
+│   ├── (public)/
+│   ├── (auth)/
+│   └── (app)/
+│       └── dashboard/
+│           ├── layout.tsx
+│           ├── components/
+│           │   ├── page-header.tsx
+│           │   ├── list-filter-bar.tsx
+│           │   └── surfaces.tsx
+│           └── inbox/
+│               ├── page.tsx
+│               ├── actions.ts
+│               ├── components/
+│               │   ├── message-list.tsx
+│               │   ├── message-row.tsx
+│               │   └── mark-read-button.tsx
+│               └── [messageId]/
+│                   ├── page.tsx
+│                   ├── actions.ts
+│                   └── components/
+│                       └── ReplyEditor/
+│                           ├── index.tsx
+│                           ├── actions.ts
+│                           ├── components/
+│                           ├── sections/
+│                           └── hooks/
+├── actions/
+│   └── auth.ts
+├── components/
+│   ├── providers/
+│   │   ├── app-providers.tsx
+│   │   └── toast-provider.tsx
+│   └── ui/
+│       ├── status-badge.tsx
+│       └── confirmation-dialog.tsx
+└── lib/
+    ├── inbox/
+    │   ├── commands.ts
+    │   ├── queries.ts
+    │   └── schemas.ts
+    ├── contracts/
+    ├── rsc/client.ts
+    └── actions/client.ts
+```
+
+The route groups separate public pages, sign-in flows, and the signed-in
+app. Inside the dashboard, `layout.tsx` owns the navigation and the unread
+badge.
+
+### When a page component gets its own folder
+
+My first reply editor might be a single `components/ReplyEditor.tsx` with
+a text area and a send button. Once I start scrolling past the draft picker
+to find the delivery controls, I split those pieces into separate files
+under `[messageId]/components/ReplyEditor/`. The page still imports
+`ReplyEditor` from `./components/ReplyEditor`. Its `index.tsx` now
+assembles the smaller pieces.
+
+Sometimes I make that move while the JSX is still short. If the editor
+has its own actions for saving a draft, discarding it and sending a reply,
+I want to find them next to the editor. I put them in
+`ReplyEditor/actions.ts` with `"use server"` at the top. The editor's
+client hooks can import those actions without pulling the page's other
+workflows into the folder.
+
+I create the subfolders as I need them. A small editor with three actions
+might spend a long time with just `index.tsx` and `actions.ts`. The
+[larger form example](#how-i-split-a-form-that-outgrows-one-file) shows
+how I split the same editor once it has sections and draft recovery.
+
+### Where I put Server Actions
+
+I start with the smallest part of the interface that needs the action.
+That can be a single component, even on a page with several forms.
+
+| Who calls it | Example | Where I keep it |
+| --- | --- | --- |
+| Only the reply editor | `saveDraftAction`, `discardDraftAction`, `sendReplyAction` | `inbox/[messageId]/components/ReplyEditor/actions.ts` |
+| The header and the footer of the detail page | `archiveMessageAction` | `inbox/[messageId]/actions.ts`, next to its `page.tsx` |
+| Both the inbox list and the detail page | `markReadAction` | `inbox/actions.ts`, alongside the shared `components/` folder |
+| Unrelated parts of the app, such as the dashboard and account settings | `signOutAction` | `src/actions/auth.ts`, alongside the app-wide `src/components/` directory |
+
+If the inbox list needs the **same editor**, I move the whole
+`ReplyEditor/` folder to `inbox/components/`. Its actions travel with it.
+If the list gets a **different quick reply form** that only needs
+`sendReplyAction`, I move just that action to `inbox/actions.ts`.
+Saving and discarding drafts stay private to the full editor.
+
+I group app-wide actions by purpose under `src/actions/`. I keep the
+shared HTTP client in `lib/actions/client.ts`. A page-specific `actions.ts` can
+use that client too. Sharing the request machinery
+doesn't mean every page needs the same form validation or redirect.
+
+### Where I put helpers and queries
+
+I apply the same rule to functions. A helper that builds the next page URL
+can sit beside the pagination component. A function that loads a page of
+messages for several views belongs in `lib/inbox/queries.ts`. A function
+that unwraps the HTTP response for every feature belongs in the transport
+client. Putting all three in `utils.ts` would hide the most useful thing I
+know about them, which is who would notice if I changed one.
+
+## What I mean by a shared component
+
+I use `@radix-ui/themes` for a lot of my server-rendered interfaces.
+`Flex`, `Text`, `Button` and `Badge` already cover most of the small pieces.
+The first thing I usually extract is a decision I keep making with those
+pieces.
+
+For example, I want the same color for a warning across the app. I also want
+the inbox to decide whether an unread message deserves a warning at all.
+
+```tsx
+import { Badge } from "@radix-ui/themes"
+
+const colors = {
+  neutral: "gray",
+  positive: "green",
+  warning: "orange",
+  info: undefined, // Inherit the accent color from Theme.
+} as const
+
+type Tone = keyof typeof colors
+
+function StatusBadge({ label, tone }: { label: string; tone: Tone }) {
+  return <Badge variant="soft" color={colors[tone]}>{label}</Badge>
+}
+
+function ReadStatus({ read }: { read: boolean }) {
+  return read
+    ? <StatusBadge label="Read" tone="neutral" />
+    : <StatusBadge label="Unread" tone="info" />
+}
+```
+
+`StatusBadge` can move to `components/ui`. `ReadStatus` can stay in
+`message-row.tsx`. The same principle guides my MUI theme later in this guide. Changing
+the accent color here affects every informational
+badge. Changing the meaning of “unread” only affects the inbox.
+
+At the next level up I use composition. My dashboard headers tend to grow a
+breadcrumb, a count, a few badges, and an action area. I give the header
+`ReactNode` slots so the caller can supply a link, a menu, or a whole form.
+
+```tsx
+<PageHeader
+  title="Inbox"
+  meta={<Text size="2">{unreadCount} unread</Text>}
+  actions={<MarkAllReadButton />}
+/>
+```
+
+The header handles alignment and wrapping. It never needs a
+`showMarkAllReadButton` prop. The same trick works for a list toolbar,
+a card footer, and the action area of an empty state.
+
+```mermaid
+flowchart TD
+    L[Dashboard layout] --> B[Sidebar count]
+    L --> P[Inbox page]
+    P --> H[Page header]
+    H --> A[Mark all read form]
+    P --> F[Filter bar]
+    P --> M[Message list]
+    M --> R[Message row]
+    R --> S[Status badge]
+    R --> C[Mark read form]
+    M --> E[Empty state]
+```
+
+The forms are the interesting part of that tree. They need pending state and
+feedback. The list can render on the server even when every row contains one
+of those forms.
+
+## How I design component APIs
+
+I start by writing the call site. For a confirmation dialog I want to see
+what triggered it, what the user is confirming and what happens on cancel.
+The page might store a selected message ID, a selected row or just a
+boolean. Giving the dialog a `setSelectedMessage` prop would tie it to
+one of those choices.
+
+```tsx
+type ConfirmProps = {
+  open: boolean
+  pending: boolean
+  onCancel: () => void
+  onConfirm: () => void
+}
+
+function confirmationProps(
+  selectedId: string | null,
+  pending: boolean,
+  clearSelection: () => void,
+  archive: (id: string) => void,
+): ConfirmProps {
+  return {
+    open: selectedId !== null,
+    pending,
+    onCancel: clearSelection,
+    onConfirm: () => {
+      if (selectedId !== null && !pending) archive(selectedId)
+    },
+  }
+}
+```
+
+These are the props I'd pass to a controlled dialog. The parent keeps the
+selection on failure and clears it on success. I usually write the handlers
+inline at the call site. They're pulled out here to show the relationship
+between selection and visibility. A separate `isOpen` state could drift
+out of sync with the selected ID.
+
+For a search field submitted by a GET form, an uncontrolled input with a
+`defaultValue` is often enough. I switch to a controlled value when the
+preview or another control must react to every edit.
+
+### Making unsupported combinations hard to express
+
+For a toolbar that takes a list of actions, I can describe navigation and
+commands separately. This is useful when the entries come from configuration.
+
+```ts
+type ToolbarItem =
+  | { kind: "link"; label: string; href: string; onClick?: never }
+  | { kind: "command"; label: string; onClick: () => void; href?: never }
+```
+
+The renderer can narrow on `kind` and choose a link or a button. For two
+ordinary controls written directly in JSX, I'd just render the two controls.
+The union earns its place when several call sites construct those entries.
+
+I use `children` for a single content area, named slots for independent
+regions and a render function when the caller needs a row value. If a
+wrapper represents a real button, I can derive its props from
+`ComponentPropsWithoutRef<"button">` and forward native properties such as
+`aria-describedby`. I omit props the wrapper owns, like `type` on a
+submit-only button. That keeps the supported behavior visible in the type.
+
+## Which components can import each other?
+
+Here's a test I use when I'm about to move a file into `components/ui`.
+If I deleted the inbox route, would the shared component still compile?
+A `DataTable` that imports `MessageActions` fails that test, even if all
+its other props are generic.
+
+```mermaid
+flowchart TD
+    P[Inbox page] --> R[Message row]
+    P --> H[Dashboard header]
+    R --> A[Message actions]
+    R --> B[Shared status badge]
+    H --> U[UI library]
+    B --> U
+    A --> U
+    U --> T[Theme]
+```
+
+Those arrows show who knows about whom. The header can display an inbox
+action because the page passes it a React element. The header never has to
+import that action. For a table where the content depends on each row, I
+can use a render function instead.
+
+```tsx
+import type { ReactNode } from "react"
+
+type TableProps<T extends { id: string }> = {
+  labelHeading: string
+  rows: readonly T[]
+  renderLabel: (row: T) => ReactNode
+  renderActions: (row: T) => ReactNode
+}
+
+function DataTable<T extends { id: string }>(props: TableProps<T>) {
+  return (
+    <table>
+      <thead><tr><th>{props.labelHeading}</th><th>Actions</th></tr></thead>
+      <tbody>
+        {props.rows.map(row => (
+          <tr key={row.id}>
+            <th scope="row">{props.renderLabel(row)}</th>
+            <td>{props.renderActions(row)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+```
+
+The inbox supplies `labelHeading="Subject"`, `renderLabel={row => row.subject}` and
+`renderActions={row => <MarkReadButton id={row.id} />}` for unread rows.
+I keep those callbacks on the same side of the React server/client boundary
+as the table. If the table needs client-side selection, I define its
+callbacks in a client wrapper and pass serializable rows to that wrapper
+from the server page.
+
+### Names, imports and entry points
+
+My Next.js folders often have files like `message-row.tsx`. In a Vite
+dashboard I'm more likely to have `MessageRow.tsx`. In both cases the
+component is `MessageRow`, a hook starts with `use`, and a name like
+`markReadAction` tells me what the form submits. I follow the casing of
+the surrounding files.
+
+I use relative imports such as `./sections/ContentSection` within an editor.
+In a project with the `@/*` alias mapped to `src/*`, I use paths like
+`@/lib/inbox/schemas` to cross into another part of the app. I can move the
+whole editor directory without rewriting its internal imports.
+
+An `index.tsx` is useful when it assembles the public component. I keep
+the draft hook private. A barrel that re-exports every hook, server action
+and component would make those internals look like part of the editor's
+public API. I import the action from its own module so I can see where
+the server call begins.
+
+## Where I put my types and interfaces
+
+A row's props start in the same file as the row. When the inspector and
+the draft picker both need to describe a draft, I put that type in
+`ReplyEditor/types.ts`. I use a domain contract when the data crosses an
+HTTP boundary, and a schema when I need to check an actual value.
+
+```text
+src/
+├── lib/
+│   ├── contracts/
+│   │   └── types/
+│   │       └── inbox.ts        # HTTP response and request shapes
+│   └── inbox/
+│       └── schemas.ts          # Runtime validation and inferred inputs
+└── app/(app)/dashboard/inbox/
+    ├── components/
+    │   └── message-row.tsx     # Private row props
+    └── [messageId]/components/ReplyEditor/
+        └── types.ts            # Types used by multiple editor files
+```
+
+Consider a search result. The API returns timestamps. My row needs a
+subject, a link target and a flag that tells it whether to show an action.
+Making those shapes explicit also makes it clear what a page of rows means.
+
+```ts
+type CursorPage<T> = { items: T[]; nextCursor: string | null }
+type MessageDto = { id: string; subject: string; readAt: string | null }
+type RowModel = { id: string; subject: string; unread: boolean }
+
+function toRows(page: CursorPage<MessageDto>): CursorPage<RowModel> {
+  return {
+    nextCursor: page.nextCursor,
+    items: page.items.map(({ id, subject, readAt }) => ({
+      id, subject, unread: readAt === null,
+    })),
+  }
+}
+```
+
+I only share `CursorPage<T>` across endpoints that actually paginate the
+same way. A page-number API with a total count gets its own type. For
+writes, the editor can hold an unsaved draft ID, field errors and a
+preview while the request DTO only contains the fields the endpoint accepts.
+
+I use `import type` for a contract that has no runtime role. I import the
+Zod schema as a value wherever I call `safeParse`. Later in the editor
+example, `z.infer` keeps the form fields in sync with that schema. In the
+registry example, `satisfies` checks a configuration while preserving what
+TypeScript can infer about that particular entry.
+
+## How I structure routes and layouts
+
+A route is also a decision about what survives navigation. When I open a
+message, I want to keep the navigation and the workspace switcher. When I
+open another message, I want its own recovery draft and selection.
+
+```mermaid
+flowchart TD
+    Root[Root layout] --> Public[Public pages]
+    Root --> Auth[Sign-in flow]
+    Root --> App[Signed-in shell]
+    App --> Nav[Sidebar and mobile navigation]
+    App --> Dash[Dashboard layout]
+    Dash --> Inbox[Inbox list]
+    Dash --> Detail[Message detail]
+    Dash --> Settings[Settings]
+```
+
+The root layout owns the document, global styles and providers that every
+route needs. The signed-in shell can read the session and fetch the small
+amount of information used by navigation. I keep a dashboard layout when
+it has work shared by the dashboard routes. If navigation already lives
+in the signed-in shell, I don't mount a second copy below it.
+
+I can use `(public)` and `(auth)` to organize Next.js routes without adding
+those names to the URL. I use a path like `/dashboard/inbox/42` for a
+specific record and a query like `?view=unread&q=invoice` for a particular
+view. A tab that should reopen from a bookmark can live in `?tab=history`.
+An open tooltip can stay local.
+
+In a React Router app I keep the shared layout mounted around the matching
+page. With nested routes the layout can render an `Outlet`. If the module
+is chosen by a registry key, a dispatcher can choose the matching page
+inside that same shell. I keep providers that depend on router hooks below
+the router.
+
+### Where authentication and authorization belong
+
+I check the session before rendering a protected server page. An admin
+page can require a narrower role. I also check access when the server
+handles a read or a command. Someone can keep an edit dialog open while
+their permissions change.
+
+In a browser dashboard I distinguish “checking the session” from “signed
+out.” During startup I can restore the session from a cookie and load
+the current user before choosing between the dashboard and sign-in.
+In one setup I keep a short-lived bearer token in memory and use the
+cookie-backed check again after a reload.
+
+A condition like `permissions.canEdit && <EditButton />` helps people see
+what they can do. The server verifies the session, workspace and record
+for the actual write. If a user switches accounts, I clear session-specific
+data or change its cache scope before showing the next account's screens.
+An expired session needs a sign-in path. A signed-in user who lacks access
+needs an explanation, especially if signing in again won't help.
+
+## How a server-rendered page reads data
+
+I start with a Server Component. It checks access, normalizes the URL, loads
+the data and chooses which sections to render. I keep `"use client"` on the
+components that need browser APIs, event handlers or client hooks.
+
+For an inbox I want a link like `/dashboard/inbox?q=invoice&view=unread`
+to survive a refresh, a bookmark and the Back button. I use a GET form for
+the filter bar. When the search changes, I deliberately leave the old
+pagination cursor out of the form.
+
+```ts
+type Params = Record<string, string | string[] | undefined>
+
+function first(value: Params[string]) {
+  return Array.isArray(value) ? value[0] : value
+}
+
+export function inboxFilters(params: Params) {
+  return {
+    q: first(params.q)?.trim().slice(0, 100) ?? "",
+    view: first(params.view) === "unread" ? "unread" : "all",
+    cursor: first(params.cursor)?.trim() || undefined,
+  } as const
+}
+```
+
+Here's the page with the local imports omitted. `requireSession` and
+`listMessages` are application functions. The latter returns the rows and
+the next cursor for the current workspace.
+
+```tsx
+export default async function InboxPage({
+  searchParams,
+}: {
+  searchParams: Promise<Params>
+}) {
+  const session = await requireSession()
+  const filters = inboxFilters(await searchParams)
+  const page = await listMessages(session.workspaceId, filters)
+
+  return (
+    <>
+      <PageHeader title="Inbox" />
+      <form method="get" key={filters.q}>
+        <input name="q" aria-label="Search" defaultValue={filters.q} />
+        <input type="hidden" name="view" value={filters.view} />
+        <button type="submit">Search</button>
+      </form>
+      {page.items.length > 0
+        ? <MessageList items={page.items} />
+        : <InboxEmptyState filters={filters} />}
+      {page.nextCursor && (
+        <NextPage filters={filters} cursor={page.nextCursor} />
+      )}
+    </>
+  )
+}
+```
+
+The form key resets the uncontrolled search box when navigation changes
+the query. I use `next/link` inside `NextPage`. It carries the search and the view
+forward and replaces the cursor. An empty search result gets a **Clear
+filters** link. A genuinely empty inbox gets different copy. If the read
+fails, I want an error with a retry option. Treating a failed request as
+`[]` would tell the user they have no work left.
+
+### The types change when the backend moves
+
+I've built this with a query function running in the same process as the
+page, and with a separate NestJS API. In the second setup the server-side
+read client forwards the session to the API and handles HTTP errors.
+The page still calls a function that returns the shape it needs.
+
+There is one difference I care about even when both ends use TypeScript.
+A date in a query result can be a `Date` in memory and an ISO string after a
+JSON round trip. A type argument on my HTTP helper won't
+construct the date for me.
+
+```ts
+type Message = {
+  id: string
+  subject: string
+  createdAt: Date
+  readAt: Date | null
+}
+
+type Jsonified<T> =
+  T extends Date ? string :
+  T extends (infer U)[] ? Jsonified<U>[] :
+  T extends object ? { [K in keyof T]: Jsonified<T[K]> } :
+  T
+
+function toMessage(row: Jsonified<Message>): Message {
+  return {
+    ...row,
+    createdAt: new Date(row.createdAt),
+    readAt: row.readAt === null ? null : new Date(row.readAt),
+  }
+}
+```
+
+I use that mapped type for plain records with dates. It describes an
+expected response and does no runtime validation. For a contract I need to
+check at runtime, I parse the payload with Zod before mapping it. If a
+component only needs a formatted time, I can pass it a label and the original
+ISO string for `<time dateTime={...}>` and skip the conversion there.
+
+## Following one click through the server
+
+Both inbox routes use `markReadAction`, so the form imports it from
+`inbox/actions.ts`. The action receives the previous form state and a `FormData` object. It validates the
+input, calls the API through a server-side helper, then refreshes the part
+of the route tree that displays the result.
+
+```ts
+// dashboard/inbox/actions.ts
+"use server"
+
+import { revalidatePath } from "next/cache"
+import { z } from "zod"
+import { markRead } from "@/lib/inbox/commands"
+
+export type ReadState =
+  | { status: "idle" | "success" }
+  | { status: "error"; message: string }
+
+const input = z.object({ id: z.string().trim().min(1) })
+
+export async function markReadAction(
+  _previous: ReadState,
+  data: FormData,
+): Promise<ReadState> {
+  const result = input.safeParse({ id: data.get("id") })
+  if (!result.success) {
+    return { status: "error", message: "Missing message ID." }
+  }
+
+  const reply = await markRead(result.data.id)
+  if (!reply.ok) {
+    return { status: "error", message: reply.publicMessage }
+  }
+
+  revalidatePath("/dashboard", "layout")
+  return { status: "success" }
+}
+```
+
+Here `markRead` wraps the write client. It sends the current session with
+the command and maps expected failures to a message I can show. The API
+checks whether the current user can change that particular message. Anyone
+can edit a hidden input. I also want marking an already read message to be a
+no-op, since a second tab can submit the same command.
+
+The scope of `revalidatePath` follows the location of the count. Refreshing
+only the detail page would miss the shared dashboard layout in this example.
+Invalidating that layout also affects other pages below it, so there's a
+cost. If the count moves inside the inbox, I can narrow the scope.
+
+```tsx
+// dashboard/inbox/components/mark-read-button.tsx
+"use client"
+
+import { Button } from "@radix-ui/themes"
+import { useActionState } from "react"
+import { useFormStatus } from "react-dom"
+import { markReadAction, type ReadState } from "../actions"
+
+const initial: ReadState = { status: "idle" }
+
+function SubmitButton() {
+  const { pending } = useFormStatus()
+  return (
+    <Button type="submit" size="1" loading={pending} disabled={pending}>
+      Mark read
+    </Button>
+  )
+}
+
+export function MarkReadButton({ id }: { id: string }) {
+  const [state, submit] = useActionState(markReadAction, initial)
+  return (
+    <form action={submit}>
+      <input type="hidden" name="id" value={id} />
+      <SubmitButton />
+      {state.status === "error" && (
+        <span role="alert">{state.message}</span>
+      )}
+    </form>
+  )
+}
+```
+
+There's a reason for the tiny `SubmitButton` component. `useFormStatus`
+reads the parent form, so I call it **inside** the form. Each row gets its
+own pending indicator. I key the rows by message ID so a pending button
+can't slide onto the next message when the list shrinks.
+
+```mermaid
+sequenceDiagram
+    participant Row as Row form
+    participant Action as Server Action
+    participant API as Inbox API
+    participant Page as Dashboard
+    Row->>Action: Submit message ID
+    Action->>API: Mark read in current session
+    alt Write accepted
+        API-->>Action: Success
+        Action->>Page: Revalidate layout
+        Page->>API: Read list and count
+        API-->>Page: Current values
+        Page-->>Row: Updated row or removal
+    else Expected failure
+        API-->>Action: Error
+        Action-->>Row: Keep row and show reason
+    end
+```
+
+In the unread view the row disappears. In the all-messages view its badge
+changes. Both are good success signals, so I usually skip a success toast
+here. I use a shared toast provider when feedback has to outlive the
+component that triggered it, for example after closing an edit dialog.
+
+## The same inbox in a Vite dashboard
+
+In a long-running dashboard I often have a sidebar, a selected workspace,
+a list, a preview and an editor sharing the same browser session. Here's
+how I organize a client that has several screens like that.
+
+```text
+src/
+├── main.tsx
+├── App.tsx
+├── theme.tsx
+├── context/
+│   ├── AuthContext.tsx
+│   ├── WorkspaceContext.tsx
+│   └── SnackbarContext.tsx
+├── components/
+│   ├── Layout.tsx
+│   ├── PageHeader.tsx
+│   ├── DataTable.tsx
+│   ├── CrudPage.tsx
+│   └── ConfirmDialog.tsx
+├── pages/
+│   ├── InboxPage.tsx
+│   ├── SettingsPage.tsx
+│   └── rules/
+│       ├── RulesPage.tsx
+│       └── editor/
+├── hooks/
+│   ├── useApi.ts
+│   ├── useLiveStream.ts
+│   └── useUnsavedGuard.tsx
+├── services/
+│   ├── api.ts
+│   └── upload.ts
+├── registry/
+│   ├── modules.ts
+│   └── localize.ts
+└── i18n/
+```
+
+`main.tsx` initializes translations and mounts React in `StrictMode`.
+`App.tsx` composes the providers and the router. I use
+`react-router-dom` with `createBrowserRouter` and `RouterProvider` when
+I need navigation blockers. A client-side route guard decides whether to
+show the sign-in screen. The API checks access on each request.
+
+I use `lazy` and `Suspense` for heavier routes. The fallback covers the time
+it takes to load the page code. Once that code has loaded, a request started
+in an effect still needs its own loading and error UI. My error boundary
+covers rendering failures, while a failed inbox request gets a retry button
+inside the inbox.
+
+```tsx
+import { lazy, Suspense } from "react"
+
+const InboxPage = lazy(() => import("./pages/InboxPage"))
+
+function InboxRoute({ workspaceId }: { workspaceId: string }) {
+  return (
+    <Suspense fallback={<p role="status">Opening inbox…</p>}>
+      <InboxPage key={workspaceId} workspaceId={workspaceId} />
+    </Suspense>
+  )
+}
+```
+
+The `key` is deliberate. If I move from workspace A to B, I want to discard
+A's selected row, open menus and any stale page-local data. I check for
+unsaved work **before** allowing the switch. Remounting the page discards
+the draft too. A switch handled by a dropdown outside the router needs its
+own check.
+
+## How I decide where state should live
+
+Before choosing a hook, I ask what should happen to a value when I reload
+the page, change the URL or switch workspaces. I also check whether the
+value already exists in another form.
+
+```mermaid
+flowchart TD
+    A{Already available?} -->|From inputs| B[Derive in render]
+    A -->|From API| C[Read or query]
+    A -->|New UI state| D{Lifetime?}
+    D -->|Shareable| E[URL]
+    D -->|Draft| F[Form hook]
+    D -->|Transient| G{Consumers?}
+    G -->|One| H[Local state]
+    G -->|Siblings| I[Parent]
+    G -->|Distant| J[Provider]
+```
+
+Three similar numbers in my inbox have different owners.
+
+- **Selected on this page** is an intersection of the visible rows and the
+  selected IDs. I calculate it during render.
+- **Unread on this page** is a count of the rows with a missing read date.
+  I don't need an effect to copy it into state.
+- **Unread in this workspace** comes from the server. A cursor page with
+  zero unread rows tells me nothing about the next page.
+
+When the toolbar and list both need selection, I lift the IDs to their
+closest parent. A `useState` holding a set is enough for simple toggles.
+If selection grows into a set of linked transitions like selecting a
+range, excluding rows and resetting on a filter change, a reducer is an
+option. I'd keep that logic in the list feature either way.
+
+### Which state lives where?
+
+| Value | Owner | What happens on a change |
+| --- | --- | --- |
+| Workspace ID | Route or workspace provider | Reset the scoped subtree and change the request scope |
+| Search, view and cursor | URL | Back and Forward restore the list |
+| Open menu | Row component | Unmounting the row closes it |
+| Unsaved reply | Editor or form hook | Keep it while refreshing the list |
+| Messages and count | Server read, request hook or query cache | Refresh the affected reads after a write |
+| Filtered selection count | Derived during render | Recompute from selected IDs and visible rows |
+| Theme, session and notifications | Providers in the app shell | Share them across routes |
+
+In the Next.js shell I typically compose Radix `Theme`, `SessionProvider`
+from `next-auth/react` and a toast provider in one client component. In a
+Material UI dashboard I use `ThemeProvider`, an auth context and a snackbar
+provider. A context that only coordinates a split view can wrap that route.
+I don't want typing in the reply editor to update a provider above the
+entire navigation tree.
+
+## How I handle outbound links and UTM parameters
+
+Imagine the same guide appears in a resource card, an article footer and
+a weekly email. The publisher might want to know which placement sent
+readers to the guide. I might want to know how many times people clicked
+the card. Those are two different measurements.
+
+- **On my side**, an outbound click event can record a stable placement
+  label and destination host. A click can happen even if the destination
+  never loads.
+- **On the destination side**, campaign parameters travel with the URL.
+  The publisher can use them if its analytics setup reads them. I won't
+  see the publisher's visit or conversion data just because I tagged a link.
+
+I keep the original URL in the resource record and build a referral URL
+when I know where I'm going to display it. That way two placements can
+share a record without changing its identity, and I can still use the
+original URL for deduplication and link checks.
+
+### Picking a naming convention
+
+For links from a web page to another publisher, I use the sending site's
+hostname as the source and `referral` as the medium. The campaign and
+content labels depend on the placement. Here's an example convention.
+
+| Parameter | Example | What it tells the recipient |
+| --- | --- | --- |
+| `utm_source` | `reader.example` | Which site sent the visitor |
+| `utm_medium` | `referral` | What kind of channel the link came from |
+| `utm_campaign` | `frontend_guides` | Which collection or initiative the link belongs to |
+| `utm_content` | `article_footer` | Which placement was clicked |
+| `utm_term` | Omitted | I have no paid search keyword to report here |
+
+For the same guide in the resource grid I'd change `utm_content` to
+`resource_card`. For an email I might use `utm_source=weekly_digest` and
+`utm_medium=email`. I keep the labels lowercase and stable across locales.
+Changing the button text from “Read guide” to “Open guide” shouldn't
+create a new reporting category.
+
+### Adding the tags once
+
+Here's a simplified version of the helper I use for publisher links.
+I call it for selected public article URLs. The sending origin comes
+from site configuration. The function expects a URL that's already been
+approved for use as a link.
+
+```ts
+// lib/links/referral.ts
+type Placement = { campaign?: string; content?: string }
+
+export function referralUrl(
+  href: string,
+  siteOrigin: string,
+  { campaign, content }: Placement = {},
+): string {
+  const site = new URL(siteOrigin)
+  let target: URL
+  try {
+    target = new URL(href)
+  } catch {
+    return href
+  }
+
+  if (!["http:", "https:"].includes(target.protocol)) return href
+  if (target.origin === site.origin) return href
+
+  const keys = [...target.searchParams.keys()]
+  const sensitive = /^(?:.*[-_])?(signature|sig|token|policy|expires|auth|hmac|jwt)$/i
+  if (keys.some(key => sensitive.test(key))) return href
+
+  const extra = new URLSearchParams()
+  const tags = {
+    utm_source: site.hostname,
+    utm_medium: "referral",
+    utm_campaign: campaign,
+    utm_content: content,
+  }
+
+  for (const [key, value] of Object.entries(tags)) {
+    if (value && !target.searchParams.has(key)) extra.set(key, value)
+  }
+  if (!extra.size) return href
+  target.search += (target.search ? "&" : "?") + extra.toString()
+  return target.href
+}
+```
+
+I build only the new fields with `URLSearchParams`. Serializing the entire
+query again could turn an existing `%20` into `+`. Appending the extra
+fields to `target.search` also places them before the fragment. Here's
+what happens to a guide with an existing search and a section link.
+
+```text
+Before
+https://docs.example/guide?q=react%20forms#validation
+
+After
+https://docs.example/guide?q=react%20forms&utm_source=reader.example&utm_medium=referral&utm_campaign=frontend_guides&utm_content=article_footer#validation
+```
+
+I use a normal anchor for the external destination. This example opens a
+new tab and says so in the link. For ordinary navigation I leave the
+choice of opening a new tab to the reader.
+
+```tsx
+import { referralUrl } from "./referral"
+
+export function GuideLink() {
+  const href = referralUrl(
+    "https://docs.example/guide?q=react%20forms#validation",
+    "https://reader.example",
+    { campaign: "frontend_guides", content: "article_footer" },
+  )
+  return (
+    <a href={href} target="_blank" rel="noopener">
+      Read the validation guide (opens in a new tab)
+    </a>
+  )
+}
+```
+
+### What I leave alone
+
+I use the router for internal navigation and a placement event if I need
+to compare two internal calls to action. Tagging every hop inside my own
+site makes it harder to tell which campaign brought the reader there.
+If several origins belong to the same product, I include them in the
+internal destination policy before calling the helper.
+
+I skip downloads with signed URLs, login callbacks, invitation links and
+destinations that require an exact query string. The key check above
+catches some common cases. It can't recognize every signing scheme, so
+I select eligible links at the call site. Returning an input unchanged
+also means this helper does no URL sanitization.
+
+Existing lowercase UTM keys win. If a publisher already supplied
+`utm_medium=email`, the helper will preserve it even on a web page.
+That can produce a misleading mix of old and new labels. For a partner
+link supplied as a complete campaign, I pass through the original URL
+instead of filling in gaps.
+
+I never copy the current page's query wholesale into an outbound link.
+A search term, email address, message ID or workspace name can end up in
+the recipient's logs. A fixed label like `article_footer` is enough.
+For the same reason, I keep raw destination queries out of click events.
+
+<details>
+<summary>Tests for existing tags, fragments and links that must stay unchanged</summary>
+
+```ts
+import { expect, test } from "bun:test"
+import { referralUrl } from "./referral"
+
+const origin = "https://reader.example"
+
+test("keep the original query, placement and fragment", () => {
+  const url = "https://docs.example/a?q=a%20b&utm_content=card#part"
+  const once = referralUrl(url, origin, { content: "footer" })
+  expect(once).toBe(
+    "https://docs.example/a?q=a%20b&utm_content=card" +
+    "&utm_source=reader.example&utm_medium=referral#part",
+  )
+  expect(referralUrl(once, origin)).toBe(once)
+})
+
+test("leave navigation and signed files untouched", () => {
+  for (const href of [
+    "/inbox", "#top", "mailto:editor@example.org",
+    "https://reader.example/inbox",
+    "https://files.example/report?X-Amz-Signature=abc",
+  ]) {
+    expect(referralUrl(href, origin)).toBe(href)
+  }
+})
+```
+
+</details>
+
+## How my components communicate with the backend
+
+In the Next.js example the server read client and the action client have
+different jobs. A failed read can stop a section from rendering. A rejected
+write usually needs to return a small result to a form that's already on
+screen. In a browser dashboard I often use one Fetch wrapper for JSON calls
+and let the hook decide when to make a request.
+
+```mermaid
+flowchart TD
+    H[Request hook] -->|Simple| C[JSON client]
+    H -->|Repeated| S[Feature service]
+    S --> C
+    C <-->|HTTP| A[API]
+    C -->|Success| D[Data]
+    C -->|Failure| F[Error code]
+```
+
+For this example the endpoint always returns a JSON envelope, even for an
+empty list. The browser sends the same-origin session cookie. I've kept
+the example to this one contract so it's clear where an HTTP failure and
+an application-level rejection meet.
+
+```ts
+// services/api.ts
+type Envelope<T> =
+  | { success: true; data: T }
+  | { success: false; code: string; message: string | string[] }
+
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number, readonly code: string) {
+    super(message)
+  }
+}
+
+export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(path, init)
+  if (response.status === 401) {
+    throw new ApiError("Session expired", 401, "SESSION_EXPIRED")
+  }
+
+  const body = await response.json().catch(() => null) as Envelope<T> | null
+  if (body?.success === false) {
+    const message = Array.isArray(body.message)
+      ? body.message.join(", ")
+      : body.message
+    throw new ApiError(message, response.status, body.code)
+  }
+  if (!response.ok || body?.success !== true) {
+    throw new ApiError("Unable to read response", response.status, "REQUEST_FAILED")
+  }
+  return body.data
+}
+```
+
+The type assertion assumes the envelope contract. It doesn't validate the
+contents of `data`. For a response whose shape I can't rely on, I request
+`unknown` and check it before passing anything to the view.
+
+A connection failure can reject `fetch` before a response exists. My
+error formatter handles that separately from an `ApiError`. A cancelled
+search should disappear quietly. For session expiry I let the auth provider
+handle the transition once, so three failing panels don't each try to
+navigate. A failed sign-in stays with the sign-in form.
+
+A simple list can pass its path straight to `useApi`. If several callers
+need the same filter encoding, cursor handling and response mapping, I
+can put those decisions in `services/inbox.ts`. I keep file uploads in
+`services/upload.ts` because an upload may need progress reporting and a
+multipart body. A CSV download reads a blob and releases its object URL
+after use. Neither operation fits the JSON contract above.
+
+### Configuration follows the runtime
+
+I keep an internal API base URL in the server environment module. The
+server read and action clients resolve it there. The browser can request
+a relative path like `/api/inbox` through the app's routing layer. This
+lets me change the backend host without editing a page.
+
+I treat values included in the browser bundle as public. A public site
+URL or a feature flag can belong there. Service credentials stay on the
+server. I keep user-specific state such as the active workspace out of
+build configuration so two tabs can open different workspaces.
+
+## Two ways I refresh browser data
+
+### A request hook for a screen with one owner
+
+For a list with one consumer I like a hook that returns `data`, `loading`,
+`error` and `reload`. The subtle part is what happens when two requests
+finish in the wrong order.
+
+```tsx
+import { useCallback, useEffect, useRef, useState } from "react"
+import { apiFetch } from "../services/api"
+import { localizedErrorMessage } from "../utils/errors"
+
+export function useApi<T>(path: string) {
+  const [data, setData] = useState<T | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [tick, setTick] = useState(0)
+  const sequence = useRef(0)
+  const reload = useCallback(() => setTick(n => n + 1), [])
+
+  useEffect(() => {
+    const request = ++sequence.current
+    setLoading(true)
+    setError(null)
+
+    apiFetch<T>(path)
+      .then(value => {
+        if (request === sequence.current) setData(value)
+      })
+      .catch((cause: unknown) => {
+        if (request === sequence.current) setError(localizedErrorMessage(cause))
+      })
+      .finally(() => {
+        if (request === sequence.current) setLoading(false)
+      })
+
+    return () => { sequence.current++ }
+  }, [path, tick])
+
+  return { data, error, loading, reload }
+}
+```
+
+If search B finishes before search A, only B can update the screen. The
+guard also covers `catch` and `finally`. Otherwise an old failure could
+replace a fresh result, or clear the spinner while the new request is
+running. The old request still uses bandwidth. I can also pass an
+`AbortSignal` through the client when cancellation matters.
+
+This version keeps the last successful result during a refresh. I show a
+small refresh indicator over the existing rows and reserve the full
+skeleton for the first load. The workspace key above prevents those rows
+from carrying over to a different workspace.
+
+For live lists I use Server-Sent Events as a signal to call `reload`.
+The stream hook owns `EventSource`, closes it when the tab is hidden,
+reconnects when visible and cleans up timers on unmount. I keep the latest
+callback in a ref so a new callback identity doesn't reopen the connection.
+A slow polling interval can cover missed events.
+
+```mermaid
+flowchart TD
+    W[Successful write] --> R[Reload inbox]
+    S[Server event] --> R
+    T[Fallback poll] --> R
+    R --> Q[Fetch rows and count]
+    Q --> D{Latest request?}
+    D -->|Yes| U[Update the view]
+    D -->|No| X[Ignore late result]
+```
+
+This works well when a single response contains the list and the count.
+If the sidebar makes a separate request, reloading the list alone leaves
+the badge stale. That is where a shared query cache starts to earn its keep.
+
+### TanStack Query for several observers
+
+In admin screens I use `@tanstack/react-query` with a `QueryClientProvider`
+at the root. I create the client once for the SPA. A typical starting point
+in my admin UI is a 30-second `staleTime` and one retry for reads. The
+part I spend more time on is the key.
+
+```ts
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+
+function useInbox(workspaceId: string, search: string) {
+  const client = useQueryClient()
+  const scope = ["inbox", workspaceId] as const
+
+  const list = useQuery({
+    queryKey: [...scope, "list", search],
+    queryFn: () => fetchMessages(workspaceId, search),
+  })
+
+  const markRead = useMutation({
+    mutationFn: (id: string) => markMessageRead(workspaceId, id),
+    onSuccess: () => client.invalidateQueries({ queryKey: scope }),
+  })
+
+  return { list, markRead }
+}
+```
+
+Here `search` is the serialized filter string, including the cursor.
+The sidebar uses `["inbox", workspaceId, "count"]`. Invalidating the
+workspace prefix marks both reads stale and lets the active observers
+refetch. Another workspace has a different prefix.
+
+I use `keepPreviousData` as placeholder data for some paginated tables
+where keeping the last page visible is helpful. I avoid carrying a previous
+workspace's results across a scope change. I also pick one owner per read.
+Combining this query with a second `useApi` call for the same rows would
+give me two different answers to “what does Reload do?”
+
+## What happens after a mutation?
+
+Suppose I'm looking at page three of unread messages. I mark the last
+row read. The write succeeds, but the request for the updated list times
+out. Repeating the write would solve the wrong problem. I need to retry
+the read and tell the user what already happened.
+
+```mermaid
+sequenceDiagram
+    participant Form
+    participant API
+    participant Views
+    Form->>API: Submit once
+    alt Accepted
+        API-->>Form: Saved
+        Form->>Views: Refresh list and count
+        alt Refresh fails
+            Views-->>Form: Saved, retry refresh
+        else Refresh succeeds
+            Views-->>Form: Show current rows
+        end
+    else Rejected
+        API-->>Form: Keep input and show error
+    end
+```
+
+I list the affected reads before choosing what to invalidate. Reading a
+message affects the unread badge and filtered lists. Editing a subject
+can also change search results. An open detail view needs the new subject,
+while a reply draft belongs to the editor and should survive that refresh.
+
+My usual starting point is a pending control followed by a refresh after
+the server accepts the change. If the filter leaves me on an empty cursor
+page, I offer a way back to the previous page or the beginning of the
+filtered list. I clear a submitted draft only after success and only if
+the editor still holds the submitted revision.
+
+### When I'd update the screen optimistically
+
+A reversible read flag is a reasonable candidate if waiting for the server
+feels slow. I'd snapshot the affected row, prevent an older read from
+overwriting the change, update the visible count and reconcile with the
+server. On rejection I'd undo just that change. Restoring a whole list
+snapshot can erase a second successful edit made in the meantime.
+
+For sending a reply, I want confirmation from the server. A timeout can
+mean the result is unknown. A disabled button helps with double clicks,
+but two tabs can still submit. For a command that must only run once, I'd
+pair the UI with a server-side idempotency mechanism and check the result
+before offering a retry.
+
+## When I extract a custom hook
+
+I sometimes extract a hook that has exactly one caller. Draft recovery has
+a lifetime of its own. It starts when the editor opens, has to react when
+the message changes, and ends when the draft is saved or discarded. I
+want to be able to review those transitions in one place.
+
+I use three questions when splitting the editor.
+
+| Question | Example | Where it goes |
+| --- | --- | --- |
+| Does it turn inputs into a result with no React state? | Trim the body and normalize an optional signature | `utils/normalize.ts` |
+| Does it synchronize with something outside React? | Listen for a tab close while the draft is dirty | A hook with setup and cleanup |
+| Does it decide what the user sees? | Show a recovery prompt and let the user choose a draft | `DraftPicker.tsx` |
+
+Here's the browser part of a navigation guard. The form already knows
+whether it's dirty, so the hook takes that value as an argument.
+
+```tsx
+import { useEffect } from "react"
+
+export function useDraftUnloadGuard(dirty: boolean) {
+  useEffect(() => {
+    if (!dirty) return
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
+    window.addEventListener("beforeunload", warn)
+    return () => window.removeEventListener("beforeunload", warn)
+  }, [dirty])
+}
+```
+
+The hook installs one listener and removes it when the form becomes clean
+or the editor unmounts. The browser controls whether to show a prompt.
+For recovery I still need the draft itself. I keep the React Router blocker
+in the SPA and use the appropriate navigation handling in the Next.js
+editor. A browser event listener alone won't catch a dialog closing.
+
+## How I handle loading, empty, error and success states
+
+A search for a message that doesn't exist and a search that never reached
+the API can both leave me with zero rows. Only one of them should show
+**No matches**. I make the distinction before rendering the list.
+
+```ts
+type ListState<T> =
+  | { status: "loading" }
+  | { status: "failed"; message: string }
+  | { status: "ready"; rows: T[]; refreshing: boolean; warning: string | null }
+
+function listState<T>(
+  data: T[] | null, loading: boolean, error: string | null,
+): ListState<T> {
+  if (data !== null) {
+    return { status: "ready", rows: data, refreshing: loading, warning: error }
+  }
+  if (error !== null) return { status: "failed", message: error }
+  return { status: "loading" }
+}
+```
+
+This adapter works with the request hook above for an active list. A
+refresh can fail while the last successful data is still useful. I keep
+the rows, explain that they may be out of date and offer a retry. When
+the query changes, I either mark retained results as belonging to the
+previous search or reset them before showing the new query's empty state.
+
+| Situation | What the user gets |
+| --- | --- |
+| First load | Skeleton matching the list layout |
+| Refresh in progress | Existing rows with a progress indicator |
+| Successful empty page | Clear filters, go back a page, or an empty inbox message depending on the URL |
+| Field validation failure | A message beside the field with the draft preserved |
+| Write accepted | Updated content or a snackbar if the dialog has closed |
+| Write rejected | The action becomes available again with a useful error |
+| Session expired or access denied | A sign-in path for an expired session or an explanation of missing access |
+| Missing detail record | A way back to the list |
+
+In the App Router, `loading.tsx` can cover a route segment while it loads.
+I use `notFound()` and a nearby `not-found.tsx` for a missing resource.
+A client `error.tsx` can offer a retry through `reset` after an unexpected
+render failure. I put that boundary around the part that can fail
+independently. A broken preview shouldn't take the dashboard navigation
+with it. In a SPA I use a React error boundary for render failures and
+handle rejected requests in the hook or action that started them.
+
+For optional data I prefer a smaller fallback. If a city suggestion service
+times out, the user can still type a city. Blocking the entire form would
+turn a convenience into a dependency.
+
+## When I use a registry and when I write a page
+
+Dashboards tend to accumulate screens that all do the same job. Show a
+table, open a dialog, validate a few fields, save, then refresh the table.
+I use a typed registry when the main differences are the columns, the
+fields and the endpoint.
+
+For the inbox, imagine a settings screen for canned replies. Each reply
+has a title, a body and an enabled flag. I can describe almost the entire
+screen as data.
+
+```ts
+type Reply = { title: string; body: string; enabled: boolean }
+
+type Field<T> = {
+  [K in keyof T]: {
+    key: K
+    label: string
+    widget: T[K] extends boolean ? "switch" : "text" | "textarea"
+  }
+}[keyof T]
+
+type Resource<T> = {
+  endpoint: string
+  columns: { key: keyof T; label: string }[]
+  fields: Field<T>[]
+  initial: T
+}
+
+const replies = {
+  endpoint: "replies",
+  columns: [
+    { key: "title", label: "Title" },
+    { key: "enabled", label: "Enabled" },
+  ],
+  fields: [
+    { key: "title", label: "Title", widget: "text" },
+    { key: "body", label: "Reply", widget: "textarea" },
+    { key: "enabled", label: "Enabled", widget: "switch" },
+  ],
+  initial: { title: "", body: "", enabled: true },
+} satisfies Resource<Reply>
+```
+
+In this small version, TypeScript even catches a `textarea` assigned to
+`enabled`. The generic page builds the scoped request path, passes the
+columns to `DataTable`, initializes the dialog from a copy of `initial`
+and chooses an input for each field. The actual form still validates the
+submitted values.
+
+I use `i18next` and `react-i18next` to produce a localized copy of each
+entry. For example, a label can come from
+`t("modules.replies.fields.body.label", { defaultValue: field.label })`.
+The field key stays `body`, the endpoint stays `replies` and the boolean
+stays a boolean. Changing the language halfway through editing should
+change the labels without changing the payload.
+
+```mermaid
+flowchart TD
+    R[Route and module key] --> M[Look up registry entry]
+    M --> L[Localize display strings]
+    L --> D{Page type}
+    D -->|Settings| F[Configuration form]
+    D -->|CRUD| T[Table and edit dialog]
+    D -->|Custom| C[Rule editor]
+    C --> V[Canvas]
+    C --> I[Inspector]
+    C --> P[Pure graph model]
+```
+
+Now imagine a rule that routes a message to different queues depending on
+its contents. A user can drag steps, connect branches and preview the
+result. If I keep adding flags to `CrudPage` to accommodate that, every
+ordinary table pays for the complexity of one editor. This is where I give
+the registry a custom page type and let the router load a dedicated page.
+
+```text
+rules/editor/
+├── RuleEditorDialog.tsx    # Owns the draft and selected step ID
+├── RuleCanvas.tsx          # Draws nodes and handles pointer input
+├── RuleInspector.tsx       # Edits the selected step
+├── StepList.tsx            # Compact view for a linear rule
+├── ruleModel.ts            # Links, deletion, traversal and layout
+└── __tests__/
+    └── ruleModel.test.ts
+```
+
+I keep one graph and a selected ID. The inspector looks up the current
+node by ID. The canvas derives its edges from the same graph. When I delete
+a node, a function in `ruleModel.ts` removes references to it. Keeping a
+second copy of the selected node in inspector state would let me edit a
+node that no longer exists.
+
+One of my favorite tests for this split is whether I can decide to show
+the compact step list without rendering React. My compact list can represent a
+single chain. It would silently hide part of a graph with a branch, a
+cycle, or an unreachable step.
+
+```ts
+type Step = { id: string; next: string[] }
+
+export function linearSteps(steps: Step[], start: string): Step[] | null {
+  const byId = new Map(steps.map(step => [step.id, step]))
+  const ordered: Step[] = []
+  const seen = new Set<string>()
+  let id: string | undefined = start
+
+  while (id !== undefined) {
+    const step = byId.get(id)
+    if (!step || seen.has(id) || step.next.length > 1) return null
+    seen.add(id)
+    ordered.push(step)
+    id = step.next[0]
+  }
+
+  return ordered.length === steps.length ? ordered : null
+}
+```
+
+```ts
+import { expect, test } from "bun:test"
+import { linearSteps } from "../ruleModel"
+
+test("the compact view follows links, regardless of storage order", () => {
+  const steps = [{ id: "b", next: [] }, { id: "a", next: ["b"] }]
+  expect(linearSteps(steps, "a")?.map(step => step.id)).toEqual(["a", "b"])
+  expect(linearSteps(steps, "b")).toBeNull() // a would disappear
+})
+
+test("cycles and branches need the canvas", () => {
+  expect(linearSteps([{ id: "a", next: ["a"] }], "a")).toBeNull()
+  expect(linearSteps([
+    { id: "a", next: ["b", "c"] },
+    { id: "b", next: [] },
+    { id: "c", next: [] },
+  ], "a")).toBeNull()
+})
+```
+
+The editor can now use `linearSteps(steps, start)` to decide which views
+are safe to offer. Switching views doesn't require converting the saved
+document or maintaining two editing formats.
+
+## How I split a form that outgrows one file
+
+The mark-read form has one hidden input. It doesn't need a form library.
+For an editor with conditional fields, validation across sections and
+draft recovery, I use `react-hook-form`, `zod` and
+`@hookform/resolvers/zod`.
+
+```text
+inbox/[messageId]/components/ReplyEditor/
+├── index.tsx
+├── actions.ts
+├── components/
+│   ├── Field.tsx
+│   └── DraftPicker.tsx
+├── sections/
+│   ├── ContentSection.tsx
+│   ├── AudienceSection.tsx
+│   └── DeliverySection.tsx
+├── hooks/
+│   ├── useReplyFormState.ts
+│   ├── useReplyDraft.ts
+│   └── useReplySubmit.ts
+├── utils/normalize.ts
+└── types.ts
+```
+
+`index.tsx` connects the hooks and lays out the sections. The state hook
+creates one form instance, prepares defaults and derives which controls
+are visible. I use `register` for native inputs and `Controller` when a UI
+component exposes a custom value callback. The sections share one submit
+cycle, so I can validate a field in one section against a choice in another.
+
+Here's a small example of a field that only matters when a switch is on.
+
+```tsx
+import { z } from "zod"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+
+const schema = z.object({
+  body: z.string().trim().min(1, "Write a reply."),
+  addSignature: z.boolean(),
+  signature: z.string().trim(),
+}).refine(value => !value.addSignature || value.signature.length > 0, {
+  path: ["signature"],
+  message: "Enter a signature or turn it off.",
+})
+
+type Values = z.infer<typeof schema>
+
+function useReplyFormState() {
+  const form = useForm<Values>({
+    resolver: zodResolver(schema),
+    defaultValues: { body: "", addSignature: false, signature: "" },
+  })
+  return { form, showSignature: form.watch("addSignature") }
+}
+
+function toPayload(values: Values) {
+  return {
+    body: values.body,
+    signature: values.addSignature ? values.signature : null,
+  }
+}
+```
+
+The distinction between hiding a field and clearing its value matters.
+I can type a signature, turn it off, then turn it on again without losing
+what I typed. If I save while it's off, `toPayload` sends `null` so the
+server can clear a previously saved signature. Omitting that property
+could mean “leave it unchanged” in a partial update.
+
+The draft hook owns recovery and the dirty flag. The submit hook owns
+normalization, the write and what happens after success. I clear recovery
+data only once the write succeeds. While the form is dirty I use
+`useBlocker` with a confirmation dialog for router navigation and a
+`beforeunload` listener for reloads and tab closes. Closing a dialog is
+another path out of the editor, so its close handler checks the same dirty
+flag.
+
+## How I make a visual change in one place
+
+If I decide that outlined buttons need a stronger border, I want to edit
+one rule in `theme.ts`. The inbox toolbar, the reply dialog and the settings
+page should all pick it up the next time they render. If I have to find
+every **Cancel** button to make that change, I've put the styling decision
+too close to the page.
+
+With MUI, I usually start with the theme and use the components directly.
+I work from the broadest decision down to the smallest one.
+
+- **Palette.** I give colors a job. Surfaces use `background.paper`, subtle
+  boundaries use `divider`, and destructive actions use `error`. Two colors
+  can happen to look identical today and still deserve separate roles.
+- **Typography and shape.** I set the font, button casing and corner radius
+  once. A change to the radius reaches components that read `shape.borderRadius`.
+- **Component defaults.** I use `defaultProps` for choices I'd otherwise
+  repeat on almost every instance, such as the default button variant.
+- **Variants and states.** I put the appearance of a particular combination
+  of props in `styleOverrides`. I check hover, keyboard focus and disabled
+  states alongside the resting appearance.
+
+Here's a small dark theme for the inbox. The same accent feeds the primary
+button, the outlined action and the keyboard focus ring. A destructive
+button keeps its own color.
+
+<details>
+<summary>Expand the MUI theme implementation</summary>
+
+```ts
+// theme.ts
+import { alpha, createTheme } from "@mui/material/styles"
+
+const accent = "#86ead4"
+
+export const theme = createTheme({
+  palette: {
+    mode: "dark",
+    primary: { main: accent, contrastText: "#101211" },
+    error: { main: "#ff6166" },
+    background: { default: "#101211", paper: "#171918" },
+    divider: "#373b39",
+  },
+  shape: { borderRadius: 8 },
+  typography: {
+    button: { textTransform: "none", fontWeight: 500 },
+  },
+  components: {
+    MuiButtonBase: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          "&.Mui-focusVisible": {
+            outline: "2px solid " + theme.palette.primary.main,
+            outlineOffset: 2,
+          },
+        }),
+      },
+    },
+    MuiButton: {
+      defaultProps: { variant: "outlined", disableElevation: true },
+      styleOverrides: {
+        root: ({ theme }) => ({
+          variants: [
+            {
+              props: { size: "small" },
+              style: { minHeight: 36, paddingInline: 14 },
+            },
+            {
+              props: { variant: "outlined", color: "primary" },
+              style: {
+                borderColor: alpha(theme.palette.primary.main, 0.55),
+                "&:hover": {
+                  borderColor: theme.palette.primary.main,
+                  backgroundColor: alpha(theme.palette.primary.main, 0.08),
+                },
+              },
+            },
+          ],
+        }),
+      },
+    },
+    MuiPaper: {
+      styleOverrides: { root: { backgroundImage: "none" } },
+    },
+  },
+})
+```
+
+</details>
+
+I mount `ThemeProvider` once around the app. `CssBaseline` sits inside it
+so the document background also follows the palette. Here's what the
+controls in a reply dialog look like with that setup.
+
+```tsx
+import { Button, CssBaseline, Stack, ThemeProvider } from "@mui/material"
+import { theme } from "./theme"
+
+function ReplyActions() {
+  return (
+    <Stack direction="row" spacing={1}>
+      <Button color="error" variant="text">Delete draft</Button>
+      <Button>Cancel</Button>
+      <Button variant="contained" type="submit">Send reply</Button>
+    </Stack>
+  )
+}
+
+export function Example() {
+  return (
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <ReplyActions />
+    </ThemeProvider>
+  )
+}
+```
+
+**Cancel** gets the default outlined appearance. **Send reply** explicitly
+chooses a filled button. **Delete draft** uses the error palette and a text
+variant. The page specifies the emphasis of each action. It has no hex
+values, hover selectors or padding rules.
+
+I think about the scope of a change before editing the theme.
+
+| Design change | Where I make it | What picks it up |
+| --- | --- | --- |
+| Change the accent | `accent` in `theme.ts` | Primary controls and the focus ring that references it |
+| Strengthen outlined borders | The outlined primary variant | Outlined primary buttons, including those using the default |
+| Make compact actions taller | The small size rule | Small buttons across all variants |
+| Make buttons outlined by default | `MuiButton.defaultProps.variant` | Buttons that omit `variant` |
+| Pin the reply actions to the bottom of a tall editor | The editor's action container | That editor alone |
+
+For a light and dark UI, I define the same palette roles under
+`colorSchemes.light.palette` and `colorSchemes.dark.palette`. I can then
+use MUI's CSS variables for values that switch with the active scheme.
+The reply form still asks for `color="error"` in both modes.
+
+### When I keep a style on the page
+
+I use `sx` for layout and genuine one-off visual exceptions. For example,
+a preview of the currently selected reply might need a dashed border
+because it represents unsaved content. I can scope that to the preview
+and still use the theme's colors and spacing.
+
+```tsx
+import { Paper } from "@mui/material"
+
+export function ReplyPreview({ body }: { body: string }) {
+  return (
+    <Paper
+      variant="outlined"
+      sx={{ borderStyle: "dashed", borderColor: "divider", p: 2 }}
+    >
+      {body}
+    </Paper>
+  )
+}
+```
+
+If another page needs the same preview with the same behavior, I share
+`ReplyPreview`. If unrelated surfaces start using a dashed outline to mean
+“draft,” I move that visual rule into a reusable variant. I also remove the
+old local overrides when I do that. A leftover `sx` rule can keep winning
+over the new theme and leave one page looking like the previous design.
+
+I've written out a [full MUI theme example](/gist/shadcn-ui-for-mui) with
+more component overrides.
+
+## How I organize styles beyond the theme
+
+When something looks wrong, I start by asking how many places should look
+different after the fix. A clipped table cell and a hard-to-read secondary
+text color might both show up in the inbox. They have very different
+owners.
+
+| Decision | Where I put it | Example |
+| --- | --- | --- |
+| Document defaults | Global stylesheet or `CssBaseline` | Body background and base font |
+| Shared visual roles | Theme or CSS variables | Text, surfaces, dividers and spacing |
+| Library component behavior | Theme overrides | Focus ring, small button height, dialog radius |
+| Component geometry | CSS Module next to the component | Editor grid, scroll regions and preview alignment |
+| One screen's composition | Layout props or `sx` | Stack the filters below a breakpoint |
+
+In a Radix view I use the theme's spacing and color variables in a CSS
+Module when the layout needs more than the component props express.
+For example, this keeps the reply actions in view while the body scrolls.
+
+```css
+/* ReplyEditor.module.css */
+.editor {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-block-size: 80dvh;
+  gap: var(--space-3);
+}
+
+.body {
+  min-inline-size: 0;
+  overflow: auto;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--gray-6);
+}
+```
+
+The header, body and action bar are siblings. The middle row can shrink
+and scroll, so the footer doesn't need a high `z-index` to float over an
+input. I leave stacking for dialogs, menus and tooltips to the UI library
+where possible. I check the actual portal container when a popup inherits
+the wrong colors or appears behind a dialog.
+
+In MUI I usually express a simple breakpoint directly in `sx`. I keep
+horizontal overflow on a wide table's container so the entire page doesn't
+scroll sideways. A dialog can use the available width on a phone and a
+bounded width on desktop. I move those sizing rules into the theme when
+they become a convention across dialogs.
+
+## Where the UI packages fit
+
+I tend to keep one component system per application shell. The features
+built on top of it have a similar shape even when the underlying controls
+differ.
+
+| Package | Where I use it | What stays in my code |
+| --- | --- | --- |
+| `@radix-ui/themes` and `@radix-ui/react-icons` | Server-rendered pages, filters, cards, badges and confirmation dialogs | Page composition, semantic tones, button labels and action state |
+| `@mui/material` and `@mui/icons-material` | Browser dashboards with tables, drawers, form controls and snackbars | Theme overrides, reusable table controls and workflow-specific dialogs |
+| `baseui` and `styletron-react` | A calendar-oriented SPA with a themed `BaseProvider` | Theme selection, page layout and the calendar adapter |
+| `react-big-calendar` and `date-fns` | Calendar grids and locale-aware week boundaries | Mapping records to events, active date, view and selection |
+| `next-intl` | Translated Next.js routes and forms | Message keys and the choice of server or client translations |
+| `@dnd-kit/core` and `@dnd-kit/sortable` | Reordering questions or steps with pointer and keyboard sensors | Stable IDs, the updated order and when to persist it |
+| `@monaco-editor/react` | A code field loaded with `next/dynamic` and `ssr: false` | The document value, language choice and save behavior |
+
+For sortable lists, I use the IDs from the drag event to find the current
+indices, then call `arrayMove`. The distinction shows up when a row
+contains an input. Using the array index as the React key can leave the
+input's local state at the old position after a reorder.
+
+```ts
+import { arrayMove } from "@dnd-kit/sortable"
+
+function reorder<T extends { id: string }>(
+  rows: T[],
+  activeId: string,
+  overId: string | null,
+) {
+  if (overId === null || activeId === overId) return rows
+  const from = rows.findIndex(row => row.id === activeId)
+  const to = rows.findIndex(row => row.id === overId)
+  return from < 0 || to < 0 ? rows : arrayMove(rows, from, to)
+}
+```
+
+That function knows nothing about React, the drag overlay or the API.
+The editor decides whether a drop updates a local draft or immediately
+saves the order. The same function works when the user reorders a row
+with the keyboard.
+
+## How I integrate third-party libraries
+
+I decide how much of a library's API the rest of the feature should see.
+A button can usually be imported directly. A code editor needs a language
+mapping, a loading state, a document value and a decision about what
+happens when the document changes.
+
+```text
+components/CodeEditor/
+├── index.tsx             # Client entry point and loading UI
+├── language-mapping.ts   # App languages to editor IDs
+├── editor-options.ts     # Shared editor behavior
+└── components/
+    └── EditorToolbar.tsx
+```
+
+Here's a small client adapter. The form provides a string and receives
+a string. It doesn't need a Monaco instance to submit a value.
+
+```tsx
+"use client"
+
+import dynamic from "next/dynamic"
+
+const Editor = dynamic(() => import("@monaco-editor/react"), {
+  ssr: false,
+  loading: () => <p role="status">Loading editor…</p>,
+})
+
+type CodeProps = {
+  value: string
+  language: "javascript" | "typescript" | "plaintext"
+  onChange: (value: string) => void
+}
+
+export function CodeEditor({ value, language, onChange }: CodeProps) {
+  return (
+    <Editor
+      height="20rem"
+      language={language}
+      value={value}
+      onChange={next => onChange(next ?? "")}
+      options={{ minimap: { enabled: false } }}
+    />
+  )
+}
+```
+
+Loading the React wrapper and loading Monaco's own assets are separate
+steps. Where I serve those assets locally I configure the loader once and
+include the files in the build. I check a production build by opening the
+editor directly, typing, changing documents and coming back to the draft.
+
+Other integrations have different boundaries.
+
+- With `react-big-calendar` I use a `date-fns` localizer and map records
+  to calendar events. The feature owns which date is selected and what
+  selecting an event does.
+- With `@livekit/components-react` I use track subscriptions in the stage
+  and participant views. The room owns the media session. Switching the
+  visible panel shouldn't open another connection. I use `livekit-client`
+  track sources to distinguish camera and screen share.
+- I keep `framer-motion` transitions near the surface that moves. A
+  decorative scene built with `three` and `@react-three/fiber` can have
+  its own lazy client entry point. The page heading and primary action
+  should still work while the scene loads or when motion is reduced.
+
+I test the lifetime of the integration as well as its first render.
+Opening an editor twice, leaving a room and switching routes while an
+asset loads are good ways to find duplicate listeners and stale instances.
+
+## What changes on a small screen or in another language?
+
+I keep the same sidebar content in a persistent desktop panel and a
+temporary MUI `Drawer` on a narrow screen. The mobile version passes an
+`onNavigate` callback that closes the drawer. Both use the same links,
+permission checks and active route. I use responsive `sx` values for layout
+and `useMediaQuery(theme.breakpoints.down("md"))` when behavior changes.
+
+A reply editor needs a slightly different check. I open it at phone width,
+bring up the keyboard and try to reach **Send reply** after typing a long
+message. A sticky footer only helps if the last field can still scroll
+clear of it. The same form instance should survive a resize.
+
+### Keyboard and focus
+
+I use native buttons for commands and links for navigation. An icon-only
+button gets an accessible name. A destructive action opens a confirmation
+dialog with a clear cancel path. I check where focus goes after closing it.
+
+The unread list has an interesting exception. Once I mark a message read,
+the button that had focus can disappear. I want focus to move to the next
+available row or, if the list is empty, to a useful target like the filter
+bar. I also check that status is expressed in text and that a sortable
+list works with the keyboard sensor. A color change and a drag handle
+alone leave both interactions hard to discover.
+
+### Translation boundaries
+
+In a Vite dashboard I keep locale resources under `i18n/locales/`. The
+registry supplies stable identifiers. `react-i18next` resolves the visible
+labels. In Next.js I use `getTranslations` from `next-intl/server` in
+async server components and `useTranslations` in interactive components.
+
+I give a translator a whole message with placeholders, including plural
+forms for the unread count. I avoid stitching a number to an English noun
+in JSX. I also format dates with the active locale and an explicit time
+zone when the server and browser must agree. A locale change can alter
+the label and the date format while preserving the form values, selected
+IDs and request path.
+
+## Where I spend time on rendering performance
+
+I look for the work behind a slow interaction. Three delays that feel
+similar in the UI need different changes.
+
+- **Opening the page is slow.** I check which code loads on the first
+  visit. A rich editor can live behind `next/dynamic` in a client component
+  or `lazy` in the SPA. Someone opening the inbox list can leave without
+  downloading the editor.
+- **Typing feels slow.** I check which components render on each keypress.
+  Keeping the draft inside the editor can spare the sidebar and the table.
+  For a large registry I use `useMemo` to build a lookup map or group
+  filtered entries when the inputs change. I leave cheap labels inline.
+- **Suggestions appear late or out of order.** I check the network trace.
+  For a replaceable lookup I pass an `AbortController` signal to the request
+  and abort it in the effect cleanup. A timeout keeps an optional lookup
+  from spinning forever. I keep the stale-result check for requests that
+  may already have finished.
+
+For a suspected render problem I can use the React Profiler, and for
+chunks and requests I can use the browser's Network panel. A stable callback matters
+when a child or subscription depends on its identity. Wrapping every event
+handler in `useCallback` would make those cases harder to spot.
+
+## What I check before calling the feature done
+
+I use Bun's test runner or Vitest for the small pieces that take data in
+and return data. I use Playwright for behavior that crosses a route, a
+form, and a second part of the UI. For the inbox, the first browser test
+I'd write starts with exactly one unread message in a fresh workspace.
+
+```ts
+import { expect, test } from "@playwright/test"
+
+test("reading the last unread message also updates the sidebar", async ({ page }) => {
+  // The signed-in fixture starts with one unread message.
+  await page.goto("/dashboard/inbox?view=unread")
+  const count = page.getByTestId("sidebar-unread-count")
+  await expect(count).toHaveText("1")
+
+  await page.getByRole("button", { name: "Mark read", exact: true }).click()
+  await expect(page.getByText("No unread messages", { exact: true })).toBeVisible()
+  await expect(count).toHaveText("0")
+
+  await page.reload()
+  await expect(count).toHaveText("0")
+})
+```
+
+I also try to break the screen in a few specific ways.
+
+- Delay the first search, issue a second one, then let the first response arrive last.
+- Reject the write. The row should remain actionable and the count should stay put.
+- Open a draft, refresh the list from another tab, and check that the typed reply survives.
+- Change the language during an edit and compare the submitted field keys.
+- Switch workspaces while a read is pending and check that the new workspace never shows the old rows.
+
+### Testing a component's public behavior
+
+For the confirmation dialog I care about the accessible name, the selected
+message and the outcome of pressing a button. I can mount the dialog in
+a small test host with two rows and a controllable save promise. I open
+the second row, try to press Confirm twice while the first call is pending,
+then reject it. I expect one call with the second ID, a visible error and
+the same selection still available for retry. On a successful retry I check that focus returns
+to a useful place.
+
+That test exercises the component contract. I reserve a full browser flow
+for the parts the host can't prove, such as whether navigation, session
+restoration and the next server read agree.
+
+### How I investigate a failure
+
+When a save appears to do nothing, I follow it through the Network panel.
+Did the form submit? Did the command return an error code? Was a second
+read made? Did it include the same workspace and filters? A successful
+write followed by a stale read calls for a different fix than a submit
+handler that never fired.
+
+For a repeatable failure I record the operation name, status, error code
+and a request ID if the service supplies one. I keep the draft body and
+raw URL out of that diagnostic context. I can then reproduce the smallest
+failing case and turn it into a regression test.
+
+### What I run locally and in CI
+
+I keep TypeScript strict and use the formatter and linter already configured
+in the repository. Some of my apps use Biome. Others use ESLint and
+Prettier. For the latter, a typical Bun workflow looks like this.
+
+```sh
+bun run format:check
+bun run lint
+bun run typecheck
+bun test
+bun run build
+```
+
+Those are project scripts. In a Vitest project I use its configured test
+command instead. I separate the checks by what they can prove.
+
+| Level | A failure I want it to catch |
+| --- | --- |
+| Unit | A cycle in a rule graph incorrectly enables the compact editor |
+| Contract | An API enum changes while the frontend still offers a retired option |
+| Integration | A rejected write loses its error code on the way to the form |
+| Browser | The row disappears but the sidebar count stays stale after a reload |
+| Production build | A server dependency crosses into the client bundle or a route fails to build |
+
+For Playwright I need a running app, a signed-in context and predictable
+fixture data. I keep that setup separate from the pure graph tests. I also
+check locale keys and placeholders when I change registry entries. A typo
+in a translation key can pass a type check and still put a raw key in the
+sidebar.
+
+## The tooling around the frontend
+
+I use Bun to install dependencies and run scripts. The framework owns
+the application build. I keep the lockfile with the project and use a
+frozen install in CI so a clean build gets the same dependency graph.
+
+| Check | Next.js application | Vite dashboard |
+| --- | --- | --- |
+| Development | Exercise server routes and client interactions | Start the SPA and point its API traffic at the development service |
+| Imports | Check server-only dependencies and TypeScript paths | Keep Vite resolution aligned with any TypeScript aliases |
+| Production build | Build routes, server code and client chunks | Type-check the client and build static assets |
+| Smoke test | Open a detail URL directly and submit a form | Reload a nested route and fetch a lazy page chunk |
+
+One easy mistake is to test a nested SPA route only by clicking through
+the home page. A direct visit also needs the web server to serve the SPA
+entry point for that route. API requests and missing asset files should
+keep their own responses. An HTML fallback returned for a JavaScript chunk
+can look like a broken component until I inspect the response.
+
+When the app ships in Docker I check the final image for files the browser
+requests separately, including editor assets. In GitHub Actions I keep
+fast checks early, run integration jobs with their required services and
+exercise the production build before release. The exact jobs vary with
+the app.
+
+## How the architecture grows with a feature
+
+Here's how I'd get from a read-only inbox to two editors sharing a text
+field. Each move follows a change in the product.
+
+```text
+1. Read messages
+   inbox/page.tsx
+
+2. Mark a message read
+   inbox/
+   ├── page.tsx
+   └── actions.ts
+
+3. Add a detail view and a reply box
+   inbox/
+   ├── page.tsx
+   ├── actions.ts
+   ├── components/mark-read-button.tsx
+   └── [messageId]/
+       ├── page.tsx
+       └── components/ReplyEditor.tsx
+
+4. Save drafts and choose a delivery time
+   [messageId]/components/ReplyEditor/
+   ├── index.tsx
+   ├── actions.ts
+   ├── sections/
+   └── hooks/
+
+5. Compose announcements with the same formatting tools
+   src/
+   ├── components/ui/RichTextEditor/
+   └── app/(app)/dashboard/
+       ├── inbox/[messageId]/components/ReplyEditor/
+       └── announcements/components/AnnouncementEditor/
+```
+
+At step five I compare the two editors. Both need a value, a change
+handler and a formatting toolbar. Only a reply needs the message being
+answered. Only an announcement needs an audience selector. I extract the
+text control and leave the two submit flows separate. If all they have
+in common is a text area, the library control may already be enough.
+
+## Architectural decisions and their trade-offs
+
+I judge a convention by the next change it makes easier and the one it
+makes harder. Here are some examples where I'd reconsider my first choice.
+
+| Choice | What I gain | Cost and reason to revisit |
+| --- | --- | --- |
+| Route colocation | I can move or delete most of a feature together | Deep paths and many files named `actions.ts`. If two routes reach into each other, move their shared part up. |
+| Central theme | One change reaches many controls | A global fix can alter unrelated dialogs. Check representative screens and narrow the variant if needed. |
+| Server-rendered sections | The server can prepare the first view | Frequent local interactions can turn into repeated round trips. Keep an interactive editor on the client. |
+| Registry-driven CRUD | One implementation covers ordinary screens | A growing list of exceptions makes simple tables harder to change. Give the unusual workflow its own page. |
+| Local request hook | Request timing is easy to follow | Independent consumers can drift. A shared query key helps when several views observe the same resource. |
+| Query cache | Several views can refresh together | Poorly scoped keys can mix data or trigger extra reads. Include the workspace and the filters that affect the result. |
+| Context provider | Distant consumers share a value | Frequent changes can rerender unrelated consumers. Move volatile state closer to its controls. |
+| Component-owned actions | The editor travels with its workflow | Two forms may repeat the same command. Share the command while preserving different form responses. |
+
+For example, I would accept two short submit handlers if one keeps a
+dialog open and the other redirects to a detail page. I wouldn't want
+them independently calculating who can send the reply. The difference
+is whether the two pieces of code should change for the same reason.
+
+## Things I try to avoid
+
+- **Naming a component after one page and placing it in global UI.** If a
+  shared table needs `isInbox` and `isAdmin` to decide which menu to show,
+  I move that decision into the caller's action slot.
+- **Adding a second copy of server data to make a badge easier to reach.**
+  First I check whether the badge can observe the same query or use a
+  count from the layout.
+- **Copying a theme override into every dialog.** I change one variant and
+  check the dialogs that inherit it. A local exception gets a local rule.
+- **Creating every folder on day one.** A private prop type fits beside
+  its component. Empty `hooks/` and `types/` folders don't tell me what
+  the feature does.
+- **Hiding business rules inside a click handler.** A button can ask to
+  archive a message. The service handling the write decides whether that
+  transition is allowed, including when another tab already changed it.
+- **Wrapping every library component.** A wrapper earns its place when it
+  captures a repeated decision. Passing every prop through unchanged gives
+  me another file to visit when I want to understand a button.
+
+## A complete example of the project structure
+
+This is a consolidated Next.js example after the inbox has grown. It shows
+where I'd look for a change. The Vite dashboard has its own entry point
+and browser services as shown earlier.
+
+<details>
+<summary>Expand the complete Next.js directory tree</summary>
+
+```text
+src/
+├── app/
+│   ├── layout.tsx
+│   ├── globals.css
+│   ├── (public)/page.tsx
+│   ├── (auth)/sign-in/
+│   │   ├── page.tsx
+│   │   └── actions.ts
+│   └── (app)/dashboard/
+│       ├── layout.tsx
+│       ├── page.tsx
+│       ├── components/
+│       │   ├── sidebar.tsx
+│       │   ├── page-header.tsx
+│       │   ├── list-filter-bar.tsx
+│       │   └── surfaces.tsx
+│       ├── inbox/
+│       │   ├── page.tsx
+│       │   ├── actions.ts
+│       │   ├── loading.tsx
+│       │   ├── error.tsx
+│       │   ├── components/
+│       │   │   ├── message-list.tsx
+│       │   │   ├── message-row.tsx
+│       │   │   └── mark-read-button.tsx
+│       │   └── [messageId]/
+│       │       ├── page.tsx
+│       │       ├── not-found.tsx
+│       │       ├── actions.ts
+│       │       └── components/ReplyEditor/
+│       │           ├── index.tsx
+│       │           ├── actions.ts
+│       │           ├── types.ts
+│       │           ├── components/DraftPicker.tsx
+│       │           ├── sections/ContentSection.tsx
+│       │           ├── hooks/useReplyDraft.ts
+│       │           └── utils/normalize.ts
+│       ├── announcements/
+│       │   ├── page.tsx
+│       │   └── components/AnnouncementEditor/index.tsx
+│       └── settings/
+│           ├── page.tsx
+│           └── actions.ts
+├── actions/auth.ts
+├── components/
+│   ├── providers/
+│   │   ├── app-providers.tsx
+│   │   └── toast-provider.tsx
+│   └── ui/
+│       ├── confirmation-dialog.tsx
+│       ├── status-badge.tsx
+│       └── RichTextEditor/index.tsx
+├── i18n/
+└── lib/
+    ├── env.ts
+    ├── auth/session.ts
+    ├── contracts/types/inbox.ts
+    ├── actions/client.ts
+    ├── rsc/client.ts
+    └── inbox/
+        ├── queries.ts
+        ├── commands.ts
+        └── schemas.ts
+```
+
+</details>
+
+For the MUI dashboard I usually keep `theme.ts` as a single entry point.
+If it becomes difficult to review a button change among hundreds of lines
+of input and dialog rules, I can split its implementation by component.
+The provider still imports one theme.
+
+```text
+src/
+├── App.tsx
+├── theme.ts                 # Calls createTheme and exports the result
+└── theme/
+    ├── palette.ts
+    ├── typography.ts
+    └── components/
+        ├── button.ts
+        ├── dialog.ts
+        └── text-field.ts
+```
+
+I keep the dependency direction simple here too. The override files can
+read the theme passed to their style callbacks. Importing the finished
+theme back into `button.ts` would create a cycle.
+
+## My checklist for a new feature
+
+I use this as a quick review of the decisions a change touches. A small
+change to a label only needs a fraction of it.
+
+### Files and component contracts
+
+- [ ] Can I find the feature from its route and keep its files close to their consumers?
+- [ ] Does a large component need its own folder, or would a single file still be easier to read?
+- [ ] Does each shared component have a reason to exist and a clear responsibility?
+- [ ] Can I remove a feature without breaking shared UI imports?
+- [ ] Can slots or callbacks replace flags that expose the caller's implementation?
+
+### Data and state
+
+- [ ] Do I know who owns each value and which values I can derive?
+- [ ] Do bookmarks, reloads and workspace switches preserve the right state?
+- [ ] Does the server check access to the requested record?
+- [ ] Which lists, details and counts change after a write?
+- [ ] Can I recover from a failed refresh without submitting the command twice?
+
+### Styling and user experience
+
+- [ ] Does a theme rule or an existing variant already cover this style?
+- [ ] Can I explain why each local exception belongs to this screen?
+- [ ] Can I reach the primary action on a phone and use it with a keyboard?
+- [ ] Can I distinguish loading, no results, stale data and failure?
+- [ ] Does a rejected save preserve the draft and prevent accidental duplicate submissions?
+- [ ] Do long translations, counts and dates work in the supported locales?
+- [ ] Do outbound links preserve destination parameters and use the intended campaign labels?
+
+### Verification
+
+- [ ] Do type checking, linting and the production build pass?
+- [ ] Have I covered the important data transformations and failure paths?
+- [ ] Can I open the feature directly, reload it and finish the workflow?
+
+## The questions I come back to
+
+When I review a change, I ask who owns the value, who else needs it,
+which files should change together and what the user sees if the operation
+fails. Those questions are usually enough to place a new file.
+
+If I add **Mark all read** tomorrow, I know where to start. The button
+goes in the header's action slot. Its form owns the pending state. The
+server decides which messages the user can change. The same layout or
+query prefix refreshes the list and the badge.
+
+The one question I still have to answer is what “all” means. All messages
+on this page, all matching the current search, or the entire inbox? That
+choice changes the button label, the command payload and the test. It
+shouldn't require a change to the header, the table or the badge.
+
+The frameworks I use will change. The test I keep coming back to is what
+happens the next time I open a feature I've left alone for six months.
+Can I find the command from the button? Can I change the design once?
+Can I move the editor without taking the whole inbox with it?
+
+If the next person can answer those questions by reading the files around
+the feature, the architecture has done its job. Quite often that person
+is me.

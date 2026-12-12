@@ -253,6 +253,11 @@ else
 
     private string GetStateKey() => $"{nameof(PostViewer)}:{FsSection}:{Slug}";
 
+    // Navigation only needs the label and URL. Including adjacent articles can
+    // push the initial Blazor circuit payload over the SignalR message limit.
+    private static PostModel? NavigationPost(PostModel? post) =>
+        post is null ? null : new PostModel { Slug = post.Slug, Title = post.Title };
+
     private Task PersistStateAsync()
     {
         if (Post is null)
@@ -263,9 +268,9 @@ else
         ApplicationState.PersistAsJson(GetStateKey(), new PostViewerState
         {
             Post = Post,
-            PrevPost = PrevPost,
-            NextPost = NextPost,
-            RandomPost = RandomPost,
+            PrevPost = NavigationPost(PrevPost),
+            NextPost = NavigationPost(NextPost),
+            RandomPost = NavigationPost(RandomPost),
         });
 
         return Task.CompletedTask;
