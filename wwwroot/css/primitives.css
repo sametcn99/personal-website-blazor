@@ -317,3 +317,63 @@
     transform: translateX(340%);
   }
 }
+
+/* Shared framing for source code and Mermaid diagrams. */
+.snippet-frame {
+  overflow: hidden;
+  margin: 1rem 0;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.snippet-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--color-divider);
+  background: var(--color-surface-muted);
+}
+
+.snippet-toolbar-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+  font-family: var(--font-measure);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.snippet-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.snippet-toolbar-actions .icon-button {
+  width: 2.25rem;
+  height: 2.25rem;
+  min-height: 2.25rem;
+  padding: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+
+.snippet-toolbar-actions .icon-button:hover {
+  border-color: var(--color-divider-strong);
+  background: var(--color-surface-soft);
+  color: var(--color-primary-strong);
+}
+
+.snippet-toolbar-actions .app-icon {
+  display: block;
+  width: 1.05rem;
+  height: 1.05rem;
+  max-width: none;
+  overflow: visible;
+}

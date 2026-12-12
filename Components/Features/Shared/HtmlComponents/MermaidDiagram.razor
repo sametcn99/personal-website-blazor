@@ -1,10 +1,10 @@
 @inject IJSRuntime JSRuntime
 @implements IAsyncDisposable
 
-<div class="mermaid-wrapper">
-    <div class="mermaid-toolbar">
-        <span class="mermaid-toolbar-title">@(ShowCode ? "Code" : "Mermaid Diagram")</span>
-        <div class="mermaid-toolbar-actions">
+<div class="mermaid-wrapper snippet-frame">
+    <div class="snippet-toolbar">
+        <span class="snippet-toolbar-title">@(ShowCode ? "Code" : "Mermaid Diagram")</span>
+        <div class="snippet-toolbar-actions">
             <button type="button" class="icon-button" @onclick="ToggleCode" title="@(ShowCode ? "Show diagram" : "Show code")" data-umami-event="mermaid-toggle-code-click">
                 <AppIcon Name="code" />
             </button>

@@ -393,6 +393,32 @@ export const renderMonacoEditor = async (containerId, code, language) => {
   const container = document.getElementById(containerId)
   if (!container) return
 
+  const frame = container.closest(".code-component-container")
+  const source = frame.querySelector(".code-component-pre")
+  const toggle = frame.querySelector("[data-source-toggle]")
+  const fullscreen = frame.querySelector("[data-source-fullscreen]")
+  toggle.disabled = true
+  fullscreen.hidden = !document.fullscreenEnabled
+  fullscreen.onclick = () => document.fullscreenElement === frame
+    ? document.exitFullscreen()
+    : frame.requestFullscreen()
+  frame.onfullscreenchange = () => {
+    fullscreen.title = document.fullscreenElement === frame ? "Exit fullscreen (Esc)" : "Fullscreen"
+  }
+  frame.querySelector("[data-source-download]").onclick = () => {
+    const lang = language.toLowerCase()
+    const extensions = new Map([
+      ["typescript", "ts"], ["javascript", "js"], ["python", "py"],
+      ["csharp", "cs"], ["bash", "sh"], ["shell", "sh"], ["markdown", "md"],
+    ])
+    const ext = extensions.get(lang) ?? (/^(tsx?|jsx?|json|css|html|yaml|sql|sh|go|rs|cs|py|md)$/.test(lang) ? lang : "txt")
+    const link = document.createElement("a")
+    link.href = URL.createObjectURL(new Blob([code], { type: "text/plain;charset=utf-8" }))
+    link.download = "snippet." + ext
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+  }
+
   try {
     const monaco = await ensureMonacoReady()
 
@@ -484,9 +510,16 @@ export const renderMonacoEditor = async (containerId, code, language) => {
         horizontal: "auto",
       },
     })
+    source.hidden = true
+    toggle.disabled = false
+    toggle.onclick = () => {
+      source.hidden = !source.hidden
+      container.hidden = !source.hidden
+      toggle.setAttribute("aria-pressed", String(!source.hidden))
+      toggle.title = source.hidden ? "Show plain text" : "Show highlighted code"
+    }
   } catch (e) {
     console.error("Monaco editor error:", e)
-    // Fallback
-    container.innerHTML = `<pre style="margin:0; padding:1rem; overflow:auto;"><code>${code}</code></pre>`
+    container.hidden = true
   }
 }

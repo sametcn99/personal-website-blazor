@@ -1,26 +1,28 @@
 @inject IJSRuntime JsRuntime
 @implements IAsyncDisposable
 
-<div class="code-component-container">
-    <div class="code-component-toolbar">
-        <div class="code-component-meta">
-            <span class="code-component-dot"></span>
-            <span class="code-component-language">@GetLanguageLabel()</span>
+<div class="code-component-container snippet-frame">
+    <div class="snippet-toolbar">
+        <span class="snippet-toolbar-title">@GetLanguageLabel()</span>
+        <div class="snippet-toolbar-actions">
+            <button type="button" class="icon-button" data-source-toggle title="Show plain text" aria-pressed="false">
+                <AppIcon Name="code" />
+            </button>
+            <button type="button" class="icon-button code-copy-button" @onclick="CopyToClipboard"
+                    data-umami-event="code-copy-click" title="@(_copied ? "Copied" : "Copy code")">
+                <AppIcon Name="@(_copied ? "check" : "copy")" />
+            </button>
+            <button type="button" class="icon-button" data-source-download title="Download code">
+                <AppIcon Name="download" />
+            </button>
+            <button type="button" class="icon-button" data-source-fullscreen title="Fullscreen">
+                <span class="enter-fullscreen"><AppIcon Name="fullscreen" /></span>
+                <span class="exit-fullscreen"><AppIcon Name="fullscreen-exit" /></span>
+            </button>
         </div>
-
-        <button type="button"
-                class="icon-button code-copy-button"
-                @onclick="CopyToClipboard"
-                data-umami-event="code-copy-click"
-                title="Copy code"
-                aria-label="@(_copied ? "Copied" : "Copy code")">
-            <AppIcon Name="@(_copied ? "check" : "copy")" />
-        </button>
     </div>
-    <div id="@_codeElementId" class="monaco-code-container" style="width: 100%; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; overflow: hidden; position: relative; min-height: 50px;">
-        <CodeLoadingSkeleton />
-        <pre class="code-component-pre" style="opacity: 0; visibility: hidden;"><code class="@GetLanguageClass()">@Code</code></pre>
-    </div>
+    <pre class="code-component-pre"><code class="@GetLanguageClass()">@Code</code></pre>
+    <div id="@_codeElementId" class="monaco-code-container"></div>
 </div>
 
 @code {

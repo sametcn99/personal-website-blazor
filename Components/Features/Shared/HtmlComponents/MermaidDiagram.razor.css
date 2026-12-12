@@ -14,38 +14,6 @@
   max-width: 100%;
 }
 
-.mermaid-wrapper {
-  overflow: hidden;
-  margin: 1rem 0;
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-}
-
-.mermaid-toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.5rem 0.75rem;
-  border-bottom: 1px solid var(--color-divider);
-  background: var(--color-surface-muted);
-}
-
-.mermaid-toolbar-title {
-  color: var(--color-text-secondary);
-  font-family: var(--font-measure);
-  font-size: 0.68rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.mermaid-toolbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.mermaid-toolbar-actions .icon-button,
 .mermaid-fullscreen-toolbar .icon-button {
   width: 2.25rem;
   height: 2.25rem;
@@ -56,14 +24,12 @@
   color: var(--color-text-secondary);
 }
 
-.mermaid-toolbar-actions .icon-button:hover,
 .mermaid-fullscreen-toolbar .icon-button:hover {
   border-color: var(--color-divider-strong);
   background: var(--color-surface-soft);
   color: var(--color-primary-strong);
 }
 
-.mermaid-toolbar-actions ::deep .app-icon,
 .mermaid-fullscreen-toolbar ::deep .app-icon {
   display: block;
   width: 1.05rem;
