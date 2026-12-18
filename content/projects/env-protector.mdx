@@ -1,11 +1,9 @@
 ---
 title: Env Protector
 publishedAt: "2024-09-14"
-summary: A Visual Studio Code extension that enhances the security of environment files
-  by masking sensitive data, providing confirmation prompts before opening, and
-  allowing users to manage environment variables without exposing their
-  contents.
-tags: [Visual Studio Code, VSCode Extension, Environment Variables, Security, Productivity]
+updatedAt: "2026-12-19"
+summary: "A VS Code extension for inspecting environment keys and reviewing Git changes with values masked during screen sharing."
+tags: [TypeScript, Node.js, Visual Studio Code, Environment Variables, Developer Tools]
 language: "en"
 type: "project"
 status: "published"
@@ -21,22 +19,23 @@ repo: sametcn99/env-protector
 [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=sametcn99.env-protector)
 | [Open VSX](https://open-vsx.org/extension/sametcn99/env-protector)
 
-## Why this extension?
+## What I need during a screen share
 
-In the modern development era, live streaming, screen sharing, and recording are
-part of daily routines. However, most existing VS Code extensions that manage
-environment variables have a critical flaw: they process `.env` files only
-_after_ the file has been opened. This results in a brief millisecond window
-where sensitive keys, API tokens, and passwords might be visible on screen
-before being hidden or masked. For streamers and security-conscious developers,
-this split-second exposure is unacceptable.
+When a teammate asks whether I have a setting in my `.env` file, I
+usually need to see the key and where it sits. I built Env Protector
+so I could answer that question without displaying every value in the file.
+The extension offers a masked view or the normal editor.
 
-**Env Protector** solves this problem essentially by intercepting the file open
-request. Instead of reacting to an opened file, it proactively asks you _how_
-you want to view the file before it is rendered. This "security-first"
-architecture ensures that sensitive data never hits the screen unless you
-explicitly authorize it, providing a robust layer of privacy for your
-development environment.
+## Comparing two versions
+
+A Git diff is more complicated than a single file. VS Code may open the
+original and modified sides at different times, and a source control
+provider can add a temporary suffix to the filename. I normalize those
+names and pair the two sides so a masked comparison can show changes
+to the keys.
+
+Masking is a display choice. It leaves the original file intact and
+doesn't protect output in a terminal, a log or a different editor.
 
 ## Features
 
@@ -47,10 +46,8 @@ development environment.
   shares.
   ![Commands](https://raw.githubusercontent.com/sametcn99/env-protector/refs/heads/main/assets/commands.png)
 
-- **Proactive Interception Prompt**: Unlike other tools, this extension
-  intercepts the request to open an enviroment file. It presents a confirmation
-  dialog asking how you wish to proceed, ensuring you are always aware before
-  sensitive context is loaded into the editor buffer.
+- **Proactive Interception Prompt**: The custom editor offers a masked preview
+  or the normal editor when a matching file opens.
   ![Confirmation Dialog](https://raw.githubusercontent.com/sametcn99/env-protector/refs/heads/main/assets/dialog.png)
 
 - **Secure Masked View**: When you choose to view a file securely, the extension
@@ -68,3 +65,9 @@ development environment.
   ![Add Environment Value](https://raw.githubusercontent.com/sametcn99/env-protector/refs/heads/main/assets/add.gif)
   ![Edit Environment Value](https://raw.githubusercontent.com/sametcn99/env-protector/refs/heads/main/assets/edit.gif)
   ![Remove Environment Value](https://raw.githubusercontent.com/sametcn99/env-protector/refs/heads/main/assets/remove.gif)
+
+## Technology stack
+
+TypeScript, Node.js, the VS Code Extension API, custom editors and webviews.
+
+**Source code** · [editor integration](https://github.com/sametcn99/env-protector/blob/f39d68522ebe7a7d74ee84df9cd0ed3a8817a93e/src/extension.ts) · [masked comparisons](https://github.com/sametcn99/env-protector/blob/f39d68522ebe7a7d74ee84df9cd0ed3a8817a93e/src/utils/get-masked-view.ts)

@@ -1,8 +1,9 @@
 ---
 title: "th0ughts"
 publishedAt: "2026-12-02"
-summary: "A self-hosted microblog for one author. Publish Markdown posts on your own domain, host threaded discussions, and customize the timeline with a single HTML file."
-tags: [Go, React, Markdown, Microblogging, Self-hosted, RSS, Docker]
+updatedAt: "2026-12-19"
+summary: "A single-author microblog with server-rendered reading, Markdown posts, threaded replies, HTML themes and a browser-local WebAssembly demo."
+tags: [Go, React, WebAssembly, SQLite, Markdown, Microblogging, RSS, Docker]
 language: "en"
 type: "project"
 status: "published"
@@ -12,8 +13,11 @@ repo: sametcn99/th0ughts
 
 # th0ughts
 
-A self-hosted microblog for the things you want to publish on your own domain, from a two-line note to a longer write-up with diagrams.
+I built th0ughts for notes that are too short for an article and for
+articles that grow out of those notes. A single author can publish both
+on the same timeline and moderate replies on their own domain.
 
+[Try the browser demo](https://sametcn99.github.io/th0ughts/demo/?lang=en) ·
 [GitHub Repository](https://github.com/sametcn99/th0ughts) ·
 [Documentation and Screenshots](https://sametcn99.github.io/th0ughts/) ·
 [Releases](https://github.com/sametcn99/th0ughts/releases)
@@ -32,6 +36,23 @@ Readers open the timeline at `/`. The owner signs in at `/login` and writes on t
 - **Choose where the data lives.** Start with SQLite or choose redb, LMDB, PostgreSQL, MySQL, MariaDB, MongoDB, or either JSON store. Media can live on disk or in S3-compatible storage.
 - **Connect your own tools.** The project exposes a REST API with an OpenAPI description, a CLI, and MCP interfaces.
 
+## Running the publishing workflow in a browser
+
+I wanted someone to be able to test a theme or moderate a comment before
+setting up a server. In the demo, Go runs as WebAssembly and the browser
+adapter invokes the application handlers locally. The demo substitutes
+local responses for integrations such as webhook delivery.
+
+Try writing a post as the owner, switching to reader mode and replying
+to it. Switch back to see the moderation controls. Changes stay in that
+browser’s IndexedDB. Testing an actual webhook or remote storage connection requires
+a deployed instance.
+
+## Technology stack
+
+Go serves the initial HTML and API. React powers the interactive controls,
+SQLite is one storage option, and the standalone browser demo uses WebAssembly.
+
 ## Getting started
 
 The deployment guide covers the interactive VPS installer, Docker Compose, and deployment on Coolify or Dokploy. Once the server is running, open `/login` to finish setup and publish your first post.
@@ -39,3 +60,5 @@ The deployment guide covers the interactive VPS installer, Docker Compose, and d
 [Deployment Guide](https://sametcn99.github.io/th0ughts/docs/deployment/) ·
 [Theme Authoring](https://sametcn99.github.io/th0ughts/docs/themes/) ·
 [Türkçe Dokümantasyon](https://sametcn99.github.io/th0ughts/tr/)
+
+**Source code** · [browser adapter](https://github.com/sametcn99/th0ughts/blob/1bf2eca7b79c7e5959f423b2bc18c4c0994c9571/server/browser_js.go)

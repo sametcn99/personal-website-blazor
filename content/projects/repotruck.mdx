@@ -1,8 +1,9 @@
 ---
 title: "repotruck"
 publishedAt: "2026-10-24"
-summary: "One tool that mirrors your whole GitHub into a tidy local folder layout and keeps it in sync — with a built-in map for AI coding agents."
-tags: [TypeScript, CLI, Git, GitHub, Developer Tools, MCP, AI Agents, npm]
+updatedAt: "2026-12-19"
+summary: "A terminal dashboard, CLI and MCP server for organizing local GitHub checkouts, inspecting changes and synchronizing repositories."
+tags: [TypeScript, React, OpenTUI, CLI, Git, GitHub, Octokit, MCP, AI Agents, npm]
 language: "en"
 type: "project"
 status: "published"
@@ -14,26 +15,30 @@ npm: repotruck
 
 # repotruck
 
-Mirrors your GitHub into a predictable local workspace: every repository
-cloned or updated in organized directory layouts, with an `AGENTS.md` map so
-coding agents can navigate it.
+I built repotruck to make the same collection of repositories usable
+from my terminal, shell scripts and coding agents. All three can work
+with the same local checkouts and directory layout.
 
 [GitHub Repository](https://github.com/sametcn99/repotruck) |
 [Documentation](https://sametcn99.github.io/repotruck/) |
 [npm Package](https://www.npmjs.com/package/repotruck)
 
-## What is it?
+## What happens on the second sync?
 
-If you have more than a handful of repositories, your local copies tend to
-live in random folders, drift out of date, and duplicate each other.
-repotruck fixes that: point it at your GitHub account once, and it clones
-everything into a clean, consistent directory layout — and later fast-forwards
-the same clones so they stay current with one command.
+The first run can place new clones into one of 16 layout presets or a
+custom layout. The more interesting case is a later run. Some repositories
+are clean, one has an uncommitted patch and another has diverged upstream.
 
-New machine? One `repotruck sync` and your entire GitHub presence is on disk,
-sorted by owner, category, or language using its 16 built-in presets (or your
-own custom layout). Repositories you archive on GitHub get re-filed
-automatically.
+The update path checks the worktree before pulling. A dirty checkout
+reports a failure unless I explicitly request stashing. A fast-forward
+pull can update a clean clone without creating a merge commit. If the
+histories have diverged, I can review that repository separately or
+choose a divergence policy.
+
+The dashboard exposes the command behind a selection. I can preview the
+scope there, copy the equivalent command into a script and inspect the
+same workspace with the MCP server. The generated `AGENTS.md` gives
+an agent a map of local paths.
 
 The [article on shared project documentation](/blog/projeler-icin-ortak-developer-ve-ai-dokumantasyonu) (in Turkish) explains the thinking behind giving coding agents a workspace map.
 
@@ -55,10 +60,15 @@ The [article on shared project documentation](/blog/projeler-icin-ortak-develope
   the tool to agents like Claude or Codex as an MCP server — so your assistant
   can find and work with the right repository without guessing paths.
 
-## Who is it for?
+## Running it
 
-For anyone — developer or agent — who lives in a multi-repo world: keeping a
-full local mirror of your GitHub, onboarding to a new machine quickly, or
-giving AI coding assistants a tidy, documented workspace instead of a folder
-mess. Install with `npm i -g repotruck` (or try it instantly with
-`npx repotruck`). Open source under MIT.
+The standalone distribution includes the dashboard, CLI and MCP server.
+With a suitable Node.js or Bun runtime I can also run `npx repotruck`.
+The [installation guide](https://sametcn99.github.io/repotruck/) lists
+the runtime requirements for interactive and headless use.
+
+## Technology stack
+
+TypeScript, OpenTUI, React, Octokit, Git and the Model Context Protocol SDK.
+
+**Source code** · [clone and update logic](https://github.com/sametcn99/repotruck/blob/9e44a9658e9fece983b1d4d88b2c0b538301c2f6/src/services/cloner.ts)

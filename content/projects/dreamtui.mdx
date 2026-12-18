@@ -1,8 +1,8 @@
 ---
 title: DreamTUI
 publishedAt: "2026-03-17"
-summary: A terminal-based generative dream engine that transforms written dreams into
-  full-screen, animated ASCII art experiences using a two-stage AI pipeline.
+updatedAt: "2026-12-19"
+summary: "A terminal experiment that turns a short dream into ASCII art and a set of motion parameters, then animates it locally with TypeScript."
 tags: [TypeScript, TUI, ASCII Art, AI, OpenAI, Anthropic, Google Gemini, Groq, Ollama, Terminal Application]
 language: "en"
 type: "project"
@@ -13,22 +13,28 @@ repo: sametcn99/dreamtui
 
 # DreamTUI
 
-A terminal-based generative dream engine.
+I built DreamTUI to see how much of a scene I could suggest with a
+grid of characters. Try a short prompt such as “a train crossing a frozen
+lake at night” and watch how the image changes as the layers move.
 
 [GitHub Repository](https://github.com/sametcn99/dreamtui) |
 [Releases](https://github.com/sametcn99/dreamtui/releases)
 
-## Overview
+## From text to frames
 
-DreamTUI transforms your written dreams into full-screen, animated ASCII art
-experiences. It uses a sophisticated two-stage AI pipeline to interpret the
-semantics of your dream and generate a procedural visualization that plays out
-directly in your terminal.
+The first model call expands a short description into a scene. The
+interpreter asks for ASCII art and animation parameters in the second
+call. A response parser converts that result into a `DreamSpec` that
+the engine can use.
 
-> This is an experimental hobby project created to test the concept of AI-driven
-> ASCII visualization. It is currently in a prototype stage (and frankly, it
-> will probably stay that way forever). However, the project is open source and
-> contributions are highly welcome!
+Once the scene is ready, a local animation loop tracks elapsed time.
+The renderer combines the art, noise and distortion layers in a terminal
+grid. The timing loop defaults to 13 frames per second. Keeping generation
+separate from playback means the animation can continue without a model
+call for every frame.
+
+I finished this as a prototype. The repository includes the engine,
+provider adapters and terminal controls for experimenting with other inputs.
 
 ## Features
 
@@ -55,13 +61,10 @@ directly in your terminal.
 
 ### Flexible AI Providers
 
-Supports multiple LLM providers, configurable via the built-in Settings UI:
-
-- OpenAI
-- Anthropic
-- Google Gemini
-- Groq
-- Ollama (Local)
+The settings screen includes presets for OpenAI, Anthropic, Gemini,
+Groq, OpenRouter, Together AI and DeepSeek. For local models there are
+Ollama and LM Studio presets. A custom OpenAI-compatible endpoint is
+also supported.
 
 ## Getting Started
 
@@ -106,7 +109,7 @@ Once generated, the visualization will start automatically.
 Access settings by pressing `Ctrl+S` on the Input Screen.
 
 - **Provider**: Select your preferred AI backend (e.g., OpenAI, Anthropic).
-- **API Key**: Enter your API key securely (stored locally).
+- **API Key**: Configure a key for the selected provider if required.
 - **Model**: (Optional) Override the default model (e.g., `gpt-4o-mini`,
   `claude-3-opus`).
 - **Navigation**: Use `Tab` to cycle fields, `Ctrl+S` to Save, `Esc` to go
@@ -118,3 +121,5 @@ Access settings by pressing `Ctrl+S` on the Input Screen.
 - **Bun**
 - **OpenTUI** (terminal UI framework)
 - **Multiple LLM Providers** (OpenAI, Anthropic, Google Gemini, Groq, Ollama)
+
+**Source code** · [scene interpretation](https://github.com/sametcn99/dreamtui/blob/1e6f5fffd2765a7d28e1741ea4d86484d7c44db0/src/ai/DreamInterpreter.ts) · [animation timing](https://github.com/sametcn99/dreamtui/blob/1e6f5fffd2765a7d28e1741ea4d86484d7c44db0/src/core/AnimationLoop.ts)

@@ -1,8 +1,9 @@
 ---
 title: "LibRedirect Mobile"
 publishedAt: "2026-08-23"
-summary: "An Android app that quietly rewrites links to YouTube, Reddit, X and other big services so they open in privacy-friendly alternative frontends instead."
-tags: [Android, Kotlin, Privacy, LibRedirect, Invidious, Redlib, URL Routing, Open Source]
+updatedAt: "2026-12-19"
+summary: "An Android link router with a Kotlin rules engine, per-service browser choices and a trace that explains where a URL will open."
+tags: [Android, Kotlin, Jetpack Compose, Android SDK, Privacy, URL Routing, LibRedirect]
 language: "en"
 type: "project"
 status: "published"
@@ -12,26 +13,30 @@ repo: sametcn99/libredirect-mobile
 
 # LibRedirect Mobile
 
-An Android app that reroutes links from large online services to
-privacy-friendly frontends — before they ever reach your browser.
+I built LibRedirect Mobile so I could open links from different apps
+with the same routing preferences. For example, I can send a YouTube
+link to an Invidious instance and a Reddit link to Redlib.
 
 [GitHub Repository](https://github.com/sametcn99/libredirect-mobile) |
 [Releases](https://github.com/sametcn99/libredirect-mobile/releases) |
 [Upstream LibRedirect](https://github.com/libredirect)
 
-## What is it?
+## How the router makes a decision
 
-You tap a YouTube link someone sent you. Normally that opens YouTube, with
-everything that comes with it: ads, tracking, and your viewing habits tied to
-an account. LibRedirect Mobile steps in at the moment the link opens and
-rewrites it to a privacy-friendly alternative — for example an
-[Invidious](https://redirect.invidious.io) instance for YouTube or a Redlib
-instance for Reddit — and then hands the rewritten link to the browser you
-choose.
+I put URL parsing, exception matching, service rules and instance
+selection in a pure Kotlin module. The Android interface uses Jetpack
+Compose. Keeping them separate means I can test what happens to an
+incoming link without launching a browser.
 
-It works the same way for many popular services, and it does all of this on
-your device. No account, no backend server, no analytics. If a link can't be
-routed, it simply opens normally — nothing breaks.
+The **Why?** card uses the same decision function as the live router.
+It collects a trace as the rules run. If a link stays on its original
+domain, the trace can help distinguish a deliberate exception from a
+missing match. Exceptions preserve the original URL, and the cleaner
+keeps recognized signed links intact.
+
+For a supported service I can pin an instance, choose one automatically
+or ask on each visit. I can also set what happens when the preferred
+alternative is unavailable.
 
 ## What can it do?
 
@@ -51,10 +56,16 @@ routed, it simply opens normally — nothing breaks.
 - **A "Why?" screen** that shows, for any link you paste, exactly which rule
   matched and what the app will do with it.
 
-## Who is it for?
+## Inspecting the result
 
-For anyone who wants big-platform links to open in lighter, ad-free,
-tracker-free frontends without giving up their usual browser and apps. The
-app's interface is available in English and Turkish, updates arrive as simple
-APK downloads from GitHub Releases, and settings can be backed up to a single
-file. It is released into the public domain (Unlicense).
+In the built-in browser, tapping the site icon shows the actual host and
+routing details. I can switch instances or open the original page once.
+This matters because an alternative frontend is still a third-party
+service. The app also supports exporting preferences and restoring them
+on another device.
+
+## Technology stack
+
+Kotlin, Jetpack Compose, Android SDK and a standalone Kotlin routing engine.
+
+**Source code** · [routing decisions](https://github.com/sametcn99/libredirect-mobile/blob/677989768c6a3c2835f6b6f620300f1f0a9ce9b5/android/core/src/main/kotlin/dev/libredirect/mobile/core/routing/UrlRouter.kt)

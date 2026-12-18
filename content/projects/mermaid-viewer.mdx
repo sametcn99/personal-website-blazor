@@ -1,10 +1,9 @@
 ---
 title: Mermaid Live Editor & Viewer
 publishedAt: "2025-04-23"
-summary: A powerful web application built with Next.js, React, and TypeScript that
-  allows users to create, edit, and share Mermaid diagrams in real-time with
-  live preview and instant sharing capabilities.
-tags: [Next.js, React, TypeScript, Mermaid, Monaco Editor, MUI, Diagram Editor, Live Preview]
+updatedAt: "2026-12-19"
+summary: "Write Mermaid in a browser, preview each edit, share a diagram by URL and synchronize saved diagrams, templates and settings across devices."
+tags: [Next.js, React, TypeScript, Mermaid, Monaco Editor, NestJS, PostgreSQL, IndexedDB]
 language: "en"
 type: "project"
 status: "published"
@@ -13,25 +12,25 @@ projectStatus: completed
 repo: sametcn99/mermaid-viewer
 ---
 
-<div align="center">
-
 # Mermaid Live Editor & Viewer
 
-**Create, edit, and share beautiful Mermaid diagrams in real-time!**
+I built the editor so I could change a sequence diagram while discussing
+a design and send a link to the resulting view. The source stays editable,
+so a teammate can adjust a connection and see the result immediately.
 
-_A powerful, modern web application that transforms your ideas into stunning
-diagrams with live preview and instant sharing capabilities._
+[Open the editor](https://mermaid.sametcc.me/home) · [Source](https://github.com/sametcn99/mermaid-viewer) · [Report an issue](https://github.com/sametcn99/mermaid-viewer/issues)
 
-[Homepage](https://mermaid.sametcc.me/home) •
-[Report Bug](https://github.com/sametcn99/mermaid-viewer/issues) •
-[Request Feature](https://github.com/sametcn99/mermaid-viewer/issues) •
-[GitHub Repository](https://sametcc.me/repo/mermaid-viewer)
+## How edits move between devices
 
-</div>
+The editor keeps diagrams in IndexedDB. On first sign-in, the client
+can send existing local data for merging. Later sync requests carry
+changes since the last sync. The NestJS backend processes diagrams,
+template collections, favorites and settings separately, with timestamps
+for each section.
 
-Publishing a diagram in VitePress? [VitePress Mermaid Renderer](/project/vitepress-mermaid-renderer) adds zoom and pan to diagrams embedded in your docs.
-
----
+A share link carries diagram state in the URL. I use that for a quick
+review. For an article I can export an SVG, embed a viewer or keep the
+source in a VitePress page with [VitePress Mermaid Renderer](/project/vitepress-mermaid-renderer).
 
 ## Features
 
@@ -39,17 +38,16 @@ Publishing a diagram in VitePress? [VitePress Mermaid Renderer](/project/vitepre
 
 - **Smart Assistant:** Chat with Google Gemini to create, modify, and fix
   diagrams using natural language.
-- **Privacy-First:** Your Gemini API key is stored locally in your browser and
-  never sent to our servers.
+- **Model access:** The browser stores the Gemini key locally. Only submit diagram content you intend to share with the provider.
 
-### Powerful Editor
+### Editing and preview
 
 - **Live Preview:** Real-time rendering with debounced updates for smooth
   performance.
 - **Advanced Code Editor:** Monaco Editor providing syntax highlighting,
   intelligent code completion, and real-time error validation.
-- **Template Library:** Access 70+ ready-made templates across 18 categories,
-  with smart search by name or tags.
+- **Template Library:** Search built-in examples by category,
+  name or tags.
 - **Responsive Split View:** Adjustable panels for code and preview that adapt
   to any screen size.
 - **Keyboard Shortcuts:** comprehensive shortcuts for power users.
@@ -58,8 +56,7 @@ Publishing a diagram in VitePress? [VitePress Mermaid Renderer](/project/vitepre
 
 - **Cloud Sync:** Sign in with GitHub or Google to sync your diagrams and
   settings across all your devices.
-- **Auto-Save:** Never lose work; changes are automatically saved to browser
-  storage.
+- **Auto-Save:** Edits are saved in browser storage.
 - **Import/Export:**
   - **Import:** Load single `.mmd` files or project `.zip` archives (supporting
     optional metadata).
@@ -89,3 +86,10 @@ Publishing a diagram in VitePress? [VitePress Mermaid Renderer](/project/vitepre
   blogs or documentation.
 
 ---
+
+## Technology stack
+
+TypeScript, Next.js, React, Monaco Editor and Mermaid on the client.
+NestJS and PostgreSQL handle account-backed storage and synchronization.
+
+**Source code** · [client sync](https://github.com/sametcn99/mermaid-viewer/blob/3adbe7d6fde85b5028cbc0c10ae13699b521a479/apps/frontend/src/components/SyncManager.tsx) · [server sync](https://github.com/sametcn99/mermaid-viewer/blob/3adbe7d6fde85b5028cbc0c10ae13699b521a479/apps/backend/src/sync/sync.service.ts)

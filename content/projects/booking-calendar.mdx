@@ -1,9 +1,8 @@
 ---
 title: "Booking Calendar (Self-Hosted)"
 publishedAt: "2026-04-04"
-summary: A self-hosted PWA designed for single-admin appointment management, running on
-  your own server with shareable booking links, smart notifications, and
-  integrations for webhooks, CalDAV, and iCal.
+updatedAt: "2026-12-19"
+summary: "A self-hosted booking page that checks appointment overlaps, reads CalDAV availability and sends invitations, cancellations and signed webhooks."
 tags: [TypeScript, React, Bun, TypeORM, SQLite, PWA, Self-Hosted, Calendar, Booking Platform, Webhooks, SMTP]
 language: "en"
 type: "project"
@@ -14,14 +13,26 @@ repo: sametcn99/booking-calendar
 
 # Booking Calendar (Self-Hosted)
 
-Booking Calendar is a self-hosted PWA designed for single-admin appointment
-management. It runs on your own server, keeps your data under your control, and
-supports a complete booking flow using shareable booking links.
+I built Booking Calendar for a single organizer who wants to publish
+availability without sharing a private calendar. Guests pick a time from a
+booking link, and the server checks whether it overlaps an existing appointment.
 
 [Documentation](https://booking-calendar-docs.vercel.app/) |
 [GitHub Repository](https://github.com/sametcn99/booking-calendar) |
 [Releases](https://github.com/sametcn99/booking-calendar/releases) |
 [Container Image](https://github.com/sametcn99/booking-calendar/pkgs/container/booking-calendar)
+
+## Where calendar updates go
+
+I separated reading availability from writing events. With the
+`read_only_busy` policy, remote events block times in the booking page and
+the application leaves the source calendar alone. With guarded two-way
+sync, an approved booking can also appear in the remote calendar.
+
+A guest receives an email with an iCalendar attachment and a cancellation
+link. The organizer can receive a Web Push alert, while a signed webhook
+lets another service react to the booking. These are independent delivery
+channels, so a guest can use a calendar app without installing the PWA.
 
 ## Key Features
 
@@ -42,7 +53,7 @@ supports a complete booking flow using shareable booking links.
 - **Integrations**:
   - **Webhooks**: HMAC-signed notifications for Discord, Slack, or custom
     automations.
-  - **CalDAV**: Import remote busy times anonymously and write approved
+  - **CalDAV**: Import remote busy times and write approved
     bookings back to your own calendar.
   - **iCal Export**: Export your entire schedule or specific ranges to external
     calendars.
@@ -51,8 +62,7 @@ supports a complete booking flow using shareable booking links.
   - **Rate Limiting**: IP-based protection against brute-force and spam.
   - **Async Processing**: Asynchronous email delivery to ensure zero-latency
     booking responses.
-  - **Privacy**: Self-hosted SQLite persistence — your data never leaves your
-    server.
+  - **Privacy**: SQLite stores appointments on the host. Calendar sync, email and webhooks share data with the configured services.
 
 ## Quick Links
 
@@ -68,3 +78,5 @@ supports a complete booking flow using shareable booking links.
 - **Backend**: Bun native HTTP server, Layered Architecture.
 - **Database**: TypeORM + SQLite (file-based persistence).
 - **Notifications**: Nodemailer, Web Push (VAPID), Webhooks.
+
+**Source code** · [CalDAV policy](https://github.com/sametcn99/booking-calendar/blob/dfc4fb9f426ae0b0ab8d6a011e6bb8b9577594e8/src/server/utils/caldavSync.ts)

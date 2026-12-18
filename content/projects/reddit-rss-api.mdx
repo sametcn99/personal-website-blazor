@@ -1,0 +1,57 @@
+---
+title: Reddit RSS API
+publishedAt: "2026-12-19"
+summary: "A discontinued Deno service that combined subreddit feeds into JSON. The source, tests and OpenAPI contract are available for reference."
+tags: [TypeScript, Deno, RSS, JSON, OpenAPI, REST APIs]
+language: "en"
+type: "project"
+status: "published"
+relatedProjects: [csbuddy]
+projectStatus: completed
+repo: sametcn99/reddit-rss-api
+---
+
+# Reddit RSS API
+
+**Discontinued in November 2026.** I kept the source and API contract
+available for anyone studying the implementation.
+
+[Source and project history](https://github.com/sametcn99/reddit-rss-api) · [OpenAPI specification](https://github.com/sametcn99/reddit-rss-api/blob/main/openapi.json)
+
+## One request for several communities
+
+I built this service in May 2024 for clients that needed posts from
+several subreddits. The service fetched RSS feeds, parsed entries and
+returned JSON. A client could merge the results and sort the combined
+list, filter it or request a random selection.
+
+For example, a reading list could show the newest matching posts across
+three communities. A desktop widget could draw one random item from the
+same set. Both clients could use the same HTTP API without maintaining
+their own feed parsers.
+
+## How the filters combined
+
+The media filter accepted `image` and `video`. Supplying both required
+each returned item to contain both kinds of media. Unknown filter names
+were rejected. The random selector checked for an empty set before drawing
+an item, so a filter with no matches produced an explicit error.
+
+During its last year, the service handled approximately 30,000 requests
+per month, according to the usage notes I kept in the repository.
+
+## Why I stopped running it
+
+The service depended on Reddit's subreddit feeds. When those endpoints
+stopped providing the data, moving the Deno application to another host
+would still have left it without a source. I retired the service and
+kept the tests and OpenAPI document alongside the implementation.
+
+My more recent work on [CSBuddy](/project/csbuddy) also deals with feeds,
+including discovery and exporting subscriptions to other readers.
+
+## Technology stack
+
+TypeScript, Deno, RSS, JSON and OpenAPI.
+
+**Source code** · [feed processing](https://github.com/sametcn99/reddit-rss-api/blob/61e4815a5057deb6345df2d1d3148398df07329a/src/utils/handlers.ts)

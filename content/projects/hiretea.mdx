@@ -1,10 +1,8 @@
 ---
 title: Hiretea
 publishedAt: "2026-10-31"
-summary: A transparent, evidence-driven technical hiring platform that runs
-  applications, structured assessments, repository-based challenges, live
-  interviews and auditable decisions in one workspace, deployable self-hosted
-  or as SaaS.
+updatedAt: "2026-12-19"
+summary: "A technical hiring platform that connects each application to an assessment, a private Git repository, reviewer feedback and an auditable decision."
 tags: [TypeScript, Next.js, NestJS, Bun, Prisma, PostgreSQL, Gitea, Docker, Self-Hosted, SaaS, Recruiting]
 language: "en"
 type: "project"
@@ -14,83 +12,53 @@ projectStatus: production
 
 # Hiretea
 
-Hiretea is a technical hiring platform that runs the whole process in one
-workspace, from first application to final offer.
+I built Hiretea so a reviewer could trace an assessment from the original
+task to the exact commit a candidate submitted. The hiring team can open
+the submission, rubric and interview notes from the same candidate record.
 
 [Website](https://hiretea.dev)
 
-## Overview
+## Following one submission
 
-Technical hiring usually lives in five disconnected tools: an ATS, an
-assessment platform, a code host, a video-call app, and a spreadsheet that
-tracks what actually happened. Hiretea consolidates applications, structured
-assessments, repository-based coding challenges, live interviews and final
-decisions onto a single connected candidate record, and records every step on
-an append-only audit trail. Candidates see the stages and the effort expected
-of them up front; reviewers decide with evidence attached.
+Consider a task that asks a candidate to fix a bug in an existing project.
+The hiring team chooses a repository template, defines the review criteria
+and assigns reviewers. Hiretea provisions a private working copy for the
+candidate. The candidate can use their own editor, run the tests locally
+and push changes with Git.
 
-- **Structured assessments**: versioned questions with auto-scoring for
-  multiple choice and human scoring for written and code answers.
-- **Repository challenges**: candidates work in a private Git copy of a real
-  repository and submit exact commits for review. No zips, no screenshots.
-- **Live interviews**: built-in encrypted HD video, screen sharing and chat,
-  so interview links never leave the platform.
-- **Transparent decisions**: stages, rubrics and reviewer notes are visible to
-  the people who need them, and every decision is recorded with evidence.
+The repository integration tracks work through Gitea webhooks. A review
+is tied to a submitted revision, so two reviewers can inspect the same
+code even if the branch changes later. A reviewer can open the rubric
+alongside that revision, record a score and attach notes explaining it.
+The audit trail keeps a history of the actions taken on the application.
 
-## Who Is It For?
+## Beyond repository challenges
 
-- **Hiring teams** who want full control over their technical hiring pipeline
-  without sending candidate data to third-party services.
-- **Engineering managers & recruiters** who need structured case assignments,
-  reviewer guides, rubrics, and decision tracking in one place.
-- **Candidates** who receive a repository to work in, push code via standard
-  `git`, and optionally open pull requests to submit their work for review.
+A hiring team can also build structured assessments with versioned
+questions. Multiple-choice answers support automatic scoring. Written
+responses and code can go to a human reviewer. Live interviews support
+video, screen sharing and chat, which lets a candidate walk through the
+reasoning behind a particular change.
 
-## How It Works
+The AI review tools can propose next steps and attach supporting evidence.
+Reviewers decide whether to act on a proposal. I also built an MCP
+integration for reading candidate and pipeline information from developer
+tools with the appropriate access.
 
-1. **Bootstrap** — On first boot, the stack automatically sets up PostgreSQL,
-   initializes Gitea with an admin account, registers an OAuth application,
-   applies the database schema, and seeds the first workspace admin. A manual
-   `/setup` page is available as a fallback.
-2. **Create templates** — Admins define case templates that point to Git
-   repositories. A template can provision a brand-new repo, link an existing
-   one, or copy from an existing repository. Each template carries reviewer
-   assignments, review guides, and rubric criteria with weighted scores.
-3. **Provision candidates** — Recruiters provision candidate accounts, which
-   automatically creates a Gitea user with an initial password and a linked
-   identity record. Invite links (with token hashing, expiration, and
-   revocation) are generated for onboarding.
-4. **Assign cases** — Assigning a template to a candidate creates a working
-   repository (mirrored from the template), grants the candidate write access,
-   registers a webhook for status tracking, and persists the case row in
-   `READY` status.
-5. **Candidate works** — The candidate pushes code to their working
-   repository. Webhook deliveries automatically advance the case status: first
-   push → `IN_PROGRESS`, review-submission PR → `REVIEWING`.
-6. **Interview & review** — Reviewers meet candidates in built-in live
-   interviews, then use the review workflow with the template guide and
-   rubric, leaving evaluation notes with scores and summaries.
-7. **Decide & audit** — Cases are finalized with a decision (`ADVANCE`, `HOLD`,
-   or `REJECT`). Every meaningful mutation (provisioning, status changes,
-   access grants, invite lifecycle, webhook deliveries, AI runs) is recorded
-   in an append-only audit log.
+## SaaS billing and workspace access
 
-## AI, With Guardrails
-
-Hiretea's AI proposes next steps, such as
-advancing a candidate, but every proposal requires human approval. Fit review
-and code review come back with attached evidence and confidence levels, and
-every AI run is written to the audit trail. Model keys are bring-your-own, and
-an MCP server lets tools like Claude Desktop or Cursor read candidate
-snapshots and pipeline data directly.
+I integrated subscription checkout and plan changes into the hosted
+product. A workspace administrator can start a checkout, cancel a pending
+one or open the billing portal. Subscription management stays separate
+from the assessment workflow, so a reviewer can evaluate a submission
+without managing the organization's billing.
 
 ## Deployment
 
 Two deployment modes share the same codebase:
 
 - **Self-host**: everything runs behind your own firewall. Gitea is bundled as
-  the code host and stays internal-only; all Gitea traffic flows through a
+  the internal code host. Gitea traffic flows through a
   small Bun gateway with a control-plane token, and authentication uses Gitea
   OAuth with database sessions.
 - **SaaS**: authentication uses provisioned Hiretea credentials, with JWT
@@ -100,14 +68,13 @@ Two deployment modes share the same codebase:
 Object storage is S3-compatible in both modes: an in-stack SeaweedFS overlay
 for local and bundled deployments, or any external provider such as Hetzner
 Object Storage in production. Production runs multi-stage Docker images built
-in GitHub Actions and orchestrated with Docker Compose; the deploy target
+in GitHub Actions and orchestrated with Docker Compose. The deploy target
 (Coolify) pulls immutable commit-SHA-tagged images from GHCR, so rollback is
-just re-pointing to an older image. Self-hosted licensing is coming soon; see
-[hiretea.dev](https://hiretea.dev) for details.
+just re-pointing to an older image. The [product site](https://hiretea.dev) covers current availability.
 
 ## Technology Stack
 
-- **Language & runtime**: TypeScript everywhere; Bun as the runtime for the
+- **Language & runtime**: TypeScript and Bun for the
   API, gateway, worker and tooling.
 - **Application**: Next.js 16 with React 19, Radix Themes, Monaco editor,
   Framer Motion, dark-mode-first UI.
@@ -115,7 +82,7 @@ just re-pointing to an older image. Self-hosted licensing is coming soon; see
   process for background jobs.
 - **Gateway**: a small Bun service (validated with Zod) that proxies and
   guards all Gitea traffic.
-- **Data**: PostgreSQL with Prisma; S3-compatible object storage via the AWS
+- **Data**: PostgreSQL with Prisma and S3-compatible object storage via the AWS
   SDK.
 - **Git**: Gitea as the bundled code host, internal-only behind the gateway.
 - **Real-time**: LiveKit for encrypted video interviews and screen sharing.

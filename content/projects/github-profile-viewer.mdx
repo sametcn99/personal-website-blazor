@@ -1,79 +1,60 @@
 ---
 title: GitHub Profile Viewer
 publishedAt: "2025-10-15"
-summary: A dynamic web platform that transforms how you explore GitHub profiles, built
-  with Blazor and .NET. Dive deep into developers' open-source contributions
-  with a sleek interface and robust performance.
-tags: [Blazor, .NET, GitHub API, Open Source, Developer Tools]
+updatedAt: "2026-12-19"
+summary: "I rebuilt a Next.js profile explorer in Blazor Server and cached GitHub data to reduce repeat requests across profiles, repositories and charts."
+tags: [C#, .NET, Blazor, Next.js, Radix UI, GitHub API, Chart.js, OAuth]
 language: "en"
 type: "project"
 status: "published"
-projectStatus: production
+relatedProjects: [personal-website]
+projectStatus: completed
 repo: sametcn99/GPVBlazor
 ---
 
 # GitHub Profile Viewer
 
-**[Live Demo](https://gpv.sametcc.me)** |
-**[Blazor Version Repository](https://github.com/sametcn99/GPVBlazor)** |
-**[Original Next.js Version](https://github.com/sametcn99/github-profile-viewer)**
+**November 2023 – March 2026** · Development has ended.
 
----
+I built GitHub Profile Viewer to answer a question I often have when I
+find an interesting repository. What else has the author built, and how
+has the project developed over time?
 
-## Overview
+[Blazor source](https://github.com/sametcn99/GPVBlazor) · [Original Next.js source](https://github.com/sametcn99/github-profile-viewer) · [Project URL](https://gpv.sametcc.me/)
 
-GitHub Profile Viewer is a web platform designed to help you explore and analyze
-GitHub profiles in depth. Originally built with Next.js and Radix UI, the
-project was later reimagined with Blazor and .NET for improved performance and a
-more robust developer experience. The application leverages the GitHub REST API
-to provide real-time insights into any public GitHub profile.
+## Exploring a profile
 
-## Key Features
+A profile search led to a filterable repository list. I could preview a
+README, inspect a public gist with syntax highlighting or open a chart
+showing when a repository earned its stars. The network view compared
+followers with accounts the developer followed to identify mutual connections.
 
-- **Immersive Profile Navigation**: Explore repositories, descriptions, language
-  usage, and more with a user-friendly interface.
-- **Network Mapping**: Visualize a developer’s professional network and discover
-  key collaborators.
-- **Contribution Analysis**: View detailed contribution statistics and starred
-  repositories to assess activity and influence.
-- **Gist Explorer**: Browse public Gists to understand unique coding patterns
-  and micro-projects.
-- **Universal Access**: Instantly analyze any public GitHub profile without
-  setup or registration.
-- **Recruiter Tools**: Evaluate technical skills, influence, and community
-  engagement in one place.
-- **GitHub Login & Access Token**: Users can log in with their GitHub account.
-  Upon authentication, the app automatically adds the user's access token,
-  enabling access to private data (with permission) and higher API rate limits.
+## Why I rewrote it in Blazor
 
-## Technology Stack
+I started with Next.js and Radix UI in November 2023. In June 2024 I began
+a fresh implementation with Blazor Server and ASP.NET Core. I wanted the
+interface to stay responsive as someone moved back and forth between the
+same profile, repositories and charts.
 
-### Blazor Version
+A single profile view could involve several independent GitHub API calls.
+I cached user records, repository lists, gists and star history separately
+in memory. Profile and repository entries use a one-hour lifetime, while
+username search results can stay cached for a day. Returning to a profile could reuse its data even when the user
+opened a chart for the first time. This reduced the need to spend API quota
+on repeated requests. I later applied the same idea to
+[my personal site](/project/personal-website).
 
-- **Blazor**
-- **.NET**
-- **GitHub REST API**
+## Authentication and API access
 
-### Original Version
+Public profiles were available without signing in. GitHub OAuth or a
+personal access token allowed authenticated requests. I exposed quota
+information in the interface and documented the API with Scalar. My final
+changes in March 2026 covered network analysis, OAuth callbacks and error
+handling when loading profile details.
 
-- **Next.js**
-- **Radix UI**
-- **GitHub REST API**
+## Technology stack
 
-## Why Blazor?
+- **Blazor version** — C#, .NET 9, ASP.NET Core, Blazor Server, GitHub REST API, OAuth and Chart.js.
+- **Original version** — Next.js, Radix UI and the GitHub REST API.
 
-The transition from Next.js to Blazor and .NET was driven by the need for better
-performance and a more scalable architecture. The Blazor version offers:
-
-- Improved rendering speed and responsiveness
-- Real-time data updates
-- A familiar environment for C# and .NET developers
-
-## Use Cases
-
-- **Developers**: Discover your own or others’ open-source impact and coding
-  style.
-- **Recruiters**: Quickly assess candidates’ skills, activity, and community
-  involvement.
-- **Open Source Enthusiasts**: Explore the stories behind contributions and
-  networks.
+**Source code** · [GitHub requests and caching](https://github.com/sametcn99/GPVBlazor/blob/6196dbee76f7b172a510e382992f6aed95c690c9/GPVBlazor/GPVBlazor/Services/UserService.cs) · [network analysis](https://github.com/sametcn99/GPVBlazor/blob/6196dbee76f7b172a510e382992f6aed95c690c9/GPVBlazor/GPVBlazor/Services/NetworkAnalysisService.cs)

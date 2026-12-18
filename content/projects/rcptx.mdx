@@ -1,8 +1,9 @@
 ---
 title: "rcptx"
 publishedAt: "2026-11-10"
-summary: "A command-line tool that checks whether email addresses on a domain really exist — by asking the mail server directly, without sending a single email."
-tags: [Rust, CLI, SMTP, Email, Deliverability, OSINT, Networking, Security Research]
+updatedAt: "2026-12-19"
+summary: "A Rust CLI for inspecting mail routing, domain policies and SMTP replies. It separates temporary failures from permanent rejections and inconclusive responses."
+tags: [Rust, CLI, SMTP, DNS, Email Deliverability, JSON Lines]
 language: "en"
 type: "project"
 status: "published"
@@ -12,46 +13,41 @@ repo: sametcn99/rcptx
 
 # rcptx
 
-Smart, asynchronous SMTP reconnaissance and deliverability probing — without
-sending a single email.
+I built rcptx to understand why an email delivery check returned a
+particular result. It collects DNS information and interprets the replies
+a mail server gives before any message body is sent.
 
-[GitHub Repository](https://github.com/sametcn99/rcptx) |
-[Documentation](https://sametcn99.github.io/rcptx/) |
-[Latest Release](https://github.com/sametcn99/rcptx/releases/latest)
+[GitHub](https://github.com/sametcn99/rcptx) · [Documentation](https://sametcn99.github.io/rcptx/) · [Releases](https://github.com/sametcn99/rcptx/releases/latest)
 
-## What is it?
+## Reading the evidence
 
-Sometimes you need to know if an email address is real: a mailing list full
-of dead addresses hurts your sender reputation, and "does
-`hr@company.com` actually exist?" is a surprisingly common question. The
-usual way to find out is to send a message and see if it bounces.
+The domain report includes MX records and SPF and DMARC policies. Those
+records describe routing and sender policy. They cannot tell me whether a
+particular inbox exists.
 
-rcptx takes a different route. It connects to the domain's mail server and
-performs the same handshake a mail sender does — right up to the step before
-an email would actually go out — and reads the server's yes/no answer for
-each address. The recipient never receives anything, and you get a clear
-verdict per address: exists, doesn't exist, can't tell, or the domain accepts
-everything (a "catch-all").
+The SMTP parser handles multiline replies and extracts enhanced status
+codes. A temporary error and a permanent rejection call for different
+follow-up, even if both prevented delivery. An accepting server can also
+defer validation or accept all recipients for a domain. I treat acceptance
+as an observation about the server at that moment, never as proof that a
+person owns or reads a mailbox.
 
-## What can it do?
+## Preserving detail across reply formats
 
-- **Verify addresses** across one or many domains at once, using built-in
-  name presets (hr, support, executive…) or your own candidate lists.
-- **Detect catch-all domains** up front, so you don't waste time scanning a
-  domain that says "yes" to everything.
-- **Map a domain's email setup**: which mail provider actually handles its
-  mail (Google Workspace, Microsoft 365, Proofpoint, and 40+ more), plus its
-  SPF and DMARC records — all from DNS alone if you prefer zero SMTP traffic.
-- **Play nice**: it reuses connections, paces itself with delays and jitter,
-  and retries gracefully when a server greylists you — the polite defaults
-  are on by default.
-- **Report cleanly**: a readable table for humans, or JSON/CSV output for
-  scripts, with filters like "only the addresses that exist".
+A server may split one response over several lines. The parser groups
+those lines and keeps the enhanced status, when present, alongside the
+basic SMTP code. For example, a report can keep the distinction between
+a general permanent failure and a more specific address-related error.
+If the server omits that extra detail, the report cannot infer it.
 
-## Who is it for?
+## Output for different workflows
 
-For anyone doing legitimate deliverability work — cleaning subscriber lists
-before a campaign, checking your own domain's mail posture, or authorized
-security assessments. The README includes a clear ethical-use note: probe
-only domains you have a real reason to investigate. Prebuilt binaries are
-available for Linux, macOS, and Windows. Open source under MIT.
+For a single investigation I use the terminal table. JSON keeps the report
+and summary together, while JSON Lines emits individual results as they
+finish. CSV is useful when comparing reports in a spreadsheet.
+
+## Technology stack
+
+Rust, asynchronous I/O, DNS, SMTP and RFC 3463 enhanced status codes.
+
+**Source code** · [reply parser](https://github.com/sametcn99/rcptx/blob/295fcb50937fb18fb079bb0b4d1d95629791d170/src/smtp/parser.rs) · [report formats](https://github.com/sametcn99/rcptx/blob/295fcb50937fb18fb079bb0b4d1d95629791d170/src/output.rs)

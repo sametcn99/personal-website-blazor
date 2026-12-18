@@ -1,9 +1,9 @@
 ---
 title: VitePress Mermaid Renderer
 publishedAt: "2025-03-15"
-summary: A VitePress plugin that transforms static Mermaid diagrams into interactive,
-  dynamic visualizations with zoom, pan, fullscreen, and more.
-tags: [VitePress, Mermaid, Plugin, Documentation, Diagrams, Interactive, JavaScript, TypeScript, vitepress-plugin-mermaid]
+updatedAt: "2026-12-19"
+summary: "Render Mermaid blocks in VitePress with interactive navigation, export controls or a theme-aware static SVG mode."
+tags: [VitePress, Vue.js, TypeScript, Mermaid, SVG, Documentation, Diagrams]
 language: "en"
 type: "project"
 status: "published"
@@ -13,17 +13,16 @@ repo: sametcn99/vitepress-mermaid-renderer
 npm: vitepress-mermaid-renderer
 ---
 
-<div align="center">
-
 # VitePress Mermaid Renderer
 
-Transform your static Mermaid diagrams into interactive, dynamic visualizations
-in VitePress. This powerful plugin brings life to your documentation by enabling
-interactive features like zooming, panning, and fullscreen viewing.
+I built this plugin after running into two different problems in
+documentation. A large architecture diagram needs room to explore.
+A small flowchart between paragraphs needs to stay out of the way.
 
-</div>
-
-To draft a diagram before embedding it, open the [Mermaid Live Editor & Viewer project notes](/project/mermaid-viewer).
+I keep both as Mermaid code blocks in Markdown. The plugin detects
+the blocks and renders the diagram as part of the VitePress page.
+I can draft the source in [Mermaid Live Editor & Viewer](/project/mermaid-viewer)
+and paste it into the document.
 
 ## Key Features
 
@@ -35,14 +34,27 @@ To draft a diagram before embedding it, open the [Mermaid Live Editor & Viewer p
 - **Theme Integration**: Automatically adapts to Light and Dark modes.
 - **Download Options**: Export diagrams as SVG, PNG, or JPG.
 
-## How It Works
+## Choosing a rendering mode
 
-Your Mermaid diagrams spring to life automatically. The plugin detects Mermaid
-code blocks (marked with `mermaid` language) and transforms them into
-interactive diagrams equipped with a powerful toolbar.
+For a detailed diagram I use the interactive viewer. Readers can pan
+to a section, open it in fullscreen, return to the original view or
+export a copy. The toolbar can be configured separately for desktop,
+mobile and fullscreen layouts.
+
+For a short inline diagram I use static SVG mode. The component skips
+the interactive controls and navigation while keeping theme-aware
+rendering. This also avoids adding unnecessary keyboard stops for a
+diagram with no actions.
+
+## Technology stack
+
+TypeScript, Vue, VitePress, Mermaid and SVG. Separate Vue composables
+handle rendering, navigation, fullscreen state and downloads.
 
 ## Links
 
 - [NPM Package](https://www.npmjs.com/package/vitepress-mermaid-renderer)
 - [GitHub Repository](https://github.com/sametcn99/vitepress-mermaid-renderer)
 - [Live Examples](https://vitepress-mermaid-renderer.vercel.app/)
+
+**Source code** · [diagram component](https://github.com/sametcn99/vitepress-mermaid-renderer/blob/5b2556adf16dceae3918e458cc5a2e2965694f58/src/MermaidDiagram.vue)

@@ -1,64 +1,59 @@
 ---
 title: "Golter"
 publishedAt: "2026-01-17"
-summary: "A terminal-based file converter with a modern TUI, built with Go. Supports
-  batch conversion of images, videos, audio, and documents."
-tags: [Go, TUI, File Conversion, ffmpeg, Image Processing, Video Processing, Audio Processing, Document Conversion]
+updatedAt: "2026-12-19"
+summary: "A keyboard-driven Go application that finds compatible output formats for a batch and converts media, documents and structured data."
+tags: [Go, Bubble Tea, FFmpeg, TUI, File Conversion, Image Processing, Audio Processing]
 language: "en"
 type: "project"
 status: "published"
 projectStatus: completed
-repo: sametn99/golter
+repo: sametcn99/golter
 ---
 
 # Golter
 
-![Logo](https://golter.vercel.app/opengraph-image)
+I built Golter to process a folder of files without repeating the same
+format and quality choices for every item. I can select files, choose a
+target and watch each conversion finish in a terminal on Linux, macOS or
+Windows.
 
-Terminal-based file converter built with Go. It provides a modern, user-friendly
-Terminal User Interface (TUI) for batch converting images, videos, audio, and
-documents between various formats.
+[Homepage](https://golter.vercel.app) · [GitHub](https://github.com/sametcn99/golter)
 
-[Homepage](https://golter.vercel.app) |
-[GitHub Repository](https://github.com/sametn99/golter)
+![Golter](https://golter.vercel.app/opengraph-image)
 
-## Table of Contents
+## Which choices make sense for a batch?
 
-- [Features](#features)
-- [Supported Formats](#supported-formats)
-  - [Images](#images)
-  - [Videos](#videos)
-  - [Audio](#audio)
-  - [Documents](#documents)
-- [Installation](#installation)
-  - [Prerequisites](#prerequisites)
-  - [Quick Install](#quick-install)
-  - [Build from Source](#build-from-source)
-  - [Platform-Specific Setup](#platform-specific-setup)
-- [Usage](#usage)
-  - [Keyboard Controls](#keyboard-controls)
-- [Notes](#notes)
-- [License](#license)
+The first file gives me a list of possible output formats. For each
+additional file, Golter removes any formats that its converter cannot
+produce. Only the common targets remain. The compression action also
+depends on whether every selected file can be processed in its own format.
 
-## Features
+I use Bubble Tea to manage selection, progress and cancellation. The
+batch planner creates a result for each file. A worker finishing one item
+makes room for the next, keeping the number of simultaneous conversions
+bounded.
 
-- **Modern TUI Interface:** Beautiful terminal interface with smooth animations
-  and visual feedback.
-- **Batch Conversion:** Select multiple files and convert them all at once with
-  concurrent processing.
-- **Image Conversion:** Native Go implementation for high-performance image
-  processing with quality control.
-- **Video Conversion:** Leverages `ffmpeg` for robust video format support with
-  optimized encoding presets.
-- **Audio Conversion:** Convert between various audio formats using `ffmpeg`
-  with bitrate control.
-- **Document Conversion:** Support for PDF, Markdown, HTML, EPUB, and doc data
-  conversions (JSON/YAML/XML/TOML/CSV/Excel).
-- **Keyboard Navigation:** Full keyboard support with Vim-like keybindings
-  (`j`/`k`, `h`/`l`).
-- **Cross-Platform:** Works on Linux, macOS, and Windows.
-- **Compression Options:** Choose from High, Balanced, or Compact quality
-  levels.
-- **Real-time Progress:** Visual progress indicators during conversion.
-- **Smart File Selection:** Only files of the same type can be selected together
-  for consistent conversions.
+## Avoiding output collisions
+
+Suppose I select `cover.png` and `cover.jpg` in one directory and choose
+WebP. Both would write to `cover.webp`. The planner counts destinations
+before starting the workers and flags both entries. It also checks for
+an existing output file. That gives me a chance to rename an input or
+move the previous export out of the way.
+
+## Conversion paths
+
+- **Images** use Go image converters with quality controls.
+- **Audio and video** use FFmpeg with bitrate or encoding presets.
+- **Documents** include Markdown, HTML, PDF and EPUB conversions.
+- **Structured data** includes JSON, YAML, XML, TOML, CSV and Excel.
+
+The exact targets depend on the input. The keyboard interface supports
+Vim-style navigation with `j`, `k`, `h` and `l`.
+
+## Technology stack
+
+Go, Bubble Tea, Bubbles, Lip Gloss and FFmpeg.
+
+**Source code** · [batch planner](https://github.com/sametcn99/golter/blob/be4a5fa0ec4a04dcfddb8798f47363a5c57906cd/internal/tui/batch.go)

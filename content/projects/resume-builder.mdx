@@ -1,51 +1,51 @@
 ---
 title: Resume Builder
 publishedAt: "2023-01-12"
-summary: A desktop application developed with C# and Windows Forms that allows users to
-  create, manage, and export resumes using various templates, with features like
-  automatic saving, import/export, and multi-language support.
-tags: [C#, Windows Forms, SQL Server, Resume, Desktop Application, Productivity, MAUI]
+updatedAt: "2026-12-19"
+summary: "A Windows Forms resume editor with SQL Server storage and PDF layouts, followed by an unfinished .NET MAUI and SQLite rewrite."
+tags: [C#, Windows Forms, SQL Server, QuestPDF, .NET MAUI, SQLite, MVVM]
 language: "en"
 type: "project"
 status: "published"
+relatedProjects: [application-tracker]
 projectStatus: completed
-repo: sametcn99/ResumeBuilderMAUI
+repo: sametcn99/ResumeBuilder
 ---
 
 # Resume Builder
 
-This project is a desktop application that allows users to create and manage
-their resumes.  
-It is developed with C# and Windows Forms, and uses a SQL Server database to
-store and retrieve data.  
-![alt text](https://repository-images.githubusercontent.com/576042902/37e60d01-004b-4d49-89be-d1189cf4b9c1)
+I started Resume Builder in January 2023 to keep several versions of a CV
+without editing the same contact information in several documents. The
+working desktop application uses Windows Forms. I later explored .NET MAUI
+in a separate codebase.
 
-The application provides a user-friendly interface for entering personal
-details, job history, education, skills, and other relevant information.
-[Github Repository of Form Application Version](https://sametcc.me/repo/ResumeBuilder)
-[Github Repository of MAUI Version](https://github.com/sametcn99/ResumeBuilderMAUI)
+[Windows Forms source](https://github.com/sametcn99/ResumeBuilder) · [MAUI prototype](https://github.com/sametcn99/ResumeBuilderMAUI)
 
-I also tried re creating this project as a MAUI app, but I couldn't finish it.
+![Resume Builder desktop editor](https://repository-images.githubusercontent.com/576042902/37e60d01-004b-4d49-89be-d1189cf4b9c1)
 
-## Features
+## Editing and exporting a resume
 
-- Save multiple resumes for one person and edit anytime.
-- Save your resume using different templates.
-- Automatic saving feature.
-- Import and export all created resumes.
-- Print as PDF or MS Word (docx) file.
-- You can add: Name, Address, Phone Number, Email, Website, Social Media Links,
-  Summary, Job Information, Education Information, Skills, Languages,
-  Certifications, and Photo to your resume.
-- Edit titles in any language.
-- Change font and picture sizes.
-- English and Turkish UI.
+The editor stores work history, education, skills, languages, certificates,
+links and a photo. The English and Turkish interfaces support custom
+section titles. I can adjust fonts and photo size, switch layouts and
+export the result as PDF or Word. Automatic saving and import/export
+let me keep multiple versions.
 
-## Built With
+I put the Classic and Modern layouts in a QuestPDF layout class. Both
+read the resume data, so changing a layout doesn't require re-entering
+the work history. The Windows version uses SQL Server Express for storage.
 
-- Visual Studio 2022
-- SQL Express 2022
-- C# Windows Forms App .NET 7.0
-- Quest PDF .NET Library
-- SautinSoft Pdf Focus .NET Library
-- Newtonsoft JSON.NET .NET Library
+## What I tried in MAUI
+
+I used the rewrite to learn MVVM and move persistence to SQLite in the
+application data directory. The prototype has view models, a local
+database service and a classic PDF layout. I stopped before it reached
+feature parity with the Windows app. The first repository is the one
+to read for the complete editing workflow.
+
+## Technology stack
+
+- **Windows** — C#, .NET 7, Windows Forms, SQL Server Express, QuestPDF, PDF Focus and Json.NET.
+- **Prototype** — .NET MAUI, MVVM and SQLite.
+
+**Source code** · [PDF layouts](https://github.com/sametcn99/ResumeBuilder/blob/184f4b5a8234407555e01b6799e5c717e894948d/ResumeBuilder/Controllers/ResumeLayouts.cs) · [MAUI storage](https://github.com/sametcn99/ResumeBuilderMAUI/blob/bacbdcc3eb2ab0c91a6550d616e7c6b0fa087d71/ResumeBuilderMAUI/Services/LocalDbService.cs)

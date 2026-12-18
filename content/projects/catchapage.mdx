@@ -1,0 +1,57 @@
+---
+title: Catchapage
+publishedAt: "2026-12-19"
+summary: "Capture the same pages across device profiles, compare runs and schedule repeat captures from a local web app."
+tags: [TypeScript, React, Bun, Playwright, Chromium, Browser Automation, MHTML]
+language: "en"
+type: "project"
+status: "published"
+projectStatus: active
+repo: sametcn99/catchapage
+---
+
+# Catchapage
+
+I started Catchapage in November 2025 to make a set of browser captures
+repeatable. For example, after changing a navigation bar I can capture the
+same pages at phone and desktop sizes and compare them with the previous run.
+
+[Source and screenshots](https://github.com/sametcn99/catchapage#screenshots) · [Installation](https://github.com/sametcn99/catchapage#install-and-start)
+
+## What a run records
+
+I use Playwright to open each URL in Chromium with the selected device
+profiles. A full-page PNG records the layout. The rendered HTML lets me
+inspect the markup after scripts have run. For pages I want to reopen
+offline, I can also save an MHTML archive.
+
+A run can combine several URL lists. If two lists contain the same URL and
+the same page-specific selectors, Catchapage captures it once. Changing the
+selectors keeps both entries, which lets me capture different parts of one
+page in the same run.
+
+## Sharing a capture
+
+A screenshot of a dashboard might include a customer's address. In the
+preview I can select **Prepare for sharing**, draw opaque masks and
+export a separate PNG. The export leaves out the original HTML, MHTML,
+logs and source URLs. The raw capture still contains the original page,
+so I keep it separate from the file I share.
+
+## What happens when the browser closes?
+
+The local interface manages profiles, results and schedules. A separate
+worker handles scheduled runs through systemd on Linux, Task Scheduler on
+Windows or launchd on macOS. I can close the interface and leave the worker
+running while signed in.
+
+Each trigger reads the latest saved lists. Edits leave queued runs intact,
+and the worker skips times missed during sleep or sign-out. The schedule
+history shows when a capture actually ran.
+
+## Technology stack
+
+TypeScript, React, Bun, Playwright and Chromium. The standalone build bundles
+the application and Bun runtime.
+
+**Source code** · [scheduling](https://github.com/sametcn99/catchapage/blob/aad4ca619731a881cad60a14b0908c5c558d9f53/src/server/schedule.ts) · [capture pipeline](https://github.com/sametcn99/catchapage/blob/aad4ca619731a881cad60a14b0908c5c558d9f53/src/server/capture.ts)

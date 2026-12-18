@@ -1,31 +1,38 @@
 ---
 title: Application Tracker
 publishedAt: "2026-05-15"
-summary: A self-hosted job search operating system that keeps applications, company
-  notes, follow-ups, documents, and progress history together in a single
-  private dashboard.
+updatedAt: "2026-12-19"
+summary: "A self-hosted job search workspace with recoverable drafts, company histories, follow-ups and a record of the documents sent with each application."
 tags: [TypeScript, Next.js, Prisma, PostgreSQL, Docker, Self-Hosted, Job Search, Application Tracking System, MinIO]
 language: "en"
 type: "project"
 status: "published"
+relatedProjects: [resume-builder, linkedin-hide-viewed-jobs]
 projectStatus: completed
 repo: sametcn99/application-tracker
 ---
 
 # Application Tracker
 
-Application Tracker is a self-hosted workspace for people who want one place to
-manage their job search.
+I built Application Tracker to answer a question that gets harder as a
+job search grows. Which version of my CV did I send to this company, and
+who am I waiting to hear from?
 
 [GitHub Repository](https://github.com/sametcn99/application-tracker) |
 [Container Image](https://github.com/sametcn99/application-tracker/pkgs/container/application-tracker)
 
-## Overview
+## Keeping a draft separate from an application
 
-Application Tracker is designed for people who want more structure than a
-spreadsheet and more privacy than a hosted service. It helps you keep
-applications, company notes, follow-ups, documents, and progress history
-together in a single private dashboard.
+An incomplete form shouldn't count as an application. I keep drafts
+separate from submitted records. The form serializes its fields into a
+versioned payload, writes a local recovery copy after an 800 ms pause
+and supports saving drafts on the server. Creating a new application
+and editing an existing one have separate recovery keys.
+
+Once I submit a record, I can open the company history, check the next
+step and find the files I sent. PostgreSQL stores the application data
+through Prisma. MinIO stores attachments such as a PDF from
+[Resume Builder](/project/resume-builder).
 
 ## What You Can Do
 
@@ -48,6 +55,11 @@ Prerequisites: Docker 24+ and Docker Compose plugin.
 git clone https://github.com/sametcn99/application-tracker.git
 cd application-tracker
 cp .env.example .env
+```
+
+Set the database, object storage and admin credentials in `.env` before startup.
+
+```bash
 docker compose up --build -d
 ```
 
@@ -87,3 +99,5 @@ application, database, and object storage all start with matching credentials.
 - **MinIO** (object storage)
 - **Docker Compose** (orchestration)
 - **Playwright / Vitest** (testing)
+
+**Source code** · [draft recovery](https://github.com/sametcn99/application-tracker/blob/9dd49796abc0dd3bdd42c4cfe7b6bcb25bc7cec5/src/shared/lib/application-draft.ts)

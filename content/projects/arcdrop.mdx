@@ -1,10 +1,9 @@
 ---
 title: ArcDrop
 publishedAt: "2026-03-10"
-summary: A self-host-first bookmarking platform with cross-platform desktop clients and
-  AI-assisted organization, built as a .NET 10 monorepo with MAUI, Blazor, and
-  ASP.NET Core.
-tags: [C#, .NET, ASP.NET Core, Blazor, MAUI, PostgreSQL, Docker, Self-Hosted, Bookmarking, AI, Monorepo]
+updatedAt: "2026-12-19"
+summary: "A self-hosted library for bookmarks and files with full-text search, shared collections and synchronized web, browser extension and desktop clients."
+tags: [TypeScript, NestJS, React, PostgreSQL, TypeORM, Tauri, WebSockets, RSS, Docker]
 language: "en"
 type: "project"
 status: "published"
@@ -14,61 +13,43 @@ repo: sametcn99/ArcDrop
 
 # ArcDrop
 
-Self-host-first bookmarking platform with cross-platform desktop clients and
-AI-assisted organization.
+I built ArcDrop so I could find a saved page by a sentence I remembered,
+even when I had forgotten the title. A library can hold bookmarks and files,
+and the search includes archived page text.
 
-[GitHub Repository](https://github.com/sametcn99/ArcDrop)
+[GitHub and self-hosting guide](https://github.com/sametcn99/ArcDrop)
 
-## Overview
+## From a browser tab to a collection
 
-ArcDrop is a self-host-first bookmarking platform with cross-platform desktop
-clients and AI-assisted organization. It is structured as a .NET 10 monorepo
-spanning an ASP.NET Core API, a Blazor web host, and a .NET MAUI desktop client,
-all backed by PostgreSQL.
+I can save a page from the browser extension, find it later in the web app
+and organize it from a Tauri client. To share a reading list I can publish
+a collection as a public page or let readers subscribe to its RSS feed.
+The rest of the library stays private.
 
-## Repository Status
+## Searching beyond the URL
 
-- Implements initial monorepo baseline.
-- Bootstraps API foundation.
-- Adds PostgreSQL schema, migration pipeline, and CRUD integration tests.
-- Adds fixed-admin JWT login baseline and authentication tests.
-- Adds self-host Docker Compose assets and runbook baseline.
-- Adds VS Code dev container onboarding for .NET 10, PostgreSQL, and shared
-  workspace tooling.
-- Adds AI provider configuration lifecycle API (create/read/update/delete) with
-  encrypted secret persistence.
-- Adds initial AI organization command and auditable operation logging
-  endpoints.
-- Adds MAUI MVVM shell and route navigation foundation.
-- Adds MAUI bookmark add/list/detail/edit workflow slices using API-backed query
-  and command services with resilient list fallback.
-- Adds Blazor web host pages for auth session management, bookmark CRUD, AI
-  provider configuration, and AI organization operation lookup against backend
-  APIs.
-- Adds Blazor web host inside MAUI folder with bookmark add/list/edit flows
-  against the same API contracts.
-- Secures web auth flow with server-issued HttpOnly session cookie, protected
-  route redirects, and persistent refresh-safe sign-in behavior.
+If I remember writing a note about a conference, I can narrow the query
+to `note:conference`. A query such as `file:pdf` restricts results to a
+file type. The API parses these operators separately from ordinary search
+terms. The query compiler can also search archived content and highlights,
+so a useful passage can lead back to the page I saved.
 
-## Quick Navigation
+## Moving to a shared API
 
-- Monorepo rules: `docs/monorepo-structure.md`
-- API bootstrap and migration guide: `docs/api-bootstrap.md`
-- MAUI foundation guide: `docs/desktop-maui-foundation.md`
-- Blazor web app: `apps/web/ArcDrop.Web`
-- API tests project: `tests/ArcDrop.Api.Tests`
-- Self-host quickstart: `docs/self-host-quickstart.md`
-- Dev container setup: `docs/devcontainer-setup.md`
-- Contributor guide: `CONTRIBUTING.md`
-- Engineering guardrails: `.github/copilot-instructions.md`
-- Implementation plans: `.github/plan/`
+I started ArcDrop in March 2026 with ASP.NET Core, Blazor and .NET MAUI.
+In November I rebuilt the API with NestJS. The current clients share the
+same service for archiving, search and synchronization.
 
-## Technology Stack
+The API runs on Bun and uses TypeORM with PostgreSQL. The web service
+serves the React application and proxies API requests and WebSocket
+connections. WebSockets let connected clients pick up library changes.
+The repository also includes a Docker Compose setup for running the
+multi-user service on your own server.
 
-- **C# / .NET 10**
-- **ASP.NET Core** (API)
-- **Blazor** (web host)
-- **.NET MAUI** (desktop client, MVVM)
-- **PostgreSQL** (database)
-- **Docker Compose** (self-host)
-- **Dev Containers** (contributor onboarding)
+## Technology stack
+
+- **Clients** — React, TypeScript, browser extensions and Tauri.
+- **Server** — NestJS, Bun, TypeORM, PostgreSQL and WebSockets.
+- **Publishing and deployment** — RSS and Docker Compose.
+
+**Source code** · [search syntax](https://github.com/sametcn99/ArcDrop/blob/9f6f6908fa359a91e99f31cb945711a07cb8951d/apps/api/src/bookmarks/search-query.parser.ts) · [query compilation](https://github.com/sametcn99/ArcDrop/blob/9f6f6908fa359a91e99f31cb945711a07cb8951d/apps/api/src/bookmarks/search-query.compiler.ts)

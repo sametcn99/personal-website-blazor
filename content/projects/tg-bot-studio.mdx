@@ -1,8 +1,9 @@
 ---
-title: "TG Bot Studio"
+title: "Telegram Bot Studio"
 publishedAt: "2026-10-12"
-summary: "A self-hosted web dashboard for running and managing multiple Telegram bots and Mini Apps from one place — flows, broadcasts, AI replies, and a shop included."
-tags: [Telegram, Bots, TypeScript, NestJS, React, Self-Hosted, Mini Apps, Automation]
+updatedAt: "2026-12-19"
+summary: "A self-hosted dashboard for Telegram bots and Mini Apps with a per-bot polling lifecycle, broadcast experiments and recoverable configuration."
+tags: [Telegram, TypeScript, NestJS, grammY, React, Prisma, SQLite, Mini Apps, Automation]
 language: "en"
 type: "project"
 status: "published"
@@ -10,20 +11,24 @@ projectStatus: active
 repo: sametcn99/tg-bot-studio
 ---
 
-# TG Bot Studio
+# Telegram Bot Studio
 
-A self-hosted web application for managing multiple Telegram bots and
-Telegram Mini Apps (TMAs) from a single dashboard.
+I built Telegram Bot Studio to manage several bots from a single dashboard.
+Each can run its own conversations, scheduled broadcasts and Mini Apps.
+The operator can inspect the state of one bot while the rest keep running.
 
-[GitHub Repository](https://github.com/sametcn99/tg-bot-studio)
+[GitHub](https://github.com/sametcn99/tg-bot-studio) · [Documentation](https://sametcn99.github.io/tg-bot-studio/) · [Screenshots](https://github.com/sametcn99/tg-bot-studio#screen-gallery)
 
-## What is it?
+## How the bot pool handles failures
 
-Running more than one Telegram bot usually means a pile of scripts, config
-files, and long-running processes that you babysit by hand. TG Bot Studio
-replaces that with one web dashboard you host yourself: add your bot tokens,
-and the studio keeps the bots online, stores their settings in its own
-database, and gives you a browser interface for everything the bots do.
+The NestJS service keeps a separate grammY runtime and retry counter for
+each bot. Before starting a replacement, the pool stops the existing poller.
+This prevents two local instances from competing for the same updates.
+
+A network interruption can recover on its own, so the pool retries with
+backoff. A revoked token needs an operator to replace it. The pool marks
+that bot as failed, and the dashboard can distinguish it from one that
+is waiting to reconnect. A successful start resets the retry counter.
 
 ## What can it do?
 
@@ -45,10 +50,24 @@ database, and gives you a browser interface for everything the bots do.
   configurations, automatic nightly backups, health monitoring with Telegram
   alerts when a bot goes down, and Prometheus metrics.
 
-## Who is it for?
+## Keeping a broadcast experiment consistent
 
-For community managers, small businesses, and makers who run several Telegram
-bots and want one place to control them. It deploys as a single Docker
-container (a one-command `docker compose up`), works well on cheap VPS or
-home servers, and ships pre-configured for [Coolify](https://coolify.io).
-Your data stays in your own SQLite database.
+The experiment code hashes a Telegram ID into a bucket from 0 to 99.
+For a 10% test, buckets 0 through 9 enter the sample. Keeping the split
+stable means restarting the service or adding subscribers doesn't reshuffle
+existing recipients.
+
+## Technology stack and deployment
+
+I used NestJS, grammY and Bun for the runtime, Prisma and SQLite in WAL
+mode for storage, and React, Vite and Material UI for the dashboard. Mini
+Apps use the Telegram WebApp SDK. The Docker Compose deployment keeps
+the SQLite database in persistent storage.
+
+I run one Studio instance per deployment. Two pollers using the same bot
+token can conflict. A configuration export is useful for moving bot rules,
+but it only references uploaded media. To move the media as well, I use
+a full database backup. The scheduled backup uses SQLite’s `VACUUM INTO`
+to create a separate snapshot.
+
+**Source code** · [bot lifecycle](https://github.com/sametcn99/tg-bot-studio/blob/1f74ea51263a0987b45138a4a1fd3f231a645056/src/server/bot-engine/bot-pool.service.ts) · [experiment assignment](https://github.com/sametcn99/tg-bot-studio/blob/1f74ea51263a0987b45138a4a1fd3f231a645056/src/server/modules/broadcast/broadcast-ab.util.ts)

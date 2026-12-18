@@ -1,0 +1,50 @@
+---
+title: CSBuddy
+publishedAt: "2026-12-19"
+summary: "A searchable computer science archive and RSS reader for discovering engineering blogs, following authors and taking subscriptions to another reader."
+tags: [TypeScript, Next.js, React, RSS, OPML, Computer Science, Developer Tools]
+language: "en"
+type: "project"
+status: "published"
+relatedProjects: [reddit-rss-api, personal-website]
+projectStatus: active
+repo: sametcn99/computer-science-resources
+---
+
+# CSBuddy
+
+Searching for a specific error usually gets me to a useful article. Finding
+the same author six months later is harder. I started CSBuddy in May 2026
+to collect personal engineering blogs by subject and keep up with the people
+behind them.
+
+[Browse the archive](https://csbuddy.dev/resources) · [Read recent posts](https://csbuddy.dev/rss) · [GitHub](https://github.com/sametcn99/computer-science-resources)
+
+## From a topic to a reading list
+
+Start with [personal blogs](https://csbuddy.dev/resources/articles-research/personal-blogs),
+pick a subject and explore a writer's older posts. Follow the publisher to
+see new entries in the reader. When I want to try a technique I've just read
+about, the archive also has courses, practice problems, labs and project
+ideas. Listings include topics, pricing and related resources.
+
+## Keeping subscriptions portable
+
+A blog's homepage and its feed often have very different URLs. CSBuddy
+discovers feeds and exposes the original feed link on publisher pages.
+The OPML export includes followed publishers with a known feed, including
+those discovered automatically.
+
+Several author pages can share a publication's feed. When importing a
+subscription, the reader also checks the website URL to recover the right
+page. Unknown feeds are skipped. An OPML file can move subscriptions between
+readers, while local byline rules stay in the browser.
+
+## Technology stack
+
+I built the web app with TypeScript, Next.js and React, with Zustand for
+client state and Zod for validation. The [reader guide](https://github.com/sametcn99/computer-science-resources/blob/23aa714a257c7bd09e95977eebcbe88cdee19422/docs/reader.md)
+covers exports and backups. The [API reference](https://csbuddy.dev/api-reference)
+documents programmatic access to the catalog.
+
+**Source code** · [subscription import and export](https://github.com/sametcn99/computer-science-resources/blob/23aa714a257c7bd09e95977eebcbe88cdee19422/web/app/profile/local.ts)

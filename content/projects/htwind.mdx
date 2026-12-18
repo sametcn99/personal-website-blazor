@@ -1,10 +1,9 @@
 ---
 title: HTWind
 publishedAt: "2026-03-15"
-summary: A highly customizable, HTML-based widget manager for Windows built with .NET
-  and WPF, bringing web tools and system helpers directly to your desktop with
-  native PowerShell execution support.
-tags: [C#, .NET, WPF, XAML, HTML Widgets, Desktop Application, Windows, PowerShell, Fluent UI, Widget Manager]
+updatedAt: "2026-12-19"
+summary: "A Windows widget host built with C#, WPF and WebView2. HTML widgets can read system metrics, visualize audio and control media playback."
+tags: [C#, .NET, WPF, XAML, WebView2, HTML, JavaScript, Windows, PowerShell]
 language: "en"
 type: "project"
 status: "published"
@@ -15,20 +14,22 @@ repo: sametcn99/HTWind
 
 # HTWind
 
-The missing HTML-based widget manager created with .NET.
+I started HTWind in February 2026 to bring HTML widgets closer to the
+Windows desktop. A widget author can use familiar browser tools to draw
+a clock, a performance graph or a music visualizer.
 
 [Homepage](https://htwind.vercel.app/) |
 [GitHub Repository](https://github.com/sametcn99/HTWind) |
 [Releases](https://github.com/sametcn99/HTWind/releases) |
 [Microsoft Store](https://apps.microsoft.com/detail/9PN58CG1P20L)
 
-For desktop widgets on macOS and Linux, see [Electron Widgets](/project/electron-widgets).
+## From Electron to WPF
 
-## Overview
-
-HTWind is a highly customizable, HTML-based widget manager that brings your
-favorite web tools and system helpers directly to your Windows desktop. It also
-supports running PowerShell commands when you need quick system actions.
+My earlier [Electron Widgets](/project/electron-widgets) app managed
+independent windows on several operating systems. I moved development to
+HTWind so I could focus on Windows integration. A WPF application now
+hosts the HTML in WebView2. C# services provide the data a widget needs
+without making each widget implement its own Windows integration.
 
 Build custom widgets using plain HTML, CSS, and JavaScript — from a single HTML
 file for the fastest prototype, to a manifest-driven package using
@@ -86,21 +87,27 @@ three practical widget packaging levels:
 3. A manifest-driven package using `htwind.widget.json`, which can describe one
    widget or multiple widgets in one importable bundle.
 
-### Host Bridge API
+### Host bridge
 
-Widgets can call `window.HTWind.invoke("powershell.exec", args)` with supported
-args including `script` (required), `timeoutMs`, `maxOutputChars`, `shell`
-(`powershell` or `pwsh`), and `workingDirectory`.
+Widgets use `window.HTWind.invoke(command, args)` to call host services.
+For a system monitor I can request `system.metrics`. A media widget can
+use `media.session`, while `storage.get` and `storage.set` persist its
+own settings across WebView2 profile resets.
 
-> Only `powershell.exec` is currently supported. Output is clipped by
-> `maxOutputChars` for safety. Scripts are executed with
-> `-NoProfile -NonInteractive -ExecutionPolicy Bypass`.
+For the audio visualizer I use WASAPI loopback capture. The host mixes
+samples to mono, applies a Hann window and uses a 2,048-point FFT to
+calculate frequency bands. Capture starts on demand and stops after an
+idle period. The widget receives levels it can draw directly.
 
-### Generate Widgets With LLM Help
+### PowerShell permissions
 
-Use the dedicated HTWind system prompt to generate HTWind-compatible widgets
-(including PowerShell bridge usage) as a single HTML file with your preferred
-LLM.
+A widget that needs `powershell.exec` requests permission separately.
+The user can choose read-only access, full access or deny the request.
+The host remembers that decision per widget. The built-in metrics and
+audio APIs work independently of PowerShell.
+
+See the [widget development guide](https://github.com/sametcn99/HTWind#widget-development)
+for package structure and examples.
 
 ## Installation
 
@@ -126,7 +133,9 @@ dotnet run --project HTWind/HTWind.csproj
 ## Technology Stack
 
 - **C# / .NET 10**
-- **WPF / XAML**
+- **WPF / XAML / WebView2**
 - **Fluent UI**
 - **HTML / CSS / TypeScript / JavaScript** (widgets)
 - **PowerShell** (host bridge)
+
+**Source code** · [audio capture and frequency analysis](https://github.com/sametcn99/HTWind/blob/85077c987161932e6d4e84f56bba70dab000cb9e/HTWind/Services/WebView/AudioVisualizerService.cs)

@@ -1,0 +1,66 @@
+---
+title: "Personal Website & Technical Blog"
+publishedAt: "2026-12-19"
+summary: "How I rebuilt sametcc.me in Blazor, kept existing links working and gave GitHub data different cache lifetimes."
+tags: [C#, .NET, Blazor, Next.js, MDX, GitHub API, RSS, JSON Feed]
+language: "en"
+type: "project"
+status: "published"
+relatedProjects: [github-profile-viewer, csbuddy]
+projectStatus: active
+repo: sametcn99/personal-website-blazor
+---
+
+# Personal Website & Technical Blog
+
+You're reading the second implementation of this site. I started sametcc.me in
+September 2023 to keep my writing, code snippets and projects in one searchable
+place. A reader can go from a post about a technical decision to the project
+that uses it, then open the source.
+
+[Home](/) · [Blazor source](https://github.com/sametcn99/personal-website-blazor) · [Original Next.js source](https://github.com/sametcn99/personal-website)
+
+## Keeping the archive intact
+
+The first version grew into a Next.js site with MDX, Material UI, Lunr search
+and Mermaid diagrams. By the time I started the Blazor rewrite in December
+2025, existing URLs mattered as much as the pages behind them. People had
+bookmarked articles, linked to gists and subscribed to the feeds.
+
+I rebuilt the application in C# and .NET 10 with performance in mind. In
+February 2026 I brought the SEO metadata, interactive features, analytics and
+GitHub integration across. The content still lives in versioned files.
+Editing a project record like this one updates the text, tags, related
+projects and repository reference together.
+
+## How fresh should a repository card be?
+
+A repository list can change several times while my profile stays the same.
+I gave the GitHub service separate in-memory cache lifetimes so a request for
+one type of data doesn't force a refresh of the others.
+
+| Data | Cache lifetime |
+| --- | --- |
+| Repository list | 5 minutes |
+| Profile | 15 minutes |
+| Repository insights | 30 minutes |
+
+Within those windows the server can reuse a response across page views.
+That saves GitHub API requests when someone browses several projects in a row.
+I used a similar approach for [GitHub Profile Viewer](/project/github-profile-viewer).
+
+## How a project gets onto the site
+
+Each project has its own file in `content/projects`. Its filename supplies
+the URL slug. The front matter carries the publication date, update date,
+status and links to related work. Keeping the slug stable lets me revise a
+write-up without breaking incoming links. The GitHub repository field is
+separate, which is useful when a rewrite moves to a new repository.
+
+## Technology stack
+
+- **Current site** — C#, .NET 10, ASP.NET Core, Blazor and the GitHub API.
+- **Publishing** — Markdown and MDX content files, RSS and JSON Feed.
+- **Original site** — TypeScript, Next.js, MDX, Material UI and Lunr.
+
+**Source code** · [GitHub caching](https://github.com/sametcn99/personal-website-blazor/blob/690c500663366f347b6db02b0ec6554cb8bd43b0/Services/GitHubService.cs) · [content loading](https://github.com/sametcn99/personal-website-blazor/blob/690c500663366f347b6db02b0ec6554cb8bd43b0/Services/ContentService.cs)
