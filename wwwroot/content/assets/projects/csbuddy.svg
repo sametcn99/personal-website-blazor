@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-hidden="true">
+<title>CSBuddy</title>
+<!-- semantic content asset: projects/csbuddy -->
+<rect x="0" y="0" width="1200" height="675" rx="0" fill="#000000" opacity="1"/>
+<rect x="48" y="48" width="1104" height="579" rx="14" fill="#0a0a0a" stroke="#1f1f1f" stroke-width="2" opacity="1"/>
+<rect x="48" y="48" width="1104" height="6" rx="3" fill="#8f8f8f" opacity="1"/>
+<line x1="96" y1="76" x2="96" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="192" y1="76" x2="192" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="288" y1="76" x2="288" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="384" y1="76" x2="384" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="480" y1="76" x2="480" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="576" y1="76" x2="576" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="672" y1="76" x2="672" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="768" y1="76" x2="768" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="864" y1="76" x2="864" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="960" y1="76" x2="960" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="1056" y1="76" x2="1056" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="72" y1="120" x2="1128" y2="120" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="72" y1="192" x2="1128" y2="192" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="72" y1="264" x2="1128" y2="264" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="72" y1="336" x2="1128" y2="336" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="72" y1="408" x2="1128" y2="408" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="72" y1="480" x2="1128" y2="480" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="72" y1="552" x2="1128" y2="552" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="72" y1="120" x2="1128" y2="120" stroke="#1f1f1f" stroke-width="2" opacity="0.75" stroke-linecap="round"/>
+<g fill="#0a0a0a" stroke="#ededed" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="#777" d="M237 253v264q175-43 363 42 188-85 363-42V253"/>
+  <path d="M600 522q-134-96-319-53V202q177-43 319 53 142-96 319-53v267q-185-43-319 53Zm0-267v267"/>
+  <path stroke="#888" d="M337 250q100-12 205 34M337 393q100-12 205 34M337 426q80-10 145 14"/>
+  <path stroke-width="8" d="m397 289-39 29 39 38m79-55 39 39-39 28m-25-85-32 88"/>
+  <g transform="translate(684 412) rotate(-7)" stroke-width="12">
+    <circle r="11" fill="#ededed"/>
+    <path d="M0-81A81 81 0 0 1 81 0M0-154A154 154 0 0 1 154 0" fill="none"/>
+  </g>
+  <path stroke="#999" d="M844 176v-31m44 34 16-26m16 37 30-13"/>
+</g>
+</svg>

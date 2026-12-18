@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-hidden="true">
+<title>Personal Website &amp; Technical Blog</title>
+<!-- semantic content asset: projects/personal-website -->
+<rect x="0" y="0" width="1200" height="675" rx="0" fill="#000000" opacity="1"/>
+<rect x="48" y="48" width="1104" height="579" rx="14" fill="#0a0a0a" stroke="#1f1f1f" stroke-width="2" opacity="1"/>
+<rect x="48" y="48" width="1104" height="6" rx="3" fill="#8f8f8f" opacity="1"/>
+<line x1="96" y1="76" x2="96" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="192" y1="76" x2="192" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="288" y1="76" x2="288" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="384" y1="76" x2="384" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="480" y1="76" x2="480" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="576" y1="76" x2="576" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="672" y1="76" x2="672" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="768" y1="76" x2="768" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="864" y1="76" x2="864" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="960" y1="76" x2="960" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="1056" y1="76" x2="1056" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="72" y1="120" x2="1128" y2="120" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="72" y1="192" x2="1128" y2="192" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="72" y1="264" x2="1128" y2="264" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="72" y1="336" x2="1128" y2="336" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="72" y1="408" x2="1128" y2="408" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="72" y1="480" x2="1128" y2="480" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="72" y1="552" x2="1128" y2="552" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
+<line x1="72" y1="120" x2="1128" y2="120" stroke="#1f1f1f" stroke-width="2" opacity="0.75" stroke-linecap="round"/>
+<g fill="#0a0a0a" stroke="#ededed" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="220" y="162" width="760" height="390" rx="18"/>
+  <path d="M220 221h760M480 222v330" stroke="#777"/>
+  <path stroke-width="12" stroke-dasharray="1 24" d="M253 192h53"/>
+  <path stroke="#777" d="M480 192h241"/>
+  <circle cx="350" cy="340" r="74"/>
+  <circle cx="350" cy="319" r="25"/>
+  <path d="M296 389q54-68 108 0M284 457h132m-106 32h80"/>
+  <path stroke-width="11" d="M539 281h195"/>
+  <path stroke="#999" d="M539 322h356M539 353h280M539 384h319"/>
+  <rect x="539" y="421" width="227" height="82" rx="9" stroke="#666"/>
+  <path d="m570 446 20 16-20 16m40 0h31"/>
+  <path stroke-width="6" d="m818 453 46 123 22-44 44-22Z" fill="#151515"/>
+</g>
+</svg>

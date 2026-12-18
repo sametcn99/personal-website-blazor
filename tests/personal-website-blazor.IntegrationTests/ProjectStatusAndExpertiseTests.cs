@@ -1,4 +1,5 @@
 using System.Net;
+using System.Xml.Linq;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using personal_website_blazor.Interfaces;
@@ -15,6 +16,25 @@ public sealed class ProjectStatusAndExpertiseTests : IClassFixture<WebApplicatio
     {
         _client = factory.CreateClient();
         _services = factory.Services;
+    }
+
+    [Fact]
+    public async Task PublishedProjects_ServeSvgCovers()
+    {
+        using var scope = _services.CreateScope();
+        var content = scope.ServiceProvider.GetRequiredService<IContentService>();
+        var projects = await content.GetPostMetadataListAsync("projects");
+        Assert.NotEmpty(projects);
+
+        foreach (var project in projects.Where(p => p.Status == "published"))
+        {
+            var path = $"/content/assets/projects/{project.Slug}.svg";
+            using var response = await _client.GetAsync(path);
+            Assert.True(response.IsSuccessStatusCode, $"{path} returned {response.StatusCode}");
+            Assert.Equal("image/svg+xml", response.Content.Headers.ContentType?.MediaType);
+            var svg = XElement.Parse(await response.Content.ReadAsStringAsync());
+            Assert.Equal(XName.Get("svg", "http://www.w3.org/2000/svg"), svg.Name);
+        }
     }
 
     [Fact]
