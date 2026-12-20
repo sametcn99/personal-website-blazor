@@ -50,6 +50,32 @@ const wingPoseFromPhase = (phase) => {
   return smoothstep((cycle - 0.36) / 0.64)
 }
 
+// Reuse the vector outlines at any rotation and display density.
+const ellipse = (x, y, rx, ry, rotation = 0, start = 0, end = TAU) => {
+  const path = new Path2D()
+  path.ellipse(x, y, rx, ry, rotation, start, end)
+  return path
+}
+
+const birdPaths = {
+  back: new Path2D("M-13.5 -3.5 C-8.5 -9.7 2.5 -10.2 10.4 -5.3 C15.3 -2.2 14.3 5.6 7.3 9.2 C-0.8 13.6 -10.5 8.7 -14.6 3.2 C-16 1 -15.5 -1.7 -13.5 -3.5 Z"),
+  body: new Path2D("M-9.5 -5.1 C-1.5 -7.8 7.4 -6.9 11.5 -2 C14.5 1.5 11.7 8.2 5 10.1 C-2.8 12.2 -10.5 7.2 -12.4 2.4 C-13.3 0 -12.1 -3.8 -9.5 -5.1 Z"),
+  chest: ellipse(5.4, 4.3, 8.1, 5.9, -0.18, -0.2, Math.PI * 1.08),
+  highlight: ellipse(7.4, 3.7, 4.8, 3.5, -0.22, -0.4, Math.PI * 1.1),
+  foldedWing: new Path2D("M-7.8 -3.1 C-2.5 -5.6 6.5 -1.4 4.6 3.8 C1.5 7.9 -8.8 7.4 -11.1 2.2 C-12.2 -0.2 -10.5 -2.3 -7.8 -3.1 Z"),
+  glidingWing: new Path2D("M-7.5 -2.5 C-10.8 -8.5 -24.8 -9.8 -31.5 -5.2 C-25 -2.8 -20.8 1.2 -17.4 5.3 C-9.2 6.7 -1.4 4.5 4.8 -1.5 Z"),
+  shoulder: ellipse(-4.5, -2.7, 6.7, 3.2, -0.2),
+  head: ellipse(2.2, -0.4, 8.1, 7.1, -0.08),
+  crown: ellipse(1, -4.2, 7.1, 3.4, -0.1, Math.PI),
+  face: ellipse(4.5, 1.5, 5.5, 4.3, -0.24, -0.4, Math.PI * 1.35),
+  cheek: ellipse(0.2, 0.7, 3.1, 2.5, -0.15),
+  beak: new Path2D("M9.1 -1.8 L18.2 0.25 L9 2.2 Q10.3 0.15 9.1 -1.8 Z"),
+  beakLine: new Path2D("M9.6 0.15 L16.5 0.35"),
+  eye: ellipse(5.6, -3.1, 2.1, 2.1),
+  pupil: ellipse(6, -3.15, 1.15, 1.15),
+  glint: ellipse(6.35, -3.55, 0.34, 0.34),
+}
+
 export function mount(host) {
   host.innerHTML = `
     <canvas aria-label="Sloppy Bird game. Click, tap, or press Space to fly." role="application" tabindex="0"></canvas>
@@ -73,17 +99,42 @@ export function mount(host) {
     width: "100%",
     height: "100%",
   })
-  const context = canvas.getContext("2d", { alpha: false, desynchronized: true })
+  const context = canvas.getContext("2d", { alpha: false })
   const scoreHud = host.querySelector(".sloppy-bird-hud")
   const scoreValue = scoreHud.querySelector("strong")
   const overlay = host.querySelector(".sloppy-bird-overlay")
+  // A 32px reach at 1.24x scale fits within 44px even at full extension.
+  // Only this layer needs native resolution, including when flying over the page.
+  const birdSize = 88
+  const birdCanvas = document.createElement("canvas")
+  birdCanvas.setAttribute("aria-hidden", "true")
+  Object.assign(birdCanvas.style, {
+    position: "absolute",
+    top: "0",
+    left: "0",
+    width: `${birdSize}px`,
+    height: `${birdSize}px`,
+    pointerEvents: "none",
+  })
+  canvas.after(birdCanvas)
+  const birdContext = birdCanvas.getContext("2d", { alpha: true })
+  const resizeBird = () => {
+    const pixels = Math.round(birdSize * Math.min(window.devicePixelRatio || 1, 4))
+    if (birdCanvas.width === pixels && birdCanvas.height === pixels) return
+    birdCanvas.width = birdCanvas.height = pixels
+    const density = pixels / birdSize
+    birdContext.setTransform(density, 0, 0, density, 0, 0)
+  }
+
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
   const groundHeight = 34
+  const ambientInterval = 1000 / 30
   let width = 0
   let height = 0
   let pixelRatio = 0
   let frame = 0
   let previousTime = 0
+  let nextAmbientFrame = 0
   let score = 0
   let state = "ready"
   let sceneOffset = 0
@@ -145,6 +196,7 @@ export function mount(host) {
   }
 
   const resize = () => {
+    resizeBird()
     const rect = host.getBoundingClientRect()
     const pixelArea = rect.width * rect.height
     const nextRatio = Math.min(window.devicePixelRatio || 1, pixelArea > 700000 ? 1 : 1.5)
@@ -163,7 +215,7 @@ export function mount(host) {
     skyGradient.addColorStop(0.66, palette.skyBottom)
     skyGradient.addColorStop(1, palette.haze)
     buildScenery()
-    if (state === "ready" || state === "over") reset()
+    if (state === "ready") reset()
     draw()
   }
 
@@ -203,14 +255,16 @@ export function mount(host) {
     fireworks.length = 0
     scoreHud.hidden = true
     overlay.hidden = true
+    // Position the layer in viewport coordinates before the next paint.
+    drawBird(startPoint)
+    freedomFlight = startFreedomFlight(startPoint, bird.wingPhase)
     bird = null
-
-    freedomFlight = startFreedomFlight(startPoint)
   }
 
   const start = () => {
     reset()
     state = "playing"
+    previousTime = performance.now()
     scoreHud.hidden = false
     overlay.style.cursor = ""
     overlay.hidden = true
@@ -291,6 +345,7 @@ export function mount(host) {
         if (bird) {
           if (gameOverPipe) bird.x = gameOverPipe.x + gameOverBirdOffsetX
           else bird.x -= pipeSpeed * delta
+          if (bird.x < -birdSize / 2) bird = null
         }
       }
       return
@@ -312,6 +367,7 @@ export function mount(host) {
     const wingCadence = 18 + bird.flapEnergy * 9 + Math.max(0, -bird.velocity) * 0.012
     bird.wingPhase = (bird.wingPhase + delta * wingCadence) % TAU
 
+    const drag = fireworks.length ? Math.pow(0.982, delta * 60) : 1
     for (let index = fireworks.length - 1; index >= 0; index -= 1) {
       const particle = fireworks[index]
       particle.age += delta
@@ -324,7 +380,6 @@ export function mount(host) {
       particle.x += particle.velocityX * delta
       particle.y += particle.velocityY * delta
       if (!particle.reducedMotion) {
-        const drag = Math.pow(0.982, delta * 60)
         particle.velocityX *= drag
         particle.velocityY = particle.velocityY * drag + 26 * delta
       }
@@ -514,268 +569,200 @@ export function mount(host) {
     context.restore()
   }
 
-  const drawBirdShape = (targetContext, x, y, tilt, wing, scale = 1, facing = 1, options = {}) => {
+  const drawBirdShape = (x, y, tilt, wing, scale, facing, headPitch, tailFan, wingPhase) => {
     const perched = wing === null
     const gliding = typeof wing === "number" && wing < 0
     const wingPose = perched || gliding ? 0.5 : clamp(wing, 0, 1)
-    const headPitch = clamp(options.headPitch || 0, -0.28, 0.28)
-    const tailFan = clamp(options.tailFan || 0, 0, 1)
-    const bodyLift = perched ? 0 : Math.sin((options.wingPhase || 0) + 0.7) * 0.55
+    const bodyLift = perched ? 0 : Math.sin(wingPhase + 0.7) * 0.55
+    // Move the texture by whole device pixels. Keep fractional motion inside
+    // the vector draw so the compositor never has to resample a moving eye.
+    const density = birdCanvas.width / birdSize
+    const left = Math.round((x - birdSize / 2) * density) / density
+    const top = Math.round((y + bodyLift - birdSize / 2) * density) / density
+    birdCanvas.style.transform = `translate3d(${left}px, ${top}px, 0)`
 
-    targetContext.save()
-    targetContext.translate(x, y + bodyLift)
-    targetContext.rotate(tilt)
-    targetContext.scale(facing * scale, scale)
-    targetContext.lineJoin = "round"
-    targetContext.lineCap = "round"
+    birdContext.clearRect(0, 0, birdSize, birdSize)
+    birdContext.save()
+    birdContext.translate(x - left, y + bodyLift - top)
+    birdContext.rotate(tilt)
+    birdContext.scale(facing * scale, scale)
+    birdContext.lineJoin = "round"
+    birdContext.lineCap = "round"
 
     // Legs sit behind the body and only drop into a weight-bearing pose while perched.
     if (perched) {
-      targetContext.strokeStyle = palette.birdLeg
-      targetContext.lineWidth = 1.05
+      birdContext.strokeStyle = palette.birdLeg
+      birdContext.lineWidth = 1.05
       for (const legX of [-3.2, 3.4]) {
-        targetContext.beginPath()
-        targetContext.moveTo(legX, 7.2)
-        targetContext.lineTo(legX + 0.2, 13.5)
-        targetContext.lineTo(legX - 1.1, 15.6)
-        targetContext.stroke()
+        birdContext.beginPath()
+        birdContext.moveTo(legX, 7.2)
+        birdContext.lineTo(legX + 0.2, 13.5)
+        birdContext.lineTo(legX - 1.1, 15.6)
+        birdContext.stroke()
 
-        targetContext.beginPath()
-        targetContext.moveTo(legX - 1.1, 15.5)
-        targetContext.quadraticCurveTo(legX - 4.4, 16.2, legX - 5.2, 15.5)
-        targetContext.moveTo(legX - 1.0, 15.5)
-        targetContext.quadraticCurveTo(legX + 2.4, 16.7, legX + 4.2, 15.8)
-        targetContext.moveTo(legX - 0.8, 15.1)
-        targetContext.quadraticCurveTo(legX + 0.2, 17.3, legX + 1.5, 17.5)
-        targetContext.stroke()
+        birdContext.beginPath()
+        birdContext.moveTo(legX - 1.1, 15.5)
+        birdContext.quadraticCurveTo(legX - 4.4, 16.2, legX - 5.2, 15.5)
+        birdContext.moveTo(legX - 1.0, 15.5)
+        birdContext.quadraticCurveTo(legX + 2.4, 16.7, legX + 4.2, 15.8)
+        birdContext.moveTo(legX - 0.8, 15.1)
+        birdContext.quadraticCurveTo(legX + 0.2, 17.3, legX + 1.5, 17.5)
+        birdContext.stroke()
       }
     }
 
     // Three overlapping rectrices make the tail read as feathers instead of one polygon.
     const tailSpread = 2.2 + tailFan * 3.8
-    targetContext.fillStyle = palette.birdDark
+    birdContext.fillStyle = palette.birdDark
     for (let feather = -1; feather <= 1; feather += 1) {
       const offset = feather * tailSpread
-      targetContext.beginPath()
-      targetContext.moveTo(-11.5, -1 + feather * 1.5)
-      targetContext.lineTo(-29.5, offset - 3.3)
-      targetContext.quadraticCurveTo(-31, offset, -28.6, offset + 2.5)
-      targetContext.lineTo(-10.5, 4.2 + feather * 0.7)
-      targetContext.closePath()
-      targetContext.fill()
+      birdContext.beginPath()
+      birdContext.moveTo(-11.5, -1 + feather * 1.5)
+      birdContext.lineTo(-29.5, offset - 3.3)
+      birdContext.quadraticCurveTo(-31, offset, -28.6, offset + 2.5)
+      birdContext.lineTo(-10.5, 4.2 + feather * 0.7)
+      birdContext.closePath()
+      birdContext.fill()
     }
-    targetContext.fillStyle = palette.birdFeather
-    targetContext.globalAlpha = 0.72
-    targetContext.beginPath()
-    targetContext.moveTo(-13, 0)
-    targetContext.lineTo(-27, -1.8)
-    targetContext.lineTo(-19, 4.5)
-    targetContext.closePath()
-    targetContext.fill()
-    targetContext.globalAlpha = 1
+    birdContext.fillStyle = palette.birdFeather
+    birdContext.globalAlpha = 0.72
+    birdContext.beginPath()
+    birdContext.moveTo(-13, 0)
+    birdContext.lineTo(-27, -1.8)
+    birdContext.lineTo(-19, 4.5)
+    birdContext.closePath()
+    birdContext.fill()
+    birdContext.globalAlpha = 1
 
     // Torso: a tapered dorsal line, rounded breast and narrower rump give a sparrow-like anatomy.
-    targetContext.fillStyle = palette.birdBack
-    targetContext.beginPath()
-    targetContext.moveTo(-13.5, -3.5)
-    targetContext.bezierCurveTo(-8.5, -9.7, 2.5, -10.2, 10.4, -5.3)
-    targetContext.bezierCurveTo(15.3, -2.2, 14.3, 5.6, 7.3, 9.2)
-    targetContext.bezierCurveTo(-0.8, 13.6, -10.5, 8.7, -14.6, 3.2)
-    targetContext.bezierCurveTo(-16, 1, -15.5, -1.7, -13.5, -3.5)
-    targetContext.closePath()
-    targetContext.fill()
+    birdContext.fillStyle = palette.birdBack
+    birdContext.fill(birdPaths.back)
 
-    targetContext.fillStyle = palette.birdBody
-    targetContext.beginPath()
-    targetContext.moveTo(-9.5, -5.1)
-    targetContext.bezierCurveTo(-1.5, -7.8, 7.4, -6.9, 11.5, -2)
-    targetContext.bezierCurveTo(14.5, 1.5, 11.7, 8.2, 5, 10.1)
-    targetContext.bezierCurveTo(-2.8, 12.2, -10.5, 7.2, -12.4, 2.4)
-    targetContext.bezierCurveTo(-13.3, 0, -12.1, -3.8, -9.5, -5.1)
-    targetContext.fill()
+    birdContext.fillStyle = palette.birdBody
+    birdContext.fill(birdPaths.body)
 
-    targetContext.fillStyle = palette.birdChest
-    targetContext.beginPath()
-    targetContext.ellipse(5.4, 4.3, 8.1, 5.9, -0.18, -0.2, Math.PI * 1.08)
-    targetContext.fill()
-    targetContext.fillStyle = palette.birdLight
-    targetContext.globalAlpha = 0.42
-    targetContext.beginPath()
-    targetContext.ellipse(7.4, 3.7, 4.8, 3.5, -0.22, -0.4, Math.PI * 1.1)
-    targetContext.fill()
-    targetContext.globalAlpha = 1
+    birdContext.fillStyle = palette.birdChest
+    birdContext.fill(birdPaths.chest)
+    birdContext.fillStyle = palette.birdLight
+    birdContext.globalAlpha = 0.42
+    birdContext.fill(birdPaths.highlight)
+    birdContext.globalAlpha = 1
 
     // Wing grows from the shoulder/scapular area. During a glide the primaries stay splayed.
-    targetContext.fillStyle = palette.birdWing
-    targetContext.strokeStyle = palette.birdFeather
-    targetContext.lineWidth = 0.8
+    birdContext.fillStyle = palette.birdWing
+    birdContext.strokeStyle = palette.birdFeather
+    birdContext.lineWidth = 0.8
     if (perched) {
-      targetContext.beginPath()
-      targetContext.moveTo(-7.8, -3.1)
-      targetContext.bezierCurveTo(-2.5, -5.6, 6.5, -1.4, 4.6, 3.8)
-      targetContext.bezierCurveTo(1.5, 7.9, -8.8, 7.4, -11.1, 2.2)
-      targetContext.bezierCurveTo(-12.2, -0.2, -10.5, -2.3, -7.8, -3.1)
-      targetContext.fill()
+      birdContext.fill(birdPaths.foldedWing)
     } else if (gliding) {
-      targetContext.beginPath()
-      targetContext.moveTo(-7.5, -2.5)
-      targetContext.bezierCurveTo(-10.8, -8.5, -24.8, -9.8, -31.5, -5.2)
-      targetContext.bezierCurveTo(-25, -2.8, -20.8, 1.2, -17.4, 5.3)
-      targetContext.bezierCurveTo(-9.2, 6.7, -1.4, 4.5, 4.8, -1.5)
-      targetContext.closePath()
-      targetContext.fill()
-      targetContext.globalAlpha = 0.62
+      birdContext.fill(birdPaths.glidingWing)
+      birdContext.globalAlpha = 0.62
+      birdContext.beginPath()
       for (let feather = 0; feather < 4; feather += 1) {
-        targetContext.beginPath()
-        targetContext.moveTo(-17 + feather * 2.3, -3.2 + feather * 0.65)
-        targetContext.lineTo(-31 + feather * 3.5, -5.4 + feather * 2.1)
-        targetContext.stroke()
+        birdContext.moveTo(-17 + feather * 2.3, -3.2 + feather * 0.65)
+        birdContext.lineTo(-31 + feather * 3.5, -5.4 + feather * 2.1)
       }
-      targetContext.globalAlpha = 1
+      birdContext.stroke()
+      birdContext.globalAlpha = 1
     } else {
       const up = wingPose
-      const tipX = -18 - Math.sin(up * Math.PI) * 5.5
+      const extension = Math.sin(up * Math.PI)
+      const tipX = -18 - extension * 5.5
       const tipY = 11.5 - up * 34
-      const wristX = -11.5 - Math.sin(up * Math.PI) * 4
+      const wristX = -11.5 - extension * 4
       const wristY = 5.5 - up * 23
-      targetContext.beginPath()
-      targetContext.moveTo(-7.4, -2.4)
-      targetContext.bezierCurveTo(-11.2, -4.4 - up * 3, wristX - 4, wristY, tipX, tipY)
-      targetContext.bezierCurveTo(tipX + 5.2, tipY + 1.8, wristX + 5.3, wristY + 4.4, 3.8, -1.8)
-      targetContext.quadraticCurveTo(0.5, 5.9, -8.6, 5.8)
-      targetContext.closePath()
-      targetContext.fill()
+      birdContext.beginPath()
+      birdContext.moveTo(-7.4, -2.4)
+      birdContext.bezierCurveTo(-11.2, -4.4 - up * 3, wristX - 4, wristY, tipX, tipY)
+      birdContext.bezierCurveTo(tipX + 5.2, tipY + 1.8, wristX + 5.3, wristY + 4.4, 3.8, -1.8)
+      birdContext.quadraticCurveTo(0.5, 5.9, -8.6, 5.8)
+      birdContext.closePath()
+      birdContext.fill()
 
-      targetContext.globalAlpha = 0.5
-      targetContext.strokeStyle = palette.birdLight
-      for (let feather = 0; feather < 4; feather += 1) {
-        const f = feather / 3
-        targetContext.beginPath()
-        targetContext.moveTo(-7 + feather * 1.8, -0.2)
-        targetContext.quadraticCurveTo(wristX - 2 + feather * 1.3, wristY + feather * 1.6, tipX + feather * 3.2, tipY + 3.4 + feather * 1.8)
-        targetContext.stroke()
+      // Follow the two wing edges through the stroke instead of extending
+      // fixed-length lines past the silhouette at the bottom of a flap.
+      birdContext.globalAlpha = 0.5
+      birdContext.strokeStyle = palette.birdLight
+      birdContext.beginPath()
+      for (let feather = 1; feather <= 3; feather += 1) {
+        const f = feather / 4
+        birdContext.moveTo(tipX, tipY)
+        birdContext.bezierCurveTo(
+          (wristX - 4) * (1 - f) + (tipX + 5.2) * f,
+          wristY * (1 - f) + (tipY + 1.8) * f,
+          -11.2 * (1 - f) + (wristX + 5.3) * f,
+          (-4.4 - up * 3) * (1 - f) + (wristY + 4.4) * f,
+          -7.4 + 11.2 * f,
+          -2.4 + 0.6 * f,
+        )
       }
-      targetContext.globalAlpha = 1
+      birdContext.stroke()
+      birdContext.globalAlpha = 1
     }
 
     // Scapulars visually lock the wing to the torso.
-    targetContext.fillStyle = palette.birdBack
-    targetContext.globalAlpha = 0.82
-    targetContext.beginPath()
-    targetContext.ellipse(-4.5, -2.7, 6.7, 3.2, -0.2, 0, TAU)
-    targetContext.fill()
-    targetContext.globalAlpha = 1
+    birdContext.fillStyle = palette.birdBack
+    birdContext.globalAlpha = 0.82
+    birdContext.fill(birdPaths.shoulder)
+    birdContext.globalAlpha = 1
 
     // Neck and head are slightly decoupled from body pitch, as in real flight stabilization.
-    targetContext.save()
-    targetContext.translate(9.5, -4.6)
-    targetContext.rotate(headPitch)
-    targetContext.fillStyle = palette.birdBody
-    targetContext.beginPath()
-    targetContext.ellipse(2.2, -0.4, 8.1, 7.1, -0.08, 0, TAU)
-    targetContext.fill()
+    birdContext.translate(9.5, -4.6)
+    birdContext.rotate(headPitch)
+    birdContext.fillStyle = palette.birdBody
+    birdContext.fill(birdPaths.head)
 
-    targetContext.fillStyle = palette.birdCrown
-    targetContext.beginPath()
-    targetContext.ellipse(1, -4.2, 7.1, 3.4, -0.1, Math.PI, TAU)
-    targetContext.fill()
+    birdContext.fillStyle = palette.birdCrown
+    birdContext.fill(birdPaths.crown)
 
-    targetContext.fillStyle = palette.birdLight
-    targetContext.beginPath()
-    targetContext.ellipse(4.5, 1.5, 5.5, 4.3, -0.24, -0.4, Math.PI * 1.35)
-    targetContext.fill()
+    birdContext.fillStyle = palette.birdLight
+    birdContext.fill(birdPaths.face)
 
     // Subtle cheek/auricular patch helps the head read anatomically at very small sizes.
-    targetContext.fillStyle = palette.birdCrown
-    targetContext.globalAlpha = 0.58
-    targetContext.beginPath()
-    targetContext.ellipse(0.2, 0.7, 3.1, 2.5, -0.15, 0, TAU)
-    targetContext.fill()
-    targetContext.globalAlpha = 1
+    birdContext.fillStyle = palette.birdCrown
+    birdContext.globalAlpha = 0.58
+    birdContext.fill(birdPaths.cheek)
+    birdContext.globalAlpha = 1
 
-    targetContext.fillStyle = palette.beak
-    targetContext.beginPath()
-    targetContext.moveTo(9.1, -1.8)
-    targetContext.lineTo(18.2, 0.25)
-    targetContext.lineTo(9, 2.2)
-    targetContext.quadraticCurveTo(10.3, 0.15, 9.1, -1.8)
-    targetContext.fill()
-    targetContext.strokeStyle = palette.birdDark
-    targetContext.globalAlpha = 0.5
-    targetContext.beginPath()
-    targetContext.moveTo(9.6, 0.15)
-    targetContext.lineTo(16.5, 0.35)
-    targetContext.stroke()
-    targetContext.globalAlpha = 1
+    birdContext.fillStyle = palette.beak
+    birdContext.fill(birdPaths.beak)
+    birdContext.strokeStyle = palette.birdDark
+    birdContext.globalAlpha = 0.5
+    birdContext.stroke(birdPaths.beakLine)
+    birdContext.globalAlpha = 1
 
-    targetContext.fillStyle = palette.eye
-    targetContext.beginPath()
-    targetContext.arc(5.6, -3.1, 2.1, 0, TAU)
-    targetContext.fill()
-    targetContext.fillStyle = palette.pupil
-    targetContext.beginPath()
-    targetContext.arc(6, -3.15, 1.15, 0, TAU)
-    targetContext.fill()
-    targetContext.fillStyle = palette.eye
-    targetContext.beginPath()
-    targetContext.arc(6.35, -3.55, 0.34, 0, TAU)
-    targetContext.fill()
-    targetContext.restore()
-
-    targetContext.restore()
+    birdContext.fillStyle = palette.eye
+    birdContext.fill(birdPaths.eye)
+    birdContext.fillStyle = palette.pupil
+    birdContext.fill(birdPaths.pupil)
+    birdContext.fillStyle = palette.eye
+    birdContext.fill(birdPaths.glint)
+    birdContext.restore()
   }
 
-  const startFreedomFlight = (startPoint) => {
-    const flightCanvas = document.createElement("canvas")
-    flightCanvas.setAttribute("aria-hidden", "true")
-    Object.assign(flightCanvas.style, {
-      position: "fixed",
-      inset: "0",
-      width: "100vw",
-      height: "100vh",
-      pointerEvents: "none",
-      zIndex: "10000",
-    })
-    document.body.append(flightCanvas)
-
-    // Mobile WebKit can composite a desynchronized transparent canvas as opaque.
-    // This short-lived overlay favors reliable transparency over lower latency.
-    const flightContext = flightCanvas.getContext("2d", { alpha: true })
+  const startFreedomFlight = (startPoint, initialWingPhase) => {
+    birdCanvas.style.position = "fixed"
+    birdCanvas.style.zIndex = "10000"
+    document.body.append(birdCanvas)
     const reducedMotion = prefersReducedMotion.matches
     const randomRange = (minimum, maximum) => minimum + Math.random() * (maximum - minimum)
     const ignoredTags = new Set(["SCRIPT", "STYLE", "LINK", "META", "NOSCRIPT", "TEMPLATE", "BR", "WBR", "OPTION", "SVG", "PATH"])
 
     let viewportWidth = Math.max(1, window.innerWidth)
     let viewportHeight = Math.max(1, window.innerHeight)
-    let flightRatio = 1
     let flightFrame = 0
     let destroyed = false
     let suspended = document.hidden
-    let previousFlightTime = 0
-    let lastPerchSearchAt = -Infinity
+    let previousFlightTime = performance.now()
     let lastScrollAt = -Infinity
     let lastScrollY = window.scrollY
     let scrollDirection = 0
     let scrollActiveUntil = -Infinity
-    let lastScrollRetargetAt = -Infinity
     let perchElement = null
     let lastSelectedPerchElement = null
     let perchAnchor = 0.5
     let perchUntil = 0
-    let perchRevision = 0
-    let targetRevision = -1
     let smoothedPerchPoint = null
-
-    const resizeFlightCanvas = () => {
-      viewportWidth = Math.max(1, window.innerWidth)
-      viewportHeight = Math.max(1, window.innerHeight)
-      flightRatio = Math.min(window.devicePixelRatio || 1, viewportWidth * viewportHeight > 1000000 ? 1.1 : 1.35)
-      flightCanvas.width = Math.round(viewportWidth * flightRatio)
-      flightCanvas.height = Math.round(viewportHeight * flightRatio)
-      flightContext.setTransform(flightRatio, 0, 0, flightRatio, 0, 0)
-      perchRevision += 1
-    }
-    resizeFlightCanvas()
 
     const randomFlightPoint = (upperBias = false) => ({
       x: randomRange(46, Math.max(47, viewportWidth - 46)),
@@ -785,13 +772,13 @@ export function mount(host) {
     const isRectInViewport = (rect, margin = 0) =>
       rect.bottom >= -margin && rect.top <= viewportHeight + margin && rect.right >= -margin && rect.left <= viewportWidth + margin
 
-    const isPerchUsable = (element, rect = element?.getBoundingClientRect()) => {
+    const perchStyle = (element, rect) => {
       if (
         !(element instanceof HTMLElement) ||
         !element.isConnected ||
         element === document.body ||
         host.contains(element) ||
-        element === flightCanvas
+        element === birdCanvas
       )
         return false
       if (ignoredTags.has(element.tagName) || !rect) return false
@@ -801,10 +788,10 @@ export function mount(host) {
 
       const style = window.getComputedStyle(element)
       if (style.display === "none" || style.visibility === "hidden" || Number.parseFloat(style.opacity || "1") <= 0.02) return false
-      return true
+      return style
     }
 
-    const discoverPerch = (time = performance.now()) => {
+    const discoverPerch = (time) => {
       const candidates = []
       const candidateElements = document.body?.querySelectorAll("*") || []
       const scrollFreshness = clamp(1 - (time - lastScrollAt) / 1800, 0, 1)
@@ -814,9 +801,8 @@ export function mount(host) {
       for (const element of candidateElements) {
         if (!(element instanceof HTMLElement)) continue
         const rect = element.getBoundingClientRect()
-        if (!isPerchUsable(element, rect)) continue
-
-        const style = window.getComputedStyle(element)
+        const style = perchStyle(element, rect)
+        if (!style) continue
         const anchor = randomRange(0.18, 0.82)
         const sampleX = clamp(rect.left + rect.width * anchor, 2, viewportWidth - 2)
         const sampleY = clamp(rect.top + Math.min(3, rect.height * 0.22), 2, viewportHeight - 2)
@@ -865,27 +851,18 @@ export function mount(host) {
       perchElement = selected.element
       lastSelectedPerchElement = selected.element
       perchAnchor = selected.anchor
-      lastPerchSearchAt = time
-      targetRevision = perchRevision
       return true
     }
 
     const invalidatePerch = () => {
       perchElement = null
-      targetRevision = -1
       smoothedPerchPoint = null
     }
 
-    const ensurePerch = (time = performance.now(), force = false) => {
-      if (!force && perchElement?.isConnected && isPerchUsable(perchElement)) return true
-      if (!force && time - lastPerchSearchAt < 180) return false
-      return discoverPerch(time)
-    }
-
-    const getPerchPoint = (time) => {
-      if (!ensurePerch(time)) return null
+    const getPerchPoint = () => {
+      if (!perchElement) return null
       const rect = perchElement.getBoundingClientRect()
-      if (!isPerchUsable(perchElement, rect)) {
+      if (!perchStyle(perchElement, rect)) {
         invalidatePerch()
         return null
       }
@@ -930,7 +907,7 @@ export function mount(host) {
     const initialFacing = Math.random() < 0.5 ? -1 : 1
     const velocity = { x: initialFacing * randomRange(75, 120), y: randomRange(-190, -145) }
     let facing = initialFacing
-    let wingPhase = Math.random() * TAU
+    let wingPhase = initialWingPhase
     let state = "launch"
     let stateStartedAt = 0
     let roamTarget = randomFlightPoint(true)
@@ -1012,9 +989,8 @@ export function mount(host) {
         nextPerchSearchAt = time + randomRange(700, 1300)
       }
 
-      const delta = Math.min((time - previousFlightTime) / 1000 || 0, 0.034)
+      const delta = clamp((time - previousFlightTime) / 1000, 0, 0.034)
       previousFlightTime = time
-      flightContext.clearRect(0, 0, viewportWidth, viewportHeight)
 
       let gliding = false
       let perched = false
@@ -1039,26 +1015,18 @@ export function mount(host) {
           !reducedMotion && Math.hypot(velocity.x, velocity.y) > 145 && Math.abs(velocity.y) < 85 && Math.sin(time * 0.0015 + wanderSeed) > 0.4
 
         if (distance < 46 || time >= roamUntil) chooseRoamTarget(time)
-        if (time >= nextPerchSearchAt) {
+        if (!scrolling && time >= nextPerchSearchAt) {
           invalidatePerch()
-          if (ensurePerch(time, true)) {
+          if (discoverPerch(time)) {
             setState("approach", time)
-            if (scrolling) lastScrollRetargetAt = time
           } else {
-            nextPerchSearchAt = time + (scrolling ? 160 : 500)
+            nextPerchSearchAt = time + 500
           }
         }
       } else if (state === "approach") {
-        // While the page is moving, keep reconsidering the landing target from
-        // the currently visible viewport. We intentionally never allow touchdown
-        // until scrolling has been quiet for a short settling window.
-        if (scrolling && time - lastScrollRetargetAt >= 150) {
-          invalidatePerch()
-          ensurePerch(time, true)
-          lastScrollRetargetAt = time
-        }
-
-        const rawTarget = getPerchPoint(time)
+        // Track the existing element while scrolling. Search for a new
+        // landing spot only once the viewport has settled.
+        const rawTarget = getPerchPoint()
         const target = rawTarget ? trackPerchPoint(rawTarget, delta, 10, 235) : null
         if (!target) {
           chooseRoamTarget(time)
@@ -1119,7 +1087,7 @@ export function mount(host) {
         }
       } else if (state === "perched") {
         perched = true
-        const rawTracked = getPerchPoint(time)
+        const rawTracked = getPerchPoint()
         const tracked = rawTracked ? trackPerchPoint(rawTracked, delta, 14, 420) : null
         if (!tracked) {
           velocity.x = facing * randomRange(72, 108)
@@ -1177,11 +1145,7 @@ export function mount(host) {
       const perchBob = perched ? Math.sin(time * 0.0048 + wanderSeed * 0.6) * 0.16 : 0
       const restingTilt = perched ? Math.sin(time * 0.0029 + wanderSeed) * 0.018 : tilt
 
-      drawBirdShape(flightContext, position.x, position.y + perchBob, restingTilt, wing, 1.24, facing, {
-        headPitch,
-        tailFan,
-        wingPhase,
-      })
+      drawBirdShape(position.x, position.y + perchBob, restingTilt * facing, wing, 1.24, facing, headPitch, tailFan, wingPhase)
 
       flightFrame = requestAnimationFrame(animateFlight)
     }
@@ -1193,7 +1157,6 @@ export function mount(host) {
       lastScrollY = nextScrollY
       lastScrollAt = performance.now()
       scrollActiveUntil = lastScrollAt + 360
-      perchRevision += 1
 
       if (state === "perched") {
         // Any real page movement scares the bird off the perch. Never drag a
@@ -1204,11 +1167,6 @@ export function mount(host) {
         chooseRoamTarget(lastScrollAt, true)
         nextPerchSearchAt = lastScrollAt + 110
         setState("takeoff", lastScrollAt)
-      } else if (state === "approach") {
-        // Do not commit to a moving viewport. The animation loop retargets at a
-        // throttled cadence while scroll events keep arriving, so the bird keeps
-        // searching but cannot finish a landing until the page settles.
-        nextPerchSearchAt = Math.min(nextPerchSearchAt, lastScrollAt + 90)
       } else if (state === "roam" || state === "takeoff") {
         // Bias the next search toward whatever section is currently visible.
         nextPerchSearchAt = Math.min(nextPerchSearchAt, lastScrollAt + 140)
@@ -1216,7 +1174,8 @@ export function mount(host) {
     }
 
     const onResize = () => {
-      resizeFlightCanvas()
+      viewportWidth = Math.max(1, window.innerWidth)
+      viewportHeight = Math.max(1, window.innerHeight)
       position.x = clamp(position.x, 28, viewportWidth - 28)
       position.y = clamp(position.y, 44, viewportHeight - 34)
       invalidatePerch()
@@ -1240,7 +1199,6 @@ export function mount(host) {
     window.addEventListener("resize", onResize, { passive: true })
     document.addEventListener("visibilitychange", onVisibilityChange)
 
-    ensurePerch(performance.now(), true)
     if (!suspended) flightFrame = requestAnimationFrame(animateFlight)
 
     return {
@@ -1251,18 +1209,19 @@ export function mount(host) {
         window.removeEventListener("scroll", onScroll)
         window.removeEventListener("resize", onResize)
         document.removeEventListener("visibilitychange", onVisibilityChange)
-        flightCanvas.remove()
+        birdCanvas.remove()
       },
     }
   }
-  const drawBird = () => {
-    if (!bird) return
+  const drawBird = (position = bird) => {
+    if (!position) return
     const tilt = clamp(bird.velocity / 470, -0.42, 0.72)
-    drawBirdShape(context, bird.x, bird.y, tilt, wingPoseFromPhase(bird.wingPhase), 1, 1, {
-      headPitch: clamp(-tilt * 0.32, -0.16, 0.16),
-      tailFan: clamp(Math.abs(bird.velocity) / 620, 0.05, 0.42),
-      wingPhase: bird.wingPhase,
-    })
+    drawBirdShape(
+      position.x, position.y, tilt, wingPoseFromPhase(bird.wingPhase), 1, 1,
+      clamp(-tilt * 0.32, -0.16, 0.16),
+      clamp(Math.abs(bird.velocity) / 620, 0.05, 0.42),
+      bird.wingPhase,
+    )
   }
 
   const draw = () => {
@@ -1273,16 +1232,23 @@ export function mount(host) {
   }
 
   const loop = (time) => {
-    const delta = Math.min((time - previousTime) / 1000 || 0, 0.032)
+    frame = requestAnimationFrame(loop)
+    // Keep input and gameplay at display refresh rate. The idle scenery
+    // needs only 30 redraws per second, even on 120 Hz phones.
+    const playing = state === "playing"
+    if (!playing && time < nextAmbientFrame - 0.5) return
+    const delta = clamp((time - previousTime) / 1000, 0, playing ? 0.032 : 0.066)
     previousTime = time
+    if (playing || time - nextAmbientFrame > ambientInterval) nextAmbientFrame = time
+    if (!playing) nextAmbientFrame += ambientInterval
     update(delta)
     draw()
-    frame = isVisible && (state === "ready" || state === "playing" || state === "over" || state === "freed") ? requestAnimationFrame(loop) : 0
   }
 
   const resume = () => {
-    if (frame || (state !== "ready" && state !== "playing" && state !== "over" && state !== "freed") || !isVisible || document.hidden) return
+    if (frame || !isVisible || document.hidden) return
     previousTime = performance.now()
+    nextAmbientFrame = previousTime
     frame = requestAnimationFrame(loop)
   }
 
@@ -1323,6 +1289,7 @@ export function mount(host) {
         )
       : null
 
+  window.addEventListener("resize", resizeBird, { passive: true })
   resizeObserver.observe(host)
   visibilityObserver?.observe(host)
   canvas.addEventListener("pointerdown", onPointerDown)
@@ -1330,7 +1297,6 @@ export function mount(host) {
   overlay.addEventListener("click", onOverlayClick)
   canvas.addEventListener("keydown", onKeyDown)
   document.addEventListener("visibilitychange", onVisibilityChange)
-  reset()
   resize()
   resume()
 
@@ -1339,6 +1305,7 @@ export function mount(host) {
       pause()
       freedomFlight?.destroy()
       freedomFlight = null
+      window.removeEventListener("resize", resizeBird)
       resizeObserver.disconnect()
       visibilityObserver?.disconnect()
       canvas.removeEventListener("pointerdown", onPointerDown)
