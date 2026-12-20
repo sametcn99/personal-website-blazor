@@ -111,8 +111,8 @@
 
         try
         {
-            _domModule = await JS.InvokeAsync<IJSObjectReference>("import", "/dist/js/dom.min.js");
-            _hotkeyModule = await JS.InvokeAsync<IJSObjectReference>("import", "/dist/js/home-search-hotkey.min.js");
+            _domModule = await JS.InvokeAsync<IJSObjectReference>("import", $"/{Assets["dist/js/dom.min.js"].TrimStart('/')}");
+            _hotkeyModule = await JS.InvokeAsync<IJSObjectReference>("import", $"/{Assets["dist/js/home-search-hotkey.min.js"].TrimStart('/')}");
             await _hotkeyModule.InvokeVoidAsync("register", _dotNetRef);
             _hotkeyRegistered = true;
         }
@@ -416,6 +416,11 @@
                 _cachedRepos.Add(entry);
             }
         }
+        catch (Services.GitHubUnavailableException)
+        {
+            // GitHubService logs once per refresh. Local search remains available.
+            _repoFetchStarted = false;
+        }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Failed to load repositories from GitHub");
@@ -503,9 +508,9 @@
 
         _dotNetRef?.Dispose();
         if (_hotkeyModule is not null)
-            await _hotkeyModule.DisposeAsync();
+            await _hotkeyModule.DisposeModuleAsync();
         if (_domModule is not null)
-            await _domModule.DisposeAsync();
+            await _domModule.DisposeModuleAsync();
     }
 
     private sealed class SearchEntry

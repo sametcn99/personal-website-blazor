@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-using Microsoft.Extensions.Caching.Memory;
 using personal_website_blazor.Interfaces;
 using personal_website_blazor.Models;
 using personal_website_blazor.Utilities;
@@ -10,12 +9,10 @@ public class MarkdownForAgentsService : IMarkdownForAgentsService
 {
     private readonly IContentService _contentService;
     private readonly IWebHostEnvironment _env;
-    private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<MarkdownForAgentsService> _logger;
     private readonly ISocialLinkProvider _socialLinks;
     private readonly IProfileService _profileService;
     private readonly IGitHubService _gitHubService;
-    private readonly IMemoryCache _cache;
 
     private static readonly Regex ValidSlugRegex = new(@"^[a-z0-9_-]+$", RegexOptions.Compiled);
     private static readonly HashSet<string> ValidSections = new(StringComparer.OrdinalIgnoreCase)
@@ -44,21 +41,17 @@ public class MarkdownForAgentsService : IMarkdownForAgentsService
     public MarkdownForAgentsService(
         IContentService contentService,
         IWebHostEnvironment env,
-        IHttpClientFactory httpClientFactory,
         ILogger<MarkdownForAgentsService> logger,
         IProfileService profileService,
         ISocialLinkProvider socialLinks,
-        IGitHubService gitHubService,
-        IMemoryCache cache)
+        IGitHubService gitHubService)
     {
         _contentService = contentService;
         _env = env;
-        _httpClientFactory = httpClientFactory;
         _logger = logger;
         _profileService = profileService;
         _socialLinks = socialLinks;
         _gitHubService = gitHubService;
-        _cache = cache;
     }
 
     public async Task<string?> GetPageMarkdownAsync(string path)
@@ -555,40 +548,7 @@ public class MarkdownForAgentsService : IMarkdownForAgentsService
         }
     }
 
-    private async Task<List<ContentMetadata>> GetLlmsContentsAsync()
-    {
-        var contents = new List<ContentMetadata>();
-        var sections = new[] { (FileSection: "posts", UrlPrefix: "blog"), (FileSection: "gists", UrlPrefix: "gist"), (FileSection: "projects", UrlPrefix: "project") };
-
-        foreach (var section in sections)
-        {
-            var posts = await _contentService.GetPostMetadataListAsync(section.FileSection);
-            contents.AddRange(posts.Select(post => new ContentMetadata
-            {
-                Title = post.Title,
-                Href = $"/{section.UrlPrefix}/{post.Slug}",
-                PublishedAt = post.PublishDate?.ToString("yyyy-MM-dd") ?? string.Empty,
-                UpdatedAt = post.UpdatedAt?.ToString("yyyy-MM-dd"),
-                Summary = post.Description,
-                Tags = post.Tags,
-                Technologies = post.Technologies,
-                Topics = post.Topics,
-                RelatedProjects = post.RelatedProjects,
-                RelatedPosts = post.RelatedPosts,
-                CanonicalUrl = post.CanonicalUrl,
-                ContentType = post.ContentType,
-                Status = post.Status,
-                ProjectStatus = post.ProjectStatus,
-                Repo = post.Repo,
-                NpmPackage = post.NpmPackage,
-                Language = post.Language,
-            }));
-        }
-
-        return contents
-            .OrderByDescending(content => content.UpdatedAt ?? content.PublishedAt)
-            .ToList();
-    }
+    private Task<List<ContentMetadata>> GetLlmsContentsAsync() => _contentService.GetAllContentsAsync();
 
     private static void AppendLinkSection(
         System.Text.StringBuilder sb,
@@ -667,9 +627,9 @@ public class MarkdownForAgentsService : IMarkdownForAgentsService
 
     private async Task<string> GetHomePageMarkdownAsync()
     {
-        var blogs = await _contentService.GetPostsAsync("posts");
-        var gists = await _contentService.GetPostsAsync("gists");
-        var projects = await _contentService.GetPostsAsync("projects");
+        var blogs = await _contentService.GetPostMetadataListAsync("posts");
+        var gists = await _contentService.GetPostMetadataListAsync("gists");
+        var projects = await _contentService.GetPostMetadataListAsync("projects");
 
         var sb = new System.Text.StringBuilder();
         sb.AppendLine("---");
@@ -726,19 +686,19 @@ public class MarkdownForAgentsService : IMarkdownForAgentsService
 
     private async Task<string> GetBlogListMarkdownAsync()
     {
-        var posts = await _contentService.GetPostsAsync("posts");
+        var posts = await _contentService.GetPostMetadataListAsync("posts");
         return BuildListMarkdown(posts, "Blog Posts", "blog");
     }
 
     private async Task<string> GetGistListMarkdownAsync()
     {
-        var posts = await _contentService.GetPostsAsync("gists");
+        var posts = await _contentService.GetPostMetadataListAsync("gists");
         return BuildListMarkdown(posts, "Technical Gists", "gist");
     }
 
     private async Task<string> GetProjectListMarkdownAsync()
     {
-        var posts = await _contentService.GetPostsAsync("projects");
+        var posts = await _contentService.GetPostMetadataListAsync("projects");
         return BuildListMarkdown(posts, "Projects", "project");
     }
 
@@ -775,7 +735,7 @@ public class MarkdownForAgentsService : IMarkdownForAgentsService
         return sb.ToString();
     }
 
-    private async Task<string?> GetContentPostMarkdownAsync(string section, string slug)
+    private Task<string?> GetContentPostMarkdownAsync(string section, string slug)
     {
         var fsSection = section switch
         {
@@ -785,20 +745,7 @@ public class MarkdownForAgentsService : IMarkdownForAgentsService
             _ => section
         };
 
-        var post = await _contentService.GetPostAsync(fsSection, slug);
-        if (post is null)
-            return null;
-
-        var filePath = Path.Combine(_env.ContentRootPath, "content", fsSection, $"{slug}.mdx");
-        if (!File.Exists(filePath))
-        {
-            filePath = Path.Combine(_env.ContentRootPath, "content", fsSection, $"{slug}.md");
-            if (!File.Exists(filePath))
-                return null;
-        }
-
-        var rawMarkdown = await File.ReadAllTextAsync(filePath);
-        return rawMarkdown;
+        return Task.FromResult(_contentService.GetMarkdown(fsSection, slug));
     }
 
     private async Task<string?> GetCvMarkdownAsync()
@@ -822,24 +769,9 @@ public class MarkdownForAgentsService : IMarkdownForAgentsService
 
     private async Task<string?> GetReadmeMarkdownAsync()
     {
-        const string cacheKey = "github-profile-readme-markdown";
-        string? markdown;
-        if (!_cache.TryGetValue(cacheKey, out markdown))
-        {
-            try
-            {
-                var client = _httpClientFactory.CreateClient("GitHub");
-                markdown = await client.GetStringAsync(
-                    "https://raw.githubusercontent.com/sametcn99/sametcn99/main/README.md");
-
-                _cache.Set(cacheKey, markdown, TimeSpan.FromHours(12));
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to fetch README for markdown negotiation");
-                return null;
-            }
-        }
+        string markdown;
+        try { markdown = (await _gitHubService.GetReadmeAsync()).Markdown; }
+        catch (GitHubUnavailableException) { return null; }
 
         var sb = new System.Text.StringBuilder();
         sb.AppendLine("---");

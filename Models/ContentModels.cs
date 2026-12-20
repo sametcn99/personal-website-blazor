@@ -1,6 +1,6 @@
 namespace personal_website_blazor.Models;
 
-public class PostModel
+public sealed record PostModel
 {
     public string Title { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
@@ -18,6 +18,7 @@ public class PostModel
     public string? Repo { get; set; }
     public string? NpmPackage { get; set; }
     public string Content { get; set; } = string.Empty;
+    [System.Text.Json.Serialization.JsonIgnore]
     public string SearchableText { get; set; } = string.Empty;
     public string Slug { get; set; } = string.Empty;
     public string Section { get; set; } = string.Empty;
@@ -27,20 +28,21 @@ public class PostModel
     public TocItem[] TocItems { get; set; } = Array.Empty<TocItem>();
 }
 
-public class TocItem
+public sealed record TocItem
 {
     public string Id { get; set; } = string.Empty;
     public string Text { get; set; } = string.Empty;
     public int Level { get; set; }
 }
 
-public class ContentMetadata
+public sealed record ContentMetadata
 {
     public string Title { get; set; } = string.Empty;
     public string Href { get; set; } = string.Empty;
     public string PublishedAt { get; set; } = string.Empty;
     public string? UpdatedAt { get; set; }
     public string Summary { get; set; } = string.Empty;
+    [System.Text.Json.Serialization.JsonIgnore]
     public string SearchableText { get; set; } = string.Empty;
     public string[] Tags { get; set; } = Array.Empty<string>();
     public string[] Technologies { get; set; } = Array.Empty<string>();

@@ -1,8 +1,6 @@
 @page "/blog"
 @inject IContentService ContentService
-@inject PersistentComponentState ApplicationState
 @inject IStringLocalizer<SharedResources> Localizer
-@implements IDisposable
 
 <PageTitle>Blog | Samet Can Cıncık</PageTitle>
 
@@ -20,35 +18,10 @@
 @code {
     private List<PostModel> _posts = new();
     private bool _loading = true;
-    private PersistingComponentStateSubscription? _persistSubscription;
-
-    protected override void OnInitialized()
-    {
-        if (ApplicationState.TryTakeFromJson<List<PostModel>>(nameof(BlogList), out var posts) && posts is not null)
-        {
-            _posts = posts;
-            _loading = false;
-        }
-
-        _persistSubscription = ApplicationState.RegisterOnPersisting(PersistStateAsync);
-    }
 
     protected override async Task OnInitializedAsync()
     {
-        if (!_loading)
-        {
-            return;
-        }
-
         _posts = await ContentService.GetPostMetadataListAsync("posts");
         _loading = false;
     }
-
-    private Task PersistStateAsync()
-    {
-        ApplicationState.PersistAsJson(nameof(BlogList), _posts);
-        return Task.CompletedTask;
-    }
-
-    public void Dispose() => _persistSubscription?.Dispose();
 }

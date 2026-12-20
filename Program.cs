@@ -1,4 +1,6 @@
-using System.Collections.Concurrent;
+using System.Net;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -25,14 +27,26 @@ builder.Configuration.AddJsonFile(
 builder.Configuration.AddEnvironmentVariables();
 
 // ── Forwarded Headers ──────────────────────────────────────────────────
+// Trust the last hop only. Host is validated separately and is never forwarded.
+var proxies = new List<IPAddress>();
+foreach (var host in (builder.Configuration["TrustedProxies"] ?? "").Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+{
+    if (IPAddress.TryParse(host, out var address))
+        proxies.Add(address);
+    else
+    {
+        try { proxies.AddRange(await Dns.GetHostAddressesAsync(host).WaitAsync(TimeSpan.FromSeconds(3))); }
+        catch (Exception ex) when (ex is System.Net.Sockets.SocketException or TimeoutException)
+        {
+            Console.Error.WriteLine("Configured proxy could not be resolved. Forwarded headers from unknown addresses are ignored.");
+        }
+    }
+}
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
-    options.ForwardedHeaders =
-        ForwardedHeaders.XForwardedFor
-        | ForwardedHeaders.XForwardedProto
-        | ForwardedHeaders.XForwardedHost;
-    options.KnownIPNetworks.Clear();
-    options.KnownProxies.Clear();
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.ForwardLimit = 1;
+    foreach (var proxy in proxies) options.KnownProxies.Add(proxy);
 });
 
 // ── Data Protection ────────────────────────────────────────────────────
@@ -95,20 +109,30 @@ builder.Services.Configure<Microsoft.AspNetCore.SignalR.HubOptions>(options =>
     options.HandshakeTimeout = TimeSpan.FromSeconds(30);
 });
 
-builder.Services.AddScoped<IContentService, ContentService>();
+builder.Services.AddSingleton<ContentService>();
+builder.Services.AddSingleton<IContentService>(sp => sp.GetRequiredService<ContentService>());
 builder.Services.AddScoped<IRssFeedService, RssFeedService>();
 builder.Services.AddScoped<ISitemapService, SitemapService>();
-builder.Services.AddScoped<IGitHubService, GitHubService>();
-builder.Services.AddScoped<IProjectMetricsService, ProjectMetricsService>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<IGitHubService, GitHubService>();
+builder.Services.AddSingleton<ProjectMetricsService>();
+builder.Services.AddSingleton<IProjectMetricsService>(sp => sp.GetRequiredService<ProjectMetricsService>());
+if (builder.Configuration.GetValue("GitHub:RefreshMetrics", builder.Environment.IsProduction()))
+    builder.Services.AddHostedService(sp => sp.GetRequiredService<ProjectMetricsService>());
 builder.Services.AddScoped<IMarkdownForAgentsService, MarkdownForAgentsService>();
 builder.Services.AddScoped<IProfileService, ProfileService>();
 builder.Services.AddScoped<IMcpQueryService, McpQueryService>();
 
 builder.Services.AddHttpClient(
-    "GitHub", client =>
+    "GitHub", (sp, client) =>
     {
         client.DefaultRequestHeaders.Add("User-Agent", "personal-website-blazor");
-        client.DefaultRequestHeaders.Add("Accept", "application/vnd.github.v3+json");
+        client.BaseAddress = new Uri("https://api.github.com/");
+        client.Timeout = TimeSpan.FromSeconds(6);
+        client.DefaultRequestHeaders.Add("Accept", "application/vnd.github+json");
+        var token = sp.GetRequiredService<IOptions<GitHubOptions>>().Value.Token;
+        if (!string.IsNullOrWhiteSpace(token))
+            client.DefaultRequestHeaders.Authorization = new("Bearer", token);
     });
 
 builder.Services.AddHttpClient(
@@ -118,8 +142,52 @@ builder.Services.AddHttpClient(
         client.Timeout = TimeSpan.FromSeconds(10);
     });
 
+builder.Services.AddHttpClient("Readme", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(6);
+    client.MaxResponseContentBufferSize = 512 * 1024;
+});
+builder.Services.AddSingleton<SiteMetrics>();
+builder.Services.AddSingleton<Microsoft.AspNetCore.Components.Server.Circuits.CircuitHandler>(
+    sp => sp.GetRequiredService<SiteMetrics>());
+builder.Services.AddHealthChecks().AddCheck<PublicationHealth>("publication");
+builder.Services.AddRateLimiter(options =>
+{
+    // The framework reclaims idle partitions. The shared concurrency limiter
+    // also bounds CPU-intensive endpoints independent of client identity.
+    options.GlobalLimiter = PartitionedRateLimiter.CreateChained(
+        PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
+            IsMetered(ctx.Request.Path)
+                ? RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                    _ => new FixedWindowRateLimiterOptions { PermitLimit = 120, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 })
+                : RateLimitPartition.GetNoLimiter("unmetered")),
+        PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
+            IsExpensive(ctx.Request.Path)
+                ? RateLimitPartition.GetConcurrencyLimiter("render",
+                    _ => new ConcurrencyLimiterOptions { PermitLimit = 6, QueueLimit = 0 })
+                : RateLimitPartition.GetNoLimiter("ordinary")));
+    options.OnRejected = (context, _) =>
+    {
+        var response = context.HttpContext.Response;
+        context.HttpContext.RequestServices.GetRequiredService<SiteMetrics>().RequestRejected();
+        response.StatusCode = StatusCodes.Status429TooManyRequests;
+        response.Headers.RetryAfter = context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var wait)
+            ? Math.Max(1, (int)Math.Ceiling(wait.TotalSeconds)).ToString() : "2";
+        return ValueTask.CompletedTask;
+    };
+});
+
 // ── Build ──────────────────────────────────────────────────────────────
 var app = builder.Build();
+var publication = app.Services.GetRequiredService<ContentService>();
+if (args.Contains("--validate-content"))
+{
+    var health = await app.Services.GetRequiredService<Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckService>()
+        .CheckHealthAsync();
+    if (health.Status != Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Healthy || publication.Excluded != 0)
+        throw new InvalidDataException("Refusing to publish invalid or unpublished articles.");
+    return;
+}
 
 // ── Exception Handling ─────────────────────────────────────────────────
 if (!app.Environment.IsDevelopment())
@@ -134,6 +202,7 @@ else
 // ── Pipeline ───────────────────────────────────────────────────────────
 app.UseForwardedHeaders();
 app.UseRequestLocalization();
+app.UseRateLimiter();
 
 // ── Global Exception Logger ─────────────────────────────────────────────
 app.Use(async (context, next) =>
@@ -161,11 +230,12 @@ app.Use(async (context, next) =>
 {
     context.Response.Headers.ContentSecurityPolicy =
         "default-src 'self'; "
-        + "script-src 'self' 'unsafe-inline' cdnjs.cloudflare.com https://cdn.jsdelivr.net https://static.cloudflareinsights.com; "
-        + "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com cdnjs.cloudflare.com; "
+        + "script-src 'self' https://static.cloudflareinsights.com; "
+        + "object-src 'none'; worker-src 'self'; "
+        + "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
         + "img-src 'self' data: https:; "
         + "font-src 'self' https://fonts.gstatic.com data:; "
-        + "connect-src 'self' wss: ws: https://umami.sametcc.me https://cdn.jsdelivr.net https://cloudflareinsights.com; "
+        + $"connect-src 'self' wss://sametcc.me wss://www.sametcc.me {(context.Request.IsHttps ? "wss" : "ws")}://{context.Request.Host} https://umami.sametcc.me https://cloudflareinsights.com; "
         + "frame-ancestors 'none'; "
         + "base-uri 'self'; "
         + "form-action 'self'";
@@ -215,44 +285,6 @@ app.Use(async (context, next) =>
     await next();
 });
 
-// ── Rate Limiting (API) ────────────────────────────────────────────────
-var rateLimitStore = new ConcurrentDictionary<string, RateLimitEntry>(StringComparer.OrdinalIgnoreCase);
-
-app.Use(async (context, next) =>
-{
-    if (!context.Request.Path.StartsWithSegments("/api")
-        && !context.Request.Path.StartsWithSegments("/mcp"))
-    {
-        await next();
-        return;
-    }
-
-    var ip = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-    var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-    var entry = rateLimitStore.GetOrAdd(ip, _ => new RateLimitEntry());
-    var windowStart = now / 60 * 60;
-
-    lock (entry)
-    {
-        if (entry.WindowStart != windowStart)
-        {
-            entry.WindowStart = windowStart;
-            entry.Count = 0;
-        }
-
-        entry.Count++;
-
-        if (entry.Count > 120)
-        {
-            context.Response.StatusCode = StatusCodes.Status429TooManyRequests;
-            context.Response.Headers.RetryAfter = "60";
-            return;
-        }
-    }
-
-    await next();
-});
-
 // ── Cache Policy ───────────────────────────────────────────────────────
 var cacheOptions = app.Services.GetRequiredService<IOptions<CachePolicyOptions>>().Value;
 
@@ -270,28 +302,15 @@ app.Use(async (context, next) =>
             return Task.CompletedTask;
         }
 
-        if (path.Equals("/rss.xml", StringComparison.OrdinalIgnoreCase)
-            || path.Equals("/sitemap.xml", StringComparison.OrdinalIgnoreCase)
-            || path.Equals("/feed.json", StringComparison.OrdinalIgnoreCase)
-            || path.Equals("/manifest.webmanifest", StringComparison.OrdinalIgnoreCase)
-            || path.Equals("/.well-known/ai-catalog.json", StringComparison.OrdinalIgnoreCase)
-            || path.Equals("/llms.txt", StringComparison.OrdinalIgnoreCase)
-            || path.Equals("/llms-full.txt", StringComparison.OrdinalIgnoreCase))
+        if (context.Response.StatusCode == StatusCodes.Status200OK && Path.HasExtension(path)
+            && IsStaticExtension(Path.GetExtension(path.Value)!))
         {
-            return Task.CompletedTask;
-        }
-
-        if (context.Response.StatusCode == StatusCodes.Status200OK
-            && Path.HasExtension(path))
-        {
-            var ext = Path.GetExtension(path.Value);
-            if (ext is not null && IsStaticExtension(ext))
-            {
-                context.Response.Headers.CacheControl =
-                    $"public, max-age={cacheOptions.StaticAssetsMaxAgeSeconds}";
-                context.Response.Headers.Pragma = string.Empty;
-                context.Response.Headers.Expires = string.Empty;
-            }
+            var headers = context.Response.Headers;
+            // MapStaticAssets already supplies immutable for content-addressed files.
+            if (path.StartsWithSegments("/dist") && !headers.CacheControl.ToString().Contains("immutable"))
+                headers.CacheControl = "public, max-age=0, must-revalidate";
+            else if (!headers.ContainsKey("Cache-Control"))
+                headers.CacheControl = $"public, max-age={cacheOptions.StaticAssetsMaxAgeSeconds}";
         }
 
         return Task.CompletedTask;
@@ -313,7 +332,7 @@ app.Map("/umami/script.js", async (HttpContext context, IHttpClientFactory httpC
 {
     var client = httpClientFactory.CreateClient();
     client.Timeout = TimeSpan.FromSeconds(10);
-    var response = await client.GetAsync("https://umami.sametcc.me/script.js");
+    using var response = await client.GetAsync("https://umami.sametcc.me/script.js", context.RequestAborted);
     context.Response.StatusCode = (int)response.StatusCode;
     context.Response.ContentType = "application/javascript";
     context.Response.Headers.CacheControl = "public, max-age=3600";
@@ -325,6 +344,7 @@ app.MapControllers();
 
 // ── Container Health ───────────────────────────────────────────────────
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+app.MapHealthChecks("/health/ready");
 
 // ── UI Language Switch ──────────────────────────────────────────────────
 // Blazor Server negotiates its culture once when the SignalR circuit starts,
@@ -370,6 +390,12 @@ app.MapRazorComponents<personal_website_blazor.Components.App>()
 app.Run();
 
 // ── Helpers ───────────────────────────────────────────────────────────
+static bool IsExpensive(PathString path) =>
+    path.StartsWithSegments("/.well-known/search") || path.StartsWithSegments("/llms-full.txt")
+    || path.StartsWithSegments("/opengraph-image") || path.StartsWithSegments("/mcp") || path.StartsWithSegments("/api/content/search");
+
+static bool IsMetered(PathString path) => path.StartsWithSegments("/api") || IsExpensive(path);
+
 static bool IsAgentDiscoverablePage(PathString path)
 {
     var value = path.Value ?? "/";

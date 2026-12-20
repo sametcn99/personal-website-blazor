@@ -97,7 +97,7 @@
     {
         try
         {
-            _domModule ??= await JS.InvokeAsync<IJSObjectReference>("import", "/dist/js/dom.min.js");
+            _domModule ??= await JS.InvokeAsync<IJSObjectReference>("import", $"/{Assets["dist/js/dom.min.js"].TrimStart('/')}");
             var prompt = BuildAgentPrompt();
             await _domModule.InvokeVoidAsync("copyToClipboard", prompt);
             _copied = true;

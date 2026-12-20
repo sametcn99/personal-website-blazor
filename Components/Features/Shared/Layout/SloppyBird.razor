@@ -12,7 +12,6 @@
     private ElementReference _host;
     private IJSObjectReference? _module;
     private IJSObjectReference? _game;
-    private bool _isClientInitialized;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -20,11 +19,10 @@
         {
             try
             {
-                _module = await JS.InvokeAsync<IJSObjectReference>("import", "/dist/js/sloppy-bird.min.js");
+                _module = await JS.InvokeAsync<IJSObjectReference>("import", $"/{Assets["dist/js/sloppy-bird.min.js"].TrimStart('/')}");
                 _game = await _module.InvokeAsync<IJSObjectReference>("mount", _host);
-                _isClientInitialized = true;
             }
-            catch (JSException)
+            catch (Exception ex) when (ex is JSException or JSDisconnectedException or TaskCanceledException)
             {
                 // The optional footer game must never terminate the page circuit.
             }
@@ -33,23 +31,20 @@
 
     public async ValueTask DisposeAsync()
     {
-        if (!_isClientInitialized)
-            return;
-
         try
         {
-            if (_isClientInitialized && _game is not null)
+            if (_game is not null)
                 await _game.InvokeVoidAsync("destroy");
         }
-        catch (JSException)
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or TaskCanceledException)
         {
         }
         finally
         {
             if (_game is not null)
-                await _game.DisposeAsync();
+                await _game.DisposeModuleAsync();
             if (_module is not null)
-                await _module.DisposeAsync();
+                await _module.DisposeModuleAsync();
         }
     }
 }

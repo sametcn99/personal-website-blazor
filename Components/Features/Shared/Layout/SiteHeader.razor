@@ -35,7 +35,7 @@
                     <span>@Localizer["Nav_Search"]</span>
                 </button>
                 <form class="site-lang-switch" method="post" action="/set-language"
-                      aria-label="@Localizer["Lang_SwitchAriaLabel"]" onsubmit="@PrepareLanguageSubmit">
+                      aria-label="@Localizer["Lang_SwitchAriaLabel"]">
                     <AntiforgeryToken />
                     <input type="hidden" name="returnUrl" value="@CurrentPath" />
                     <button type="submit" name="culture" value="tr"
@@ -58,11 +58,6 @@
 </header>
 
 @code {
-    // The native form reloads the page so the next Blazor circuit reads the new culture.
-    private const string PrepareLanguageSubmit =
-        "this.elements.namedItem('returnUrl').value=location.pathname+location.search+location.hash;"
-        + "try{sessionStorage.setItem('scroll-restore-y',String(window.scrollY))}catch(e){}";
-
     private bool isMenuOpen;
     private IJSObjectReference? _domModule;
 
@@ -78,7 +73,7 @@
 
         try
         {
-            _domModule = await JS.InvokeAsync<IJSObjectReference>("import", "/dist/js/dom.min.js");
+            _domModule = await JS.InvokeAsync<IJSObjectReference>("import", $"/{Assets["dist/js/dom.min.js"].TrimStart('/')}");
         }
         catch (JSDisconnectedException)
         {
@@ -119,9 +114,12 @@
 
     public async ValueTask DisposeAsync()
     {
-        if (isMenuOpen && _domModule is not null)
-            await _domModule.InvokeVoidAsync("unlockBodyScroll");
-        if (_domModule is not null)
-            await _domModule.DisposeAsync();
+        if (_domModule is null) return;
+        try
+        {
+            if (isMenuOpen) await _domModule.InvokeVoidAsync("unlockBodyScroll");
+        }
+        catch (JSDisconnectedException) { }
+        finally { await _domModule.DisposeModuleAsync(); }
     }
 }

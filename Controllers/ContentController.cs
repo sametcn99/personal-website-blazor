@@ -1,9 +1,9 @@
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Caching.Memory;
 using personal_website_blazor.Interfaces;
 using personal_website_blazor.Models;
-using Markdig;
+using personal_website_blazor.Utilities;
+using personal_website_blazor.Services;
 
 namespace personal_website_blazor.Controllers;
 
@@ -15,28 +15,18 @@ public class ContentController : ControllerBase
     private static readonly HashSet<string> ValidSections = new(StringComparer.OrdinalIgnoreCase)
         { "posts", "gists", "projects" };
 
-    private static readonly MarkdownPipeline CvPipeline = new MarkdownPipelineBuilder()
-        .UseAdvancedExtensions()
-        .Build();
-
     private readonly IContentService _contentService;
     private readonly IGitHubService _gitHubService;
-    private readonly IHttpClientFactory _httpClientFactory;
     private readonly IWebHostEnvironment _env;
-    private readonly IMemoryCache _cache;
 
     public ContentController(
         IContentService contentService,
         IGitHubService gitHubService,
-        IHttpClientFactory httpClientFactory,
-        IWebHostEnvironment env,
-        IMemoryCache cache)
+        IWebHostEnvironment env)
     {
         _contentService = contentService;
         _gitHubService = gitHubService;
-        _httpClientFactory = httpClientFactory;
         _env = env;
-        _cache = cache;
     }
 
     [HttpGet("content/all")]
@@ -84,39 +74,36 @@ public class ContentController : ControllerBase
             return NotFound();
 
         var markdown = await System.IO.File.ReadAllTextAsync(path);
-        return Ok(new { html = Markdown.ToHtml(markdown, CvPipeline) });
+        return Ok(new { html = PublishedHtml.Render(markdown) });
     }
 
     [HttpGet("readme")]
     public async Task<ActionResult> GetReadme()
     {
-        const string cacheKey = "github-profile-readme";
-        if (!_cache.TryGetValue(cacheKey, out string? markdown))
+        try
         {
-            try
-            {
-                var client = _httpClientFactory.CreateClient("GitHub");
-                markdown = await client.GetStringAsync(
-                    "https://raw.githubusercontent.com/sametcn99/sametcn99/main/README.md");
-                _cache.Set(cacheKey, markdown, TimeSpan.FromHours(12));
-            }
-            catch
-            {
-                return StatusCode(StatusCodes.Status503ServiceUnavailable, new
-                {
-                    error = "GitHub profile README is temporarily unavailable.",
-                    source = "https://github.com/sametcn99",
-                });
-            }
+            var readme = await _gitHubService.GetReadmeAsync();
+            Response.Headers.LastModified = readme.AsOf.ToString("R");
+            return Ok(new { html = readme.Html });
         }
-
-        return Ok(new { html = Markdown.ToHtml(markdown!, CvPipeline) });
+        catch (GitHubUnavailableException) { return Unavailable(); }
     }
 
     [HttpGet("repos")]
     public async Task<ActionResult<IEnumerable<GitHubRepository>>> GetRepos()
     {
-        var repos = await _gitHubService.GetUserRepositoriesAsync("sametcn99");
-        return Ok(repos);
+        try
+        {
+            var repos = await _gitHubService.GetUserRepositoriesAsync("sametcn99");
+            Response.Headers.LastModified = _gitHubService.RepositoriesAsOf?.ToString("R");
+            return Ok(repos);
+        }
+        catch (GitHubUnavailableException) { return Unavailable(); }
+    }
+
+    private ObjectResult Unavailable()
+    {
+        Response.Headers.RetryAfter = "60";
+        return Problem(statusCode: 503, title: "GitHub data is temporarily unavailable.");
     }
 }

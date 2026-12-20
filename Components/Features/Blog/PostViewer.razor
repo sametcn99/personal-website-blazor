@@ -4,7 +4,7 @@
 @inject IContentService ContentService
 @inject IProjectMetricsService ProjectMetricsService
 @inject IJSRuntime Runtime
-@inject NavigationManager Navigation
+@using Microsoft.AspNetCore.Http
 @inject PersistentComponentState ApplicationState
 @implements IAsyncDisposable
 
@@ -26,10 +26,7 @@
 }
 else if (Post == null)
 {
-    <div class="page-container page-section">
-        <BackToHome />
-        <div class="alert alert-error" style="margin-top: 1rem;">Post not found.</div>
-    </div>
+    <NotFound />
 }
 else
 {
@@ -65,7 +62,7 @@ else
         <StructuredData Data="@ArticleStructuredData" />
     </HeadContent>
 
-    <ArticleWrapper Post="Post" ContentType="@UrlSection" PrevPost="PrevPost" NextPost="NextPost" RandomPost="RandomPost" ProjectRecordMetrics="ProjectRecordMetrics">
+    <ArticleWrapper @key="GetStateKey()" Post="Post" ContentType="@UrlSection" PrevPost="PrevPost" NextPost="NextPost" RandomPost="RandomPost" ProjectRecordMetrics="ProjectRecordMetrics">
         @if (string.IsNullOrWhiteSpace(Post.Image))
         {
             <figure class="content-detail-art">
@@ -112,59 +109,56 @@ else
         _ => Section
     };
 
-    protected override void OnInitialized()
-    {
-        if (ApplicationState.TryTakeFromJson<PostViewerState>(GetStateKey(), out var state) && state is not null)
-        {
-            Post = state.Post;
-            PrevPost = state.PrevPost;
-            NextPost = state.NextPost;
-            RandomPost = state.RandomPost;
-            IsLoading = false;
-        }
+    [CascadingParameter] private HttpContext? RequestContext { get; set; }
+    private int _navigation;
 
+    protected override void OnInitialized() =>
         _persistSubscription = ApplicationState.RegisterOnPersisting(PersistStateAsync);
-    }
 
     protected override async Task OnParametersSetAsync()
     {
-        if (Post is not null && string.Equals(Post.Slug, Slug, StringComparison.OrdinalIgnoreCase) && string.Equals(Post.Section, FsSection, StringComparison.OrdinalIgnoreCase))
+        if (Post?.Slug == Slug && Post.Section == FsSection)
+            return;
+
+        var navigation = ++_navigation;
+        var section = FsSection;
+        var slug = Slug;
+        var key = GetStateKey();
+        IsLoading = true;
+        Post = PrevPost = NextPost = RandomPost = null;
+        ProjectRecordMetrics = null;
+        _initializedSlug = null;
+
+        // The complete article remains in the server snapshot, even during hydration.
+        var post = await ContentService.GetPostAsync(section, slug);
+        if (navigation != _navigation) return;
+        if (post is null)
         {
+            if (RequestContext is { Response.HasStarted: false })
+                RequestContext.Response.OnStarting(static state =>
+                {
+                    ((HttpResponse)state).StatusCode = StatusCodes.Status404NotFound;
+                    return Task.CompletedTask;
+                }, RequestContext.Response);
             IsLoading = false;
             return;
         }
 
-        IsLoading = true;
-
-        Post = await ContentService.GetPostAsync(FsSection, Slug);
-        ProjectRecordMetrics = null;
-
-        if (Post != null)
+        var posts = await ContentService.GetPostMetadataListAsync(section);
+        if (navigation != _navigation) return;
+        var index = posts.FindIndex(p => p.Slug == slug);
+        Post = post;
+        NextPost = index > 0 ? posts[index - 1] : null;
+        PrevPost = index >= 0 && index + 1 < posts.Count ? posts[index + 1] : null;
+        var candidates = posts.Where(p => p.Slug != slug && p.Slug != PrevPost?.Slug && p.Slug != NextPost?.Slug).ToArray();
+        ApplicationState.TryTakeFromJson<PostViewerState>(key, out var state);
+        RandomPost = candidates.FirstOrDefault(x => x.Slug == state?.RandomSlug)
+            ?? (candidates.Length == 0 ? null : candidates[Random.Shared.Next(candidates.Length)]);
+        ProjectRecordMetrics = state?.Metrics;
+        if (ProjectRecordMetrics is null && section == "projects" && (post.Repo != null || post.NpmPackage != null))
         {
-            var allPosts = await ContentService.GetPostsAsync(FsSection);
-            var idx = allPosts.FindIndex(p => p.Slug == Slug);
-            if (idx >= 0)
-            {
-                NextPost = idx > 0 ? allPosts[idx - 1] : null;
-                PrevPost = idx < allPosts.Count - 1 ? allPosts[idx + 1] : null;
-            }
-
-            // Pick a random post excluding current, prev, and next
-            var candidates = allPosts.Where(p => p.Slug != Slug && p.Slug != PrevPost?.Slug && p.Slug != NextPost?.Slug).ToList();
-            if (candidates.Count > 0)
-            {
-                RandomPost = candidates[Random.Shared.Next(candidates.Count)];
-            }
-
-            if (UrlSection == "project" && (Post.Repo is not null || Post.NpmPackage is not null))
-            {
-                var metrics = await ProjectMetricsService.GetMetricsForProjectsAsync(
-                    [new ProjectMetricRequest(Post.Slug, Post.Repo, Post.NpmPackage)],
-                    "sametcn99");
-                ProjectRecordMetrics = metrics.GetValueOrDefault(Post.Slug);
-            }
+            ProjectRecordMetrics = ProjectMetricsService.GetMetrics(slug);
         }
-
         IsLoading = false;
     }
 
@@ -174,7 +168,7 @@ else
         {
             try
             {
-                _contentModule ??= await Runtime.InvokeAsync<IJSObjectReference>("import", "/dist/js/content-scripts.min.js");
+                _contentModule ??= await Runtime.InvokeAsync<IJSObjectReference>("import", $"/{Assets["dist/js/content-scripts.min.js"].TrimStart('/')}");
                 await _contentModule.InvokeVoidAsync("initContent");
                 _initializedSlug = Slug;
             }
@@ -190,7 +184,7 @@ else
         if (Post is not null && !string.IsNullOrWhiteSpace(Post.CanonicalUrl))
             return Post.CanonicalUrl;
 
-        return Navigation.ToAbsoluteUri($"/{UrlSection}/{Slug}").ToString();
+        return $"{ProfileUrls.SiteOrigin}/{UrlSection}/{Slug}";
     }
 
     private string GetContentAssetUrl() =>
@@ -253,26 +247,10 @@ else
 
     private string GetStateKey() => $"{nameof(PostViewer)}:{FsSection}:{Slug}";
 
-    // Navigation only needs the label and URL. Including adjacent articles can
-    // push the initial Blazor circuit payload over the SignalR message limit.
-    private static PostModel? NavigationPost(PostModel? post) =>
-        post is null ? null : new PostModel { Slug = post.Slug, Title = post.Title };
-
     private Task PersistStateAsync()
     {
-        if (Post is null)
-        {
-            return Task.CompletedTask;
-        }
-
-        ApplicationState.PersistAsJson(GetStateKey(), new PostViewerState
-        {
-            Post = Post,
-            PrevPost = NavigationPost(PrevPost),
-            NextPost = NavigationPost(NextPost),
-            RandomPost = NavigationPost(RandomPost),
-        });
-
+        if (Post != null)
+            ApplicationState.PersistAsJson(GetStateKey(), new PostViewerState(RandomPost?.Slug, ProjectRecordMetrics));
         return Task.CompletedTask;
     }
 
@@ -282,31 +260,24 @@ else
         {
             return Post.Image!.StartsWith("http", StringComparison.OrdinalIgnoreCase)
                 ? Post.Image!
-                : Navigation.ToAbsoluteUri(Post.Image!).ToString();
+                : ProfileUrls.SiteOrigin + "/" + Post.Image!.TrimStart('/');
         }
 
         var imagePath = $"/{UrlSection}/{Slug}";
-        return Navigation.ToAbsoluteUri(
-            "/opengraph-image"
+        return ProfileUrls.SiteOrigin + "/opengraph-image"
             + $"?title={Uri.EscapeDataString(Post?.Title ?? string.Empty)}"
             + $"&description={Uri.EscapeDataString(Post?.Description ?? string.Empty)}"
             + $"&type={Uri.EscapeDataString(UrlSection)}"
             + $"&date={Uri.EscapeDataString(Post?.PublishDate?.ToString("yyyy-MM-dd") ?? string.Empty)}"
-            + $"&path={Uri.EscapeDataString(imagePath)}").ToString();
+            + $"&path={Uri.EscapeDataString(imagePath)}";
     }
 
     public async ValueTask DisposeAsync()
     {
         _persistSubscription?.Dispose();
         if (_contentModule is not null)
-            await _contentModule.DisposeAsync();
+            await _contentModule.DisposeModuleAsync();
     }
 
-    private sealed class PostViewerState
-    {
-        public PostModel? Post { get; set; }
-        public PostModel? PrevPost { get; set; }
-        public PostModel? NextPost { get; set; }
-        public PostModel? RandomPost { get; set; }
-    }
+    private sealed record PostViewerState(string? RandomSlug, ProjectMetrics? Metrics);
 }

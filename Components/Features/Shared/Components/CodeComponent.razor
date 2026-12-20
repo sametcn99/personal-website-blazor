@@ -1,16 +1,16 @@
-@inject IJSRuntime JsRuntime
-@implements IAsyncDisposable
-
-<div class="code-component-container snippet-frame">
+<div class="code-component-container snippet-frame" data-language="@Language">
     <div class="snippet-toolbar">
         <span class="snippet-toolbar-title">@GetLanguageLabel()</span>
         <div class="snippet-toolbar-actions">
+            <button type="button" class="icon-button" data-source-editor title="Open interactive editor" aria-pressed="false">
+                <AppIcon Name="terminal" />
+            </button>
             <button type="button" class="icon-button" data-source-toggle title="Show plain text" aria-pressed="false">
                 <AppIcon Name="code" />
             </button>
-            <button type="button" class="icon-button code-copy-button" @onclick="CopyToClipboard"
-                    data-umami-event="code-copy-click" title="@(_copied ? "Copied" : "Copy code")">
-                <AppIcon Name="@(_copied ? "check" : "copy")" />
+            <button type="button" class="icon-button code-copy-button" data-source-copy
+                    data-umami-event="code-copy-click" title="Copy code">
+                <AppIcon Name="copy" />
             </button>
             <button type="button" class="icon-button" data-source-download title="Download code">
                 <AppIcon Name="download" />
@@ -22,7 +22,7 @@
         </div>
     </div>
     <pre class="code-component-pre"><code class="@GetLanguageClass()">@Code</code></pre>
-    <div id="@_codeElementId" class="monaco-code-container"></div>
+    <div class="monaco-code-container" hidden></div>
 </div>
 
 @code {
@@ -31,50 +31,6 @@
 
     [Parameter]
     public string Language { get; set; } = string.Empty;
-
-    private string _codeElementId = Guid.NewGuid().ToString();
-    private bool _copied;
-    private IJSObjectReference? _domModule;
-    private IJSObjectReference? _contentModule;
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender && !string.IsNullOrEmpty(Code))
-        {
-            try
-            {
-                _domModule = await JsRuntime.InvokeAsync<IJSObjectReference>("import", "/dist/js/dom.min.js");
-                _contentModule = await JsRuntime.InvokeAsync<IJSObjectReference>("import", "/dist/js/content-scripts.min.js");
-                await _contentModule.InvokeVoidAsync("renderMonacoEditor", _codeElementId, Code, Language);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error highlighting code: {ex.Message}");
-            }
-        }
-    }
-
-    private async Task CopyToClipboard()
-    {
-        try
-        {
-            if (_domModule is null)
-                return;
-
-            await _domModule.InvokeVoidAsync("copyToClipboard", Code);
-            _copied = true;
-            StateHasChanged();
-
-            await Task.Delay(1400);
-
-            _copied = false;
-            StateHasChanged();
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error copying to clipboard: {ex.Message}");
-        }
-    }
 
     private string GetLanguageClass()
     {
@@ -94,11 +50,4 @@
         return Language.ToUpperInvariant();
     }
 
-    public async ValueTask DisposeAsync()
-    {
-        if (_contentModule is not null)
-            await _contentModule.DisposeAsync();
-        if (_domModule is not null)
-            await _domModule.DisposeAsync();
-    }
 }

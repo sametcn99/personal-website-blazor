@@ -332,9 +332,9 @@ _projectPosts.FirstOrDefault() }
         }
 
         _profile = await ProfileService.GetProfileAsync();
-        var blogs = await ContentService.GetPostsAsync("posts");
-        var projects = await ContentService.GetPostsAsync("projects");
-        var gists = await ContentService.GetPostsAsync("gists");
+        var blogs = await ContentService.GetPostMetadataListAsync("posts");
+        var projects = await ContentService.GetPostMetadataListAsync("projects");
+        var gists = await ContentService.GetPostMetadataListAsync("gists");
 
         _blogTotal = blogs.Count;
         _projectTotal = projects.Count;
@@ -376,7 +376,6 @@ _projectPosts.FirstOrDefault() }
         PublishedAt = p.PublishDate?.ToString("yyyy-MM-dd") ?? "",
         UpdatedAt = p.UpdatedAt?.ToString("yyyy-MM-dd"),
         Summary = p.Description,
-        SearchableText = p.SearchableText,
         Tags = p.Tags,
         Language = p.Language,
     };
@@ -419,7 +418,7 @@ _projectPosts.FirstOrDefault() }
 
         try
         {
-            _domModule = await JS.InvokeAsync<IJSObjectReference>("import", "/dist/js/dom.min.js");
+            _domModule = await JS.InvokeAsync<IJSObjectReference>("import", $"/{Assets["dist/js/dom.min.js"].TrimStart('/')}");
         }
         catch (JSDisconnectedException)
         {
@@ -441,7 +440,7 @@ _projectPosts.FirstOrDefault() }
     {
         _persistSubscription?.Dispose();
         if (_domModule is not null)
-            await _domModule.DisposeAsync();
+            await _domModule.DisposeModuleAsync();
     }
 
     private sealed class HomePageState

@@ -1,9 +1,7 @@
 @page "/project"
 @inject personal_website_blazor.Interfaces.IContentService ContentService
 @inject personal_website_blazor.Interfaces.IProjectMetricsService ProjectMetricsService
-@inject PersistentComponentState ApplicationState
 @inject IStringLocalizer<SharedResources> Localizer
-@implements IDisposable
 
 <PageTitle>Projects | Samet Can Cıncık</PageTitle>
 
@@ -24,39 +22,11 @@
     private List<PostModel> _posts = new();
     private Dictionary<string, ProjectMetrics?>? _metrics;
     private bool _loading = true;
-    private PersistingComponentStateSubscription? _persistSubscription;
-
-    protected override void OnInitialized()
-    {
-        if (ApplicationState.TryTakeFromJson<List<PostModel>>(nameof(ProjectList), out var posts) && posts is not null)
-        {
-            _posts = posts;
-            _loading = false;
-        }
-
-        _persistSubscription = ApplicationState.RegisterOnPersisting(PersistStateAsync);
-    }
 
     protected override async Task OnInitializedAsync()
     {
-        if (_loading)
-        {
-            _posts = await ContentService.GetPostMetadataListAsync("projects");
-            _loading = false;
-        }
-
-        _metrics = await ProjectMetricsService.GetMetricsForProjectsAsync(
-            _posts
-                .Where(post => post.Repo is not null || post.NpmPackage is not null)
-                .Select(post => new ProjectMetricRequest(post.Slug, post.Repo, post.NpmPackage)),
-            "sametcn99");
+        _posts = await ContentService.GetPostMetadataListAsync("projects");
+        _metrics = _posts.ToDictionary(post => post.Slug, post => ProjectMetricsService.GetMetrics(post.Slug));
+        _loading = false;
     }
-
-    private Task PersistStateAsync()
-    {
-        ApplicationState.PersistAsJson(nameof(ProjectList), _posts);
-        return Task.CompletedTask;
-    }
-
-    public void Dispose() => _persistSubscription?.Dispose();
 }

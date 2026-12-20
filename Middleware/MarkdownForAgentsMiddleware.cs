@@ -30,6 +30,25 @@ public class MarkdownForAgentsMiddleware
 
         if (markdown is null)
         {
+            if (path.Equals("/readme.md", StringComparison.OrdinalIgnoreCase) ||
+                path.Equals("/readme", StringComparison.OrdinalIgnoreCase))
+            {
+                context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+                context.Response.Headers.RetryAfter = "60";
+                context.Response.Headers.CacheControl = "no-store";
+                await context.Response.WriteAsync("README temporarily unavailable.", context.RequestAborted);
+                return;
+            }
+            if (path.StartsWith("/blog/", StringComparison.OrdinalIgnoreCase)
+                || path.StartsWith("/project/", StringComparison.OrdinalIgnoreCase)
+                || path.StartsWith("/gist/", StringComparison.OrdinalIgnoreCase))
+            {
+                context.Response.StatusCode = StatusCodes.Status404NotFound;
+                context.Response.ContentType = "text/markdown; charset=utf-8";
+                context.Response.Headers.Vary = "Accept";
+                await context.Response.WriteAsync("Article not found.", context.RequestAborted);
+                return;
+            }
             await _next(context);
             return;
         }
@@ -46,7 +65,7 @@ public class MarkdownForAgentsMiddleware
         var markdownBytes = Encoding.UTF8.GetBytes(markdown);
         context.Response.Headers.ContentLength = markdownBytes.Length;
 
-        await context.Response.Body.WriteAsync(markdownBytes);
+        await context.Response.Body.WriteAsync(markdownBytes, context.RequestAborted);
     }
 
     private static bool ShouldConvertToMarkdown(HttpRequest request)
@@ -57,10 +76,14 @@ public class MarkdownForAgentsMiddleware
         if (request.Path.Value?.EndsWith(".md", StringComparison.OrdinalIgnoreCase) == true)
             return true;
 
-        var acceptHeader = request.Headers.Accept.ToString();
-        if (string.IsNullOrEmpty(acceptHeader))
-            return false;
+        var types = request.GetTypedHeaders().Accept;
+        if (types is null) return false;
+        double? Quality(string type) => types
+            .Where(x => x.MediaType.Equals(type, StringComparison.OrdinalIgnoreCase))
+            .Select(x => (double?)(x.Quality ?? 1)).Max();
 
-        return acceptHeader.Contains("text/markdown", StringComparison.OrdinalIgnoreCase);
+        var markdown = Quality("text/markdown") ?? 0;
+        var html = Quality("text/html") ?? Quality("text/*") ?? Quality("*/*") ?? 0;
+        return markdown > 0 && markdown >= html;
     }
 }

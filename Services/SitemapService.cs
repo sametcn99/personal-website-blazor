@@ -68,7 +68,7 @@ public class SitemapService : ISitemapService
 
         foreach (var section in sections)
         {
-            var posts = await _contentService.GetPostsAsync(section.fsSection);
+            var posts = await _contentService.GetPostMetadataListAsync(section.fsSection);
 
             foreach (var post in posts)
             {
@@ -107,7 +107,7 @@ public class SitemapService : ISitemapService
 
         try
         {
-            var repos = await _gitHubService.GetUserRepositoriesAsync("sametcn99", 100);
+            var repos = await _gitHubService.GetUserRepositoriesAsync("sametcn99");
 
             foreach (var repo in repos)
             {

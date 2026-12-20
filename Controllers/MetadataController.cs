@@ -1,3 +1,4 @@
+using personal_website_blazor.Utilities;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Security.Cryptography;
@@ -30,7 +31,7 @@ public class MetadataController : ControllerBase
     [HttpGet("llms.txt")]
     public async Task<ActionResult> GetLlmsTxt()
     {
-        var baseUrl = $"{Request.Scheme}://{Request.Host}";
+        var baseUrl = ProfileUrls.SiteOrigin;
         var llmsTxt = await _markdownForAgentsService.GetLlmsTxtAsync(baseUrl);
 
         Response.Headers.CacheControl = $"public, max-age={_cacheOptions.Value.LlmsMaxAgeSeconds}";
@@ -40,7 +41,7 @@ public class MetadataController : ControllerBase
     [HttpGet("llms-full.txt")]
     public async Task<ActionResult> GetLlmsFullTxt()
     {
-        var baseUrl = $"{Request.Scheme}://{Request.Host}";
+        var baseUrl = ProfileUrls.SiteOrigin;
         var llmsFullTxt = await _markdownForAgentsService.GetLlmsFullTxtAsync(baseUrl);
 
         Response.Headers.CacheControl = $"public, max-age={_cacheOptions.Value.LlmsMaxAgeSeconds}";
@@ -50,7 +51,7 @@ public class MetadataController : ControllerBase
     [HttpGet(".well-known/api-catalog")]
     public ActionResult GetApiCatalog()
     {
-        var baseUrl = $"{Request.Scheme}://{Request.Host}";
+        var baseUrl = ProfileUrls.SiteOrigin;
 
         var catalog = new
         {
@@ -118,7 +119,7 @@ public class MetadataController : ControllerBase
     [HttpGet(".well-known/ai-catalog.json")]
     public ActionResult GetAiCatalog()
     {
-        var baseUrl = $"{Request.Scheme}://{Request.Host}";
+        var baseUrl = ProfileUrls.SiteOrigin;
 
         var catalog = new
         {
@@ -196,30 +197,6 @@ public class MetadataController : ControllerBase
         return Content(json, "application/json");
     }
 
-    [HttpGet(".well-known/oauth-protected-resource")]
-    public ActionResult GetOAuthProtectedResource()
-    {
-        var baseUrl = $"{Request.Scheme}://{Request.Host}";
-
-        var metadata = new
-        {
-            resource = baseUrl,
-            authorization_servers = new[] { $"{baseUrl}" },
-            scopes_supported = new[] { "openid", "profile", "email" },
-            bearer_methods_supported = new[] { "header", "query" },
-            resource_name = "Samet Can Cıncık Personal Website",
-            resource_documentation = $"{baseUrl}/auth.md",
-        };
-
-        Response.Headers.CacheControl = $"public, max-age={_cacheOptions.Value.StaticAssetsMaxAgeSeconds}";
-        var json = JsonSerializer.Serialize(metadata, new JsonSerializerOptions
-        {
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-        });
-        return Content(json, "application/json");
-    }
-
     [HttpGet(".well-known/http-message-signatures-directory")]
     public ActionResult GetHttpMessageSignaturesDirectory()
     {
@@ -249,65 +226,10 @@ public class MetadataController : ControllerBase
         return Content(json, "application/http-message-signatures-directory+json");
     }
 
-    [HttpGet(".well-known/oauth-authorization-server")]
-    public ActionResult GetOAuthAuthorizationServer()
-    {
-        var baseUrl = $"{Request.Scheme}://{Request.Host}";
-
-        var metadata = new
-        {
-            issuer = baseUrl,
-            authorization_endpoint = $"{baseUrl}/agent/auth",
-            token_endpoint = $"{baseUrl}/agent/token",
-            registration_endpoint = $"{baseUrl}/agent/register",
-            scopes_supported = new[] { "openid", "profile", "email" },
-            response_types_supported = new[] { "code" },
-            grant_types_supported = new[] { "authorization_code", "client_credentials" },
-            token_endpoint_auth_methods_supported = new[] { "client_secret_basic", "client_secret_post" },
-            service_documentation = $"{baseUrl}/auth.md",
-            revocation_endpoint = $"{baseUrl}/agent/revoke",
-            agent_auth = new
-            {
-                skill = $"{baseUrl}/auth.md",
-                register_uri = $"{baseUrl}/agent/register",
-                identity_types_supported = new[] { "anonymous" },
-                supported_identity_types = new[] { "anonymous" },
-                credential_types_supported = new[] { "client_secret_basic", "client_secret_post", "bearer" },
-                claim_uri = $"{baseUrl}/api/profile",
-                revocation_uri = $"{baseUrl}/agent/revoke",
-                anonymous = new
-                {
-                    credential_types_supported = new[] { "client_secret_basic", "client_secret_post", "bearer" },
-                    claim_uri = $"{baseUrl}/api/profile",
-                },
-                registration_methods = new[]
-                {
-                    new
-                    {
-                        type = "oauth2_dynamic_client_registration",
-                        endpoint = $"{baseUrl}/agent/register",
-                        method = "POST",
-                        content_type = "application/json",
-                        authentication = "none",
-                    },
-                },
-            },
-            events_supported = new[] { "urn:ietf:params:oauth:agent:registered", "urn:ietf:params:oauth:agent:revoked" },
-        };
-
-        Response.Headers.CacheControl = $"public, max-age={_cacheOptions.Value.StaticAssetsMaxAgeSeconds}";
-        var json = JsonSerializer.Serialize(metadata, new JsonSerializerOptions
-        {
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-        });
-        return Content(json, "application/json");
-    }
-
     [HttpGet(".well-known/acp.json")]
     public ActionResult GetAcpDiscovery()
     {
-        var baseUrl = $"{Request.Scheme}://{Request.Host}";
+        var baseUrl = ProfileUrls.SiteOrigin;
 
         var discovery = new
         {
@@ -340,7 +262,7 @@ public class MetadataController : ControllerBase
     [HttpGet(".well-known/agent-card.json")]
     public ActionResult GetA2aAgentCard()
     {
-        var baseUrl = $"{Request.Scheme}://{Request.Host}";
+        var baseUrl = ProfileUrls.SiteOrigin;
         var card = new
         {
             name = "Samet Can Cıncık Agent",
@@ -389,7 +311,7 @@ public class MetadataController : ControllerBase
     [HttpGet(".well-known/agent-skills/index.json")]
     public ActionResult GetAgentSkillsIndex()
     {
-        var baseUrl = $"{Request.Scheme}://{Request.Host}";
+        var baseUrl = ProfileUrls.SiteOrigin;
         var index = new Dictionary<string, object>
         {
             ["$schema"] = "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
@@ -418,7 +340,7 @@ public class MetadataController : ControllerBase
     [HttpGet(".well-known/mcp/server-card.json")]
     public ActionResult GetMcpServerCard()
     {
-        var baseUrl = $"{Request.Scheme}://{Request.Host}";
+        var baseUrl = ProfileUrls.SiteOrigin;
         var card = new
         {
             schema = "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",

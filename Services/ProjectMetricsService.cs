@@ -1,159 +1,96 @@
-using System.Net.Http.Json;
-using Microsoft.Extensions.Caching.Memory;
 using personal_website_blazor.Interfaces;
 using personal_website_blazor.Models;
 
 namespace personal_website_blazor.Services;
 
-public class ProjectMetricsService : IProjectMetricsService
+// Refresh on one background worker. Rendering never waits on GitHub releases or npm.
+public sealed class ProjectMetricsService(IContentService content, IGitHubService github,
+    IHttpClientFactory clients, TimeProvider clock, ILogger<ProjectMetricsService> logger)
+    : BackgroundService, IProjectMetricsService
 {
-    private readonly IGitHubService _gitHubService;
-    private readonly IHttpClientFactory _httpClientFactory;
-    private readonly IMemoryCache _cache;
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, ProjectMetrics> _metrics = new();
 
-    public ProjectMetricsService(
-        IGitHubService gitHubService,
-        IHttpClientFactory httpClientFactory,
-        IMemoryCache cache
-    )
+    public ProjectMetrics? GetMetrics(string slug) =>
+        _metrics.TryGetValue(slug, out var value) &&
+        clock.GetUtcNow().UtcDateTime - value.RetrievedAt < TimeSpan.FromHours(24) ? value : null;
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        _gitHubService = gitHubService;
-        _httpClientFactory = httpClientFactory;
-        _cache = cache;
+        using var timer = new PeriodicTimer(TimeSpan.FromMinutes(45), clock);
+        do
+        {
+            try { await RefreshAsync(stoppingToken); }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { return; }
+            catch (Exception e) { logger.LogWarning(e, "Project metrics refresh interrupted"); }
+        } while (await timer.WaitForNextTickAsync(stoppingToken));
     }
 
-    public async Task<Dictionary<string, ProjectMetrics?>> GetMetricsForProjectsAsync(
-        IEnumerable<ProjectMetricRequest> requests,
-        string githubUsername
-    )
+    private async Task RefreshAsync(CancellationToken stoppingToken)
     {
-        var projectRequests = requests.ToList();
-        if (projectRequests.Count == 0)
-            return new Dictionary<string, ProjectMetrics?>();
+        var projects = await content.GetPostMetadataListAsync("projects");
+        List<GitHubRepository> repos = [];
+        try { repos = await github.GetUserRepositoriesAsync("sametcn99"); }
+        catch (GitHubUnavailableException) { logger.LogWarning("GitHub unavailable, retaining previous metrics"); }
 
-        // One cached snapshot call covers star counts for every same-owner repo.
-        List<GitHubRepository>? repoSnapshot = null;
-        try
+        var releaseQuotaReached = false;
+        foreach (var project in projects)
         {
-            repoSnapshot = await _gitHubService.GetUserRepositoriesAsync(githubUsername, 100);
-        }
-        catch
-        {
-            // The star join is optional — release and npm metrics still work without it.
-        }
-
-        var pairs = await Task.WhenAll(
-            projectRequests.Select(async request =>
-                (
-                    request.Slug,
-                    Metrics: await GetMetricsAsync(request, githubUsername, repoSnapshot)
-                )
-            )
-        );
-
-        return pairs.ToDictionary(pair => pair.Slug, pair => pair.Metrics);
-    }
-
-    private async Task<ProjectMetrics?> GetMetricsAsync(
-        ProjectMetricRequest request,
-        string githubUsername,
-        List<GitHubRepository>? repoSnapshot
-    )
-    {
-        try
-        {
-            var metrics = new ProjectMetrics { RetrievedAt = DateTime.UtcNow };
-
-            if (!string.IsNullOrWhiteSpace(request.Repo))
+            stoppingToken.ThrowIfCancellationRequested();
+            using var budget = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
+            budget.CancelAfter(TimeSpan.FromSeconds(10));
+            var metrics = new ProjectMetrics { RetrievedAt = clock.GetUtcNow().UtcDateTime };
+            if (project.Repo?.Split('/') is [var owner, var name])
             {
-                var (owner, name) = SplitRepo(request.Repo);
-                if (owner is not null && name is not null)
+                var repo = repos.FirstOrDefault(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(owner, "sametcn99", StringComparison.OrdinalIgnoreCase));
+                if (repo != null)
                 {
-                    var insights = await _gitHubService.GetRepositoryInsightsAsync(owner, name);
-                    if (insights is not null)
+                    if (github.RepositoriesAsOf is { } asOf) metrics.RetrievedAt = asOf.UtcDateTime;
+                    metrics.Stars = repo.StargazersCount;
+                    metrics.Forks = repo.ForksCount;
+                    if (releaseQuotaReached && GetMetrics(project.Slug) != null) continue;
+                    try
                     {
-                        metrics.ReleaseCount = insights.ReleaseCount;
-                        metrics.LatestReleaseTag = insights.LatestReleaseTag;
-                        metrics.LatestReleaseAt = insights.LatestReleaseAt;
-                        metrics.TotalReleaseDownloads = insights.TotalReleaseDownloads;
-                    }
-
-                    if (
-                        repoSnapshot is not null
-                        && string.Equals(owner, githubUsername, StringComparison.OrdinalIgnoreCase)
-                    )
-                    {
-                        var match = repoSnapshot.FirstOrDefault(repo =>
-                            string.Equals(repo.Name, name, StringComparison.OrdinalIgnoreCase)
-                        );
-                        if (match is not null)
+                        var info = releaseQuotaReached ? null : await github.GetRepositoryInsightsAsync(owner, name, budget.Token);
+                        if (info != null)
                         {
-                            metrics.Stars = match.StargazersCount;
-                            metrics.Forks = match.ForksCount;
+                            metrics.ReleaseCount = info.ReleaseCount;
+                            metrics.LatestReleaseTag = info.LatestReleaseTag;
+                            metrics.LatestReleaseAt = info.LatestReleaseAt;
+                            metrics.TotalReleaseDownloads = info.TotalReleaseDownloads;
                         }
                     }
+                    catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
+                    {
+                        if (ex is HttpRequestException { StatusCode: System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.TooManyRequests })
+                            releaseQuotaReached = true;
+                        logger.LogWarning("Release refresh failed for {Slug} ({Type})", project.Slug, ex.GetType().Name);
+                        if (GetMetrics(project.Slug) != null) continue;
+                    }
+                }
+                else if (GetMetrics(project.Slug) != null) continue;
+            }
+
+            if (!string.IsNullOrWhiteSpace(project.NpmPackage))
+            {
+                try
+                {
+                    var response = await clients.CreateClient("project-metrics").GetFromJsonAsync<NpmDownloads>(
+                        $"https://api.npmjs.org/downloads/point/last-month/{Uri.EscapeDataString(project.NpmPackage)}", budget.Token);
+                    metrics.NpmMonthlyDownloads = response?.Downloads;
+                }
+                catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
+                {
+                    logger.LogWarning("npm refresh failed for {Slug} ({Type})", project.Slug, ex.GetType().Name);
+                    if (GetMetrics(project.Slug) != null) continue;
                 }
             }
 
-            if (!string.IsNullOrWhiteSpace(request.NpmPackage))
-                metrics.NpmMonthlyDownloads = await GetNpmMonthlyDownloadsAsync(request.NpmPackage);
-
-            if (
-                metrics.ReleaseCount == 0
-                && metrics.Stars == 0
-                && metrics.NpmMonthlyDownloads is null
-            )
-                return null;
-
-            return metrics;
+            if (metrics.ReleaseCount > 0 || metrics.Stars > 0 || metrics.NpmMonthlyDownloads.HasValue)
+                _metrics[project.Slug] = metrics;
         }
-        catch
-        {
-            return null;
-        }
+        logger.LogInformation("Project metrics refresh finished at {Time} with {Count} records", clock.GetUtcNow(), _metrics.Count);
     }
 
-    private async Task<long?> GetNpmMonthlyDownloadsAsync(string package)
-    {
-        var cacheKey = $"npm-downloads:{package}";
-        if (_cache.TryGetValue(cacheKey, out object? cached))
-            return cached as long?;
-
-        try
-        {
-            var client = _httpClientFactory.CreateClient("project-metrics");
-            using var response = await client.GetAsync(
-                $"https://api.npmjs.org/downloads/point/last-month/{Uri.EscapeDataString(package)}"
-            );
-            if (!response.IsSuccessStatusCode)
-            {
-                _cache.Set(cacheKey, (long?)null, TimeSpan.FromMinutes(5));
-                return null;
-            }
-
-            var payload = await response.Content.ReadFromJsonAsync<NpmDownloadsResponse>();
-            long? downloads = payload?.Downloads;
-            _cache.Set(cacheKey, downloads, TimeSpan.FromMinutes(30));
-            return downloads;
-        }
-        catch
-        {
-            _cache.Set(cacheKey, (long?)null, TimeSpan.FromMinutes(5));
-            return null;
-        }
-    }
-
-    private static (string? Owner, string? Name) SplitRepo(string repo)
-    {
-        var parts = repo.Split(
-            '/',
-            StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries
-        );
-        return parts.Length == 2 ? (parts[0], parts[1]) : (null, null);
-    }
-
-    private sealed class NpmDownloadsResponse
-    {
-        public long Downloads { get; set; }
-    }
+    private sealed record NpmDownloads(long Downloads);
 }

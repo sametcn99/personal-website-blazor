@@ -87,11 +87,15 @@ public class HtmlRenderer : ComponentBase
             case "table":
                 RenderHtmlTable(builder, node);
                 break;
-            default:
+            case "abbr" or "article" or "b" or "br" or "caption" or "dd" or "del" or "div" or "dl" or "dt"
+                or "em" or "figcaption" or "figure" or "hr" or "i" or "ins" or "kbd" or "mark" or "s" or "samp"
+                or "section" or "small" or "span" or "strong" or "sub" or "sup" or "tbody" or "td" or "tfoot"
+                or "th" or "thead" or "tr" or "u" or "var":
                 builder.OpenElement(0, node.Name);
                 foreach (var attribute in node.Attributes)
                 {
-                    builder.AddAttribute(1, attribute.Name, attribute.Value);
+                    if (attribute.Name is "id" or "title" or "colspan" or "rowspan")
+                        builder.AddAttribute(1, attribute.Name, attribute.Value);
                 }
 
                 RenderNode(builder, node);

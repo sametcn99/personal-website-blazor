@@ -76,10 +76,9 @@
         <div class="mermaid-scale-chip" @onclick:stopPropagation="true">@GetScaleText()</div>
 
         <div class="mermaid-fullscreen-stage" @onclick:stopPropagation="true">
-            <div class="mermaid-fullscreen-diagram"
+            <div id="@(_fullscreenId + "-svg")" class="mermaid-fullscreen-diagram"
                  style="@GetFullscreenTransform()"
                  @ondblclick="ResetView">
-                @((MarkupString)SvgMarkup)
             </div>
         </div>
     </div>
@@ -94,7 +93,6 @@
     private bool Downloading;
     private bool IsFullscreen;
     private bool HasSvg;
-    private string SvgMarkup = string.Empty;
     private string _lastDefinition = string.Empty;
     private bool _renderRequested = true;
     private bool _diagramDomNeedsRefresh;
@@ -124,7 +122,6 @@
         _renderRequested = true;
         _diagramDomNeedsRefresh = false;
         IsLoading = true;
-        SvgMarkup = string.Empty;
         HasSvg = false;
     }
 
@@ -134,8 +131,8 @@
         {
             try
             {
-                _domModule = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "/dist/js/dom.min.js");
-                _contentModule = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "/dist/js/content-scripts.min.js");
+                _domModule = await JSRuntime.InvokeAsync<IJSObjectReference>("import", $"/{Assets["dist/js/dom.min.js"].TrimStart('/')}");
+                _contentModule = await JSRuntime.InvokeAsync<IJSObjectReference>("import", $"/{Assets["dist/js/content-scripts.min.js"].TrimStart('/')}");
             }
             catch (JSDisconnectedException)
             {
@@ -171,6 +168,7 @@
             _focusFullscreenRequested = false;
             try
             {
+                await _contentModule.InvokeVoidAsync("copyDiagram", _diagramId, _fullscreenId + "-svg");
                 await _domModule.InvokeVoidAsync("focusElementById", _fullscreenId);
             }
             catch (Exception ex)
@@ -189,7 +187,6 @@
 
             await _contentModule.InvokeVoidAsync("renderMermaidDiagram", _diagramId, Definition);
             HasSvg = true;
-            SvgMarkup = string.Empty;
         }
         catch (Exception ex)
         {
@@ -248,11 +245,10 @@
         {
             Downloading = true;
             await InvokeAsync(StateHasChanged);
-            await EnsureSvgMarkupLoaded();
             if (_contentModule is null)
                 return;
 
-            await _contentModule.InvokeVoidAsync("downloadSvgMarkup", SvgMarkup, "mermaid-diagram");
+            await _contentModule.InvokeVoidAsync("downloadDiagram", _diagramId, "mermaid-diagram");
 
             await Task.Delay(800);
             Downloading = false;
@@ -273,22 +269,10 @@
             return;
         }
 
-        await EnsureSvgMarkupLoaded();
         IsFullscreen = true;
         ResetView();
         _focusFullscreenRequested = true;
         await ToggleBodyScrollLock(true);
-    }
-
-    private async Task EnsureSvgMarkupLoaded()
-    {
-        if (!string.IsNullOrWhiteSpace(SvgMarkup))
-        {
-            return;
-        }
-
-        if (_contentModule is not null)
-            SvgMarkup = await _contentModule.InvokeAsync<string>("getElementInnerHtml", _diagramId);
     }
 
     private async Task CloseFullscreen()
@@ -414,8 +398,8 @@
         }
 
         if (_contentModule is not null)
-            await _contentModule.DisposeAsync();
+            await _contentModule.DisposeModuleAsync();
         if (_domModule is not null)
-            await _domModule.DisposeAsync();
+            await _domModule.DisposeModuleAsync();
     }
 }

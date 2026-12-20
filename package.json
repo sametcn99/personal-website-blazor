@@ -3,13 +3,21 @@
   "scripts": {
     "build:assets": "bun run build:css && bun run build:js",
     "build:css": "esbuild wwwroot/app.css wwwroot/css/*.css --outdir=wwwroot/dist/css --entry-names=[name].min --minify",
-    "build:js": "esbuild wwwroot/js/*.js --outdir=wwwroot/dist/js --entry-names=[name].min --bundle --format=esm --minify",
+    "build:js": "bun run scripts/build-client.mjs",
     "generate:images": "bun run scripts/generate-content-images.ts"
   },
   "devDependencies": {
     "@types/bun": "^1.4.0",
     "esbuild": "^0.28.2",
     "gray-matter": "^4.0.3",
-    "sharp": "^0.35.3"
+    "sharp": "0.35.6",
+    "highlight.js": "11.13.0",
+    "mermaid": "13.0.0",
+    "monaco-editor": "0.58.0",
+    "dompurify": "3.5.1"
+  },
+  "overrides": {
+    "js-yaml": "3.15.2",
+    "dompurify": "3.5.1"
   }
 }

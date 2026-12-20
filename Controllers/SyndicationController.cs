@@ -1,3 +1,4 @@
+using personal_website_blazor.Utilities;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using personal_website_blazor.Interfaces;
@@ -29,7 +30,7 @@ public class SyndicationController : ControllerBase
     [HttpGet("rss.xml")]
     public async Task<ActionResult> GetRss()
     {
-        var baseUri = new Uri($"{Request.Scheme}://{Request.Host}");
+        var baseUri = new Uri(ProfileUrls.SiteOrigin);
         var xml = await _feedService.BuildFeedAsync(baseUri);
         Response.Headers.CacheControl = $"public, max-age={_cacheOptions.Value.RssMaxAgeSeconds}";
         return Content(xml, "application/rss+xml");
@@ -38,7 +39,7 @@ public class SyndicationController : ControllerBase
     [HttpGet("sitemap.xml")]
     public async Task<ActionResult> GetSitemap()
     {
-        var baseUri = new Uri($"{Request.Scheme}://{Request.Host}");
+        var baseUri = new Uri(ProfileUrls.SiteOrigin);
         var xml = await _sitemapService.GenerateSitemapXmlAsync(baseUri);
         Response.Headers.CacheControl = $"public, max-age={_cacheOptions.Value.SitemapMaxAgeSeconds}";
         return Content(xml, "application/xml");
@@ -47,7 +48,7 @@ public class SyndicationController : ControllerBase
     [HttpGet("feed.json")]
     public async Task<ActionResult> GetFeedJson()
     {
-        var baseUrl = $"{Request.Scheme}://{Request.Host}";
+        var baseUrl = ProfileUrls.SiteOrigin;
         var allContents = await _contentService.GetAllContentsAsync();
 
         var items = allContents.Select(c => new
@@ -55,9 +56,9 @@ public class SyndicationController : ControllerBase
             id = $"{baseUrl}{c.Href}",
             url = $"{baseUrl}{c.Href}",
             title = c.Title,
+            // The source provides calendar dates only. JSON Feed timestamps require an offset.
+            content_text = string.IsNullOrWhiteSpace(c.Summary) ? c.Title : c.Summary,
             summary = c.Summary,
-            date_published = c.PublishedAt,
-            date_modified = c.UpdatedAt,
             tags = c.Tags,
         });
 

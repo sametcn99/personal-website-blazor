@@ -2,10 +2,8 @@
 @using personal_website_blazor.Models
 @using personal_website_blazor.Utilities
 @inject IStringLocalizer<SharedResources> Localizer
-@inject IHttpClientFactory HttpClientFactory
-@inject NavigationManager NavigationManager
+@inject IGitHubService GitHub
 @inject IJSRuntime Runtime
-@inject PersistentComponentState ApplicationState
 @implements IAsyncDisposable
 
 <PageTitle>README | Samet Can Cıncık</PageTitle>
@@ -29,6 +27,7 @@
     else
     {
         <article class="readme-article">
+            <p class="text-caption text-muted">GitHub · @_asOf.UtcDateTime.ToString("yyyy-MM-dd HH:mm") UTC</p>
             <TableOfContents Items="_tocItems" />
             <HtmlRenderer HtmlContent="@_htmlContent" />
             <p><a href="/repo">@Localizer["Readme_RepoDirectoryLink"]</a></p>
@@ -37,30 +36,13 @@
 </div>
 
 @code {
+    private DateTimeOffset _asOf;
     private bool _loading = true;
     private string? _error;
     private string _htmlContent = string.Empty;
     private TocItem[] _tocItems = Array.Empty<TocItem>();
     private bool _contentInitialized;
-    private PersistingComponentStateSubscription? _persistSubscription;
     private IJSObjectReference? _contentModule;
-
-    protected override void OnInitialized()
-    {
-        if (ApplicationState.TryTakeFromJson<ReadmeState>(nameof(ReadmePage), out var state) && state is not null)
-        {
-            _htmlContent = state.HtmlContent;
-            _error = state.Error;
-            _loading = string.IsNullOrWhiteSpace(_htmlContent);
-
-            if (!_loading)
-            {
-                _tocItems = HtmlUtility.ExtractHeadings(_htmlContent).ToArray();
-            }
-        }
-
-        _persistSubscription = ApplicationState.RegisterOnPersisting(PersistStateAsync);
-    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -74,15 +56,14 @@
             _loading = true;
             _error = null;
 
-            var client = HttpClientFactory.CreateClient();
-            var requestUri = NavigationManager.ToAbsoluteUri("api/readme");
-            var response = await client.GetFromJsonAsync<ReadmeResponse>(requestUri.ToString());
-            _htmlContent = response?.Html ?? string.Empty;
+            var readme = await GitHub.GetReadmeAsync();
+            _htmlContent = readme.Html;
+            _asOf = readme.AsOf;
             _tocItems = HtmlUtility.ExtractHeadings(_htmlContent).ToArray();
         }
-        catch (Exception ex)
+        catch (Services.GitHubUnavailableException)
         {
-            _error = $"Failed to fetch README: {ex.Message}";
+            _error = "GitHub README is temporarily unavailable.";
         }
         finally
         {
@@ -99,7 +80,7 @@
 
         try
         {
-            _contentModule ??= await Runtime.InvokeAsync<IJSObjectReference>("import", "/dist/js/content-scripts.min.js");
+            _contentModule ??= await Runtime.InvokeAsync<IJSObjectReference>("import", $"/{Assets["dist/js/content-scripts.min.js"].TrimStart('/')}");
             await _contentModule.InvokeVoidAsync("initContent");
             _contentInitialized = true;
         }
@@ -109,32 +90,10 @@
         }
     }
 
-    private sealed class ReadmeResponse
-    {
-        public string Html { get; set; } = string.Empty;
-    }
-
-    private Task PersistStateAsync()
-    {
-        ApplicationState.PersistAsJson(nameof(ReadmePage), new ReadmeState
-        {
-            HtmlContent = _htmlContent,
-            Error = _error,
-        });
-
-        return Task.CompletedTask;
-    }
-
     public async ValueTask DisposeAsync()
     {
-        _persistSubscription?.Dispose();
         if (_contentModule is not null)
-            await _contentModule.DisposeAsync();
+            await _contentModule.DisposeModuleAsync();
     }
 
-    private sealed class ReadmeState
-    {
-        public string HtmlContent { get; set; } = string.Empty;
-        public string? Error { get; set; }
-    }
 }

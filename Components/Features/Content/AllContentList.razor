@@ -1,8 +1,6 @@
 @page "/content"
 @inject IContentService ContentService
-@inject PersistentComponentState ApplicationState
 @inject IStringLocalizer<SharedResources> Localizer
-@implements IDisposable
 
 <PageTitle>All Content | Samet Can Cıncık</PageTitle>
 
@@ -123,7 +121,6 @@
     private string _sortBy = "date";
     private string _sortOrder = "desc";
     private bool _isLoading = true;
-    private PersistingComponentStateSubscription? _persistSubscription;
 
     private List<ContentEntry> FilteredEntries
     {
@@ -159,24 +156,8 @@
         }
     }
 
-    protected override void OnInitialized()
-    {
-        if (ApplicationState.TryTakeFromJson<List<ContentEntry>>(nameof(AllContentList), out var entries) && entries is not null)
-        {
-            _entries = entries;
-            _isLoading = false;
-        }
-
-        _persistSubscription = ApplicationState.RegisterOnPersisting(PersistStateAsync);
-    }
-
     protected override async Task OnInitializedAsync()
     {
-        if (!_isLoading)
-        {
-            return;
-        }
-
         var writingTask = ContentService.GetPostMetadataListAsync("posts");
         var gistTask = ContentService.GetPostMetadataListAsync("gists");
         var projectTask = ContentService.GetPostMetadataListAsync("projects");
@@ -217,14 +198,6 @@
 
     private static string GetDateLabel(PostModel post) =>
         GetEffectiveDate(post)?.ToString("yyyy-MM-dd") ?? string.Empty;
-
-    private Task PersistStateAsync()
-    {
-        ApplicationState.PersistAsJson(nameof(AllContentList), _entries);
-        return Task.CompletedTask;
-    }
-
-    public void Dispose() => _persistSubscription?.Dispose();
 
     private sealed class ContentEntry
     {

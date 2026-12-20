@@ -34,7 +34,7 @@
 
         try
         {
-            _domModule = await JS.InvokeAsync<IJSObjectReference>("import", "/dist/js/dom.min.js");
+            _domModule = await JS.InvokeAsync<IJSObjectReference>("import", $"/{Assets["dist/js/dom.min.js"].TrimStart('/')}");
         }
         catch (JSDisconnectedException)
         {
@@ -82,6 +82,6 @@
         _toastCts?.Cancel();
         _toastCts?.Dispose();
         if (_domModule is not null)
-            await _domModule.DisposeAsync();
+            await _domModule.DisposeModuleAsync();
     }
 }

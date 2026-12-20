@@ -1,8 +1,18 @@
 let mermaidReadyPromise = null
 let mermaidInstance = null
-const mermaidModuleUrl = "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs"
+const asset = name => new URL(document.getElementById("site-assets").dataset[name], document.baseURI).href
+const loadStyle = name => {
+  if (document.querySelector(`link[data-style="${name}"]`)) return
+  const link = document.createElement("link")
+  link.rel = "stylesheet"
+  link.dataset.style = name
+  link.href = asset(name)
+  link.onerror = () => link.remove()
+  document.head.appendChild(link)
+}
 const mermaidThemeConfig = {
   startOnLoad: false,
+  securityLevel: "strict",
   theme: "base",
   themeVariables: {
     darkMode: true,
@@ -36,7 +46,7 @@ export const ensureMermaidReady = async () => {
   }
 
   if (!mermaidReadyPromise) {
-    mermaidReadyPromise = import(mermaidModuleUrl)
+    mermaidReadyPromise = import(asset("diagram"))
       .then((module) => {
         mermaidInstance = module.default
         mermaidInstance.initialize(mermaidThemeConfig)
@@ -66,34 +76,22 @@ export const renderMermaidDiagram = async (containerId, definition) => {
     return true
   } catch (error) {
     console.error("Mermaid render error:", error)
-    container.innerHTML = `<pre style="margin:0; overflow:auto;">${definition}</pre>`
+    const fallback = document.createElement("pre")
+    fallback.textContent = definition
+    container.replaceChildren(fallback)
     throw error
   }
 }
 
-export const renderMermaidToSvg = async (definition, diagramId) => {
-  if (!definition) {
-    return ""
-  }
-
-  const mermaid = await ensureMermaidReady()
-  const renderId = diagramId || `mermaid-svg-${Date.now()}`
-  const result = await mermaid.render(renderId, definition.trim())
-  return result.svg || ""
+// Keep rendered SVG in the browser. Never round-trip markup through the circuit.
+export const copyDiagram = (from, to) => {
+  const svg = document.getElementById(from)?.querySelector("svg")
+  if (svg) document.getElementById(to)?.replaceChildren(svg.cloneNode(true))
 }
 
-export const downloadSvgMarkup = (svgMarkup, filenamePrefix = "mermaid-diagram") => {
-  if (!svgMarkup) {
-    return
-  }
-
-  const parser = new DOMParser()
-  const doc = parser.parseFromString(svgMarkup, "image/svg+xml")
-  const svgElement = doc.querySelector("svg")
-
-  if (!svgElement) {
-    return
-  }
+export const downloadDiagram = (id, filenamePrefix = "mermaid-diagram") => {
+  const svgElement = document.getElementById(id)?.querySelector("svg")?.cloneNode(true)
+  if (!svgElement) return
 
   if (!svgElement.getAttribute("xmlns")) {
     svgElement.setAttribute("xmlns", "http://www.w3.org/2000/svg")
@@ -120,86 +118,6 @@ export const downloadSvgMarkup = (svgMarkup, filenamePrefix = "mermaid-diagram")
   link.click()
   document.body.removeChild(link)
   URL.revokeObjectURL(url)
-}
-
-export const getElementInnerHtml = (elementId) => {
-  const element = document.getElementById(elementId)
-  return element?.innerHTML || ""
-}
-
-export const hasSvgContent = (elementId) => {
-  const element = document.getElementById(elementId)
-  return !!element?.querySelector("svg")
-}
-
-function decorateCodeBlocks() {
-  console.log("Decorating code blocks...")
-  const codeBlocks = document.querySelectorAll("pre code")
-
-  if (codeBlocks.length === 0) {
-  }
-
-  codeBlocks.forEach((block) => {
-    const pre = block.parentElement
-
-    if (pre.closest(".code-component-container")) return
-
-    if (pre.parentNode.classList.contains("code-block-wrapper")) return
-
-    console.log("Processing block:", block.className)
-
-    let lang = "text"
-    block.classList.forEach((cls) => {
-      if (cls.startsWith("language-")) {
-        lang = cls.replace("language-", "")
-      }
-    })
-
-    const wrapper = document.createElement("div")
-    wrapper.className = "code-block-wrapper"
-
-    const header = document.createElement("div")
-    header.className = "code-block-header"
-
-    const langSpan = document.createElement("span")
-    langSpan.className = "code-lang"
-    langSpan.textContent = lang
-
-    const copyBtn = document.createElement("button")
-    copyBtn.className = "copy-btn"
-    copyBtn.title = "Copy to clipboard"
-    copyBtn.innerHTML = `
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
-        `
-    copyBtn.onclick = () => {
-      navigator.clipboard.writeText(block.textContent)
-      const originalHTML = copyBtn.innerHTML
-      copyBtn.innerHTML =
-        '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>'
-      setTimeout(() => {
-        copyBtn.innerHTML = originalHTML
-      }, 2000)
-    }
-
-    header.appendChild(langSpan)
-    header.appendChild(copyBtn)
-
-    if (window.hljs) {
-      window.hljs.highlightElement(block)
-    }
-
-    pre.parentNode.insertBefore(wrapper, pre)
-    wrapper.appendChild(header)
-    wrapper.appendChild(pre)
-  })
-}
-
-let contentInitState = {
-  lastPath: "",
-  lastRunAt: 0,
 }
 
 let tocRailCleanup = null
@@ -333,18 +251,7 @@ function initTocRail() {
 }
 
 export const initContent = () => {
-  const currentPath = `${window.location.pathname}${window.location.search}`
-  const now = Date.now()
-
-  // Prevent duplicate init runs caused by rapid consecutive renders.
-  if (contentInitState.lastPath === currentPath && now - contentInitState.lastRunAt < 1000) {
-    return
-  }
-
-  contentInitState.lastPath = currentPath
-  contentInitState.lastRunAt = now
-
-  decorateCodeBlocks()
+  initSnippets()
   tocRailCleanup?.()
   tocRailCleanup = null
   inlineTocCleanup?.()
@@ -353,173 +260,112 @@ export const initContent = () => {
   initInlineToc()
 }
 
-export const highlightCode = (elementId) => {
-  const element = document.getElementById(elementId)
-  if (element && globalThis.Prism) {
-    globalThis.Prism.highlightElement(element)
-  }
-}
 
-let monacoReadyPromise = null
-
-export const ensureMonacoReady = async () => {
-  if (globalThis.monaco) {
-    return globalThis.monaco
-  }
-
-  if (!monacoReadyPromise) {
-    monacoReadyPromise = new Promise((resolve, reject) => {
-      const script = document.createElement("script")
-      script.src = "https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs/loader.min.js"
-      script.onload = () => {
-        globalThis.require.config({
-          paths: {
-            vs: "https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs",
-          },
-        })
-        globalThis.require(["vs/editor/editor.main"], function () {
-          resolve(globalThis.monaco)
-        })
-      }
-      script.onerror = reject
-      document.head.appendChild(script)
-    })
-  }
-
-  return monacoReadyPromise
-}
-
-export const renderMonacoEditor = async (containerId, code, language) => {
-  const container = document.getElementById(containerId)
-  if (!container) return
-
-  const frame = container.closest(".code-component-container")
+const editors = new Map()
+let editorImport
+async function openEditor(frame, code, lang) {
+  const host = frame.querySelector(".monaco-code-container")
   const source = frame.querySelector(".code-component-pre")
+  const button = frame.querySelector("[data-source-editor]")
   const toggle = frame.querySelector("[data-source-toggle]")
-  const fullscreen = frame.querySelector("[data-source-fullscreen]")
-  toggle.disabled = true
-  fullscreen.hidden = !document.fullscreenEnabled
-  fullscreen.onclick = () => document.fullscreenElement === frame
-    ? document.exitFullscreen()
-    : frame.requestFullscreen()
-  frame.onfullscreenchange = () => {
-    fullscreen.title = document.fullscreenElement === frame ? "Exit fullscreen (Esc)" : "Fullscreen"
-  }
-  frame.querySelector("[data-source-download]").onclick = () => {
-    const lang = language.toLowerCase()
-    const extensions = new Map([
-      ["typescript", "ts"], ["javascript", "js"], ["python", "py"],
-      ["csharp", "cs"], ["bash", "sh"], ["shell", "sh"], ["markdown", "md"],
-    ])
-    const ext = extensions.get(lang) ?? (/^(tsx?|jsx?|json|css|html|yaml|sql|sh|go|rs|cs|py|md)$/.test(lang) ? lang : "txt")
-    const link = document.createElement("a")
-    link.href = URL.createObjectURL(new Blob([code], { type: "text/plain;charset=utf-8" }))
-    link.download = "snippet." + ext
-    link.click()
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000)
-  }
-
-  try {
-    const monaco = await ensureMonacoReady()
-
-    let monacoLang = "plaintext"
-    if (language) {
-      const searchLang = language.toLowerCase()
-      const languages = monaco.languages.getLanguages()
-
-      const match = languages.find(
-        (l) =>
-          l.id.toLowerCase() === searchLang ||
-          (l.aliases && l.aliases.some((a) => a.toLowerCase() === searchLang)) ||
-          (l.extensions && l.extensions.some((e) => e.toLowerCase() === `.${searchLang}`)) ||
-          (l.extensions && l.extensions.some((e) => e.toLowerCase() === searchLang)),
-      )
-
-      if (match) {
-        monacoLang = match.id
-      } else {
-        // Fallbacks for common mappings not directly in aliases
-        const fallbackMap = {
-          md: "markdown",
-          sh: "shell",
-          bash: "shell",
-          py: "python",
-          yml: "yaml",
-        }
-        monacoLang = fallbackMap[searchLang] || searchLang
-      }
-    }
-
-    const lines = code.split("\n").length
-    const lineHeight = 19
-    const editorHeight = Math.min(Math.max(lines * lineHeight + 20, 80), 800)
-    container.style.height = `${editorHeight}px`
-
-    // Define a custom theme matching the application design
-    monaco.editor.defineTheme("personal-website-theme", {
-      base: "vs-dark",
-      inherit: true,
-      rules: [
-        { token: "comment", foreground: "5C6370" },
-        { token: "keyword", foreground: "C678DD" },
-        { token: "string", foreground: "98C379" },
-        { token: "number", foreground: "D19A66" },
-        { token: "type", foreground: "E5C07B" },
-        { token: "delimiter", foreground: "ABB2BF" },
-      ],
-      colors: {
-        "editor.background": "#0a0a0a",
-        "editor.foreground": "#ededed",
-        "editorCursor.foreground": "#ffffff",
-        "editorLineNumber.foreground": "#6e6e6e",
-        "editorLineNumber.activeForeground": "#ededed",
-        "editor.selectionBackground": "#ededed38",
-        "editor.inactiveSelectionBackground": "#ededed24",
-        "editor.lineHighlightBackground": "#1a1a1a66",
-        "editorWhitespace.foreground": "#2e2e2e",
-        "editorIndentGuide.background1": "#1f1f1f",
-        "editorIndentGuide.activeBackground1": "#2e2e2e",
-        "editorGutter.background": "#0a0a0a",
-        "minimap.background": "#0a0a0a",
-        "scrollbarSlider.background": "#a1a1a120",
-        "scrollbarSlider.hoverBackground": "#ededed40",
-        "scrollbarSlider.activeBackground": "#ffffff55",
-      },
-    })
-
-    // Clear previous content if any
-    container.innerHTML = ""
-
-    monaco.editor.create(container, {
-      value: code,
-      language: monacoLang,
-      theme: "personal-website-theme",
-      readOnly: true,
-      minimap: { enabled: false },
-      fontFamily: '"Azeret Mono", Consolas, Monaco, "Courier New", monospace',
-      fontLigatures: true,
-      fontSize: 14,
-      scrollBeyondLastLine: false,
-      automaticLayout: true,
-      lineNumbers: "on",
-      renderLineHighlight: "none",
-      domReadOnly: true,
-      contextmenu: false,
-      scrollbar: {
-        vertical: "auto",
-        horizontal: "auto",
-      },
-    })
-    source.hidden = true
+  if (editors.has(host)) {
+    disposeEditor(host)
+    source.hidden = false
+    host.hidden = true
+    button.setAttribute("aria-pressed", "false")
+    button.title = "Open interactive editor"
     toggle.disabled = false
-    toggle.onclick = () => {
-      source.hidden = !source.hidden
-      container.hidden = !source.hidden
-      toggle.setAttribute("aria-pressed", String(!source.hidden))
-      toggle.title = source.hidden ? "Show plain text" : "Show highlighted code"
+    return
+  }
+
+  button.disabled = true
+  try {
+    loadStyle("editorCss")
+    globalThis.MonacoEnvironment ??= { getWorker: () => new Worker(asset("worker"), { type: "module" }) }
+    editorImport ??= import(asset("editor"))
+    const monaco = await editorImport
+    if (!frame.isConnected) return
+    const language = monaco.languages.getLanguages().find(l =>
+      l.id === lang || l.aliases?.some(a => a.toLowerCase() === lang) || l.extensions?.includes("." + lang))
+    host.style.height = Math.min(800, Math.max(100, code.split("\n").length * 19 + 20)) + "px"
+    host.hidden = false
+    const editor = monaco.editor.create(host, {
+      value: code, language: language?.id ?? "plaintext", readOnly: true, theme: "vs-dark",
+      automaticLayout: true, minimap: { enabled: false }, scrollBeyondLastLine: false, fontSize: 14,
+    })
+    editors.set(host, editor)
+    source.hidden = true
+    toggle.disabled = true
+    button.setAttribute("aria-pressed", "true")
+    button.title = "Close interactive editor"
+  } catch {
+    editorImport = undefined
+    host.hidden = true
+    source.hidden = false
+    button.title = "Retry interactive editor"
+  } finally { button.disabled = false }
+}
+
+function disposeEditor(host) {
+  const editor = editors.get(host)
+  const model = editor?.getModel()
+  editor?.dispose()
+  model?.dispose()
+  editors.delete(host)
+}
+
+const observer = new MutationObserver(() => {
+  for (const host of editors.keys()) if (!host.isConnected) disposeEditor(host)
+  if (!document.querySelector(".toc-rail")) {
+    tocRailCleanup?.()
+    tocRailCleanup = null
+  }
+})
+observer.observe(document.body, { childList: true, subtree: true })
+
+function initSnippets() {
+  const frames = document.querySelectorAll(".code-component-container:not([data-ready])")
+  if (!frames.length) return
+  loadStyle("syntax")
+  const highlighter = import(asset("highlight"))
+  for (const frame of frames) {
+    frame.dataset.ready = "true"
+    const lang = frame.dataset.language.toLowerCase()
+    const block = frame.querySelector("pre code")
+    const code = block.textContent
+    const toggle = frame.querySelector("[data-source-toggle]")
+    const copy = frame.querySelector("[data-source-copy]")
+    const fullscreen = frame.querySelector("[data-source-fullscreen]")
+    frame.querySelector("[data-source-editor]").onclick = () => openEditor(frame, code, lang)
+    fullscreen.hidden = !document.fullscreenEnabled
+    fullscreen.onclick = () => document.fullscreenElement === frame ? document.exitFullscreen() : frame.requestFullscreen()
+    frame.onfullscreenchange = () => { fullscreen.title = document.fullscreenElement === frame ? "Exit fullscreen" : "Fullscreen" }
+    copy.onclick = async () => {
+      try { await navigator.clipboard.writeText(code); copy.title = "Copied" }
+      catch { copy.title = "Clipboard unavailable" }
+      setTimeout(() => { copy.title = "Copy code" }, 1500)
     }
-  } catch (e) {
-    console.error("Monaco editor error:", e)
-    container.hidden = true
+    frame.querySelector("[data-source-download]").onclick = () => {
+      const ext = { typescript:"ts", javascript:"js", python:"py", csharp:"cs", bash:"sh", shell:"sh", markdown:"md" }[lang]
+      const link = document.createElement("a")
+      link.download = "snippet." + (ext ?? (/^[a-z0-9]{1,8}$/.test(lang) ? lang : "txt"))
+      link.href = URL.createObjectURL(new Blob([code], {type:"text/plain;charset=utf-8"}))
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+    }
+    toggle.disabled = true
+    highlighter.then(({default: hljs}) => {
+      if (!block.isConnected || !lang || !hljs.getLanguage(lang)) return
+      const html = hljs.highlight(code, { language: lang, ignoreIllegals: true }).value
+      block.innerHTML = html
+      toggle.disabled = false
+      toggle.onclick = () => {
+        const plain = toggle.getAttribute("aria-pressed") !== "true"
+        if (plain) block.textContent = code
+        else block.innerHTML = html
+        toggle.setAttribute("aria-pressed", String(plain))
+        toggle.title = plain ? "Show highlighted code" : "Show plain text"
+      }
+    }).catch(() => { block.textContent = code })
   }
 }

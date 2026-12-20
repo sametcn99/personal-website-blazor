@@ -20,7 +20,7 @@ function Assert-Status {
 function Get-Body {
     param([string]$Path)
 
-    return (curl.exe --fail --show-error --silent "$base$Path" | Out-String)
+    return (curl --fail --show-error --silent "$base$Path" | Out-String)
 }
 
 $llms = Assert-Status "/llms.txt"
@@ -30,8 +30,6 @@ $timeline = Assert-Status "/api/timeline"
 $skills = Assert-Status "/api/skills"
 $github = Assert-Status "/api/profile/github"
 $auth = Assert-Status "/auth.md"
-$protectedResource = Assert-Status "/.well-known/oauth-protected-resource"
-$authorizationServer = Assert-Status "/.well-known/oauth-authorization-server"
 $webBotAuthDirectory = Assert-Status "/.well-known/http-message-signatures-directory"
 $a2aCard = Assert-Status "/.well-known/agent-card.json"
 $mcpCard = Assert-Status "/.well-known/mcp/server-card.json"
@@ -52,14 +50,13 @@ $fullBody = Get-Body "/llms-full.txt"
 $profileBody = Get-Body "/api/profile"
 $openApiBody = Get-Body "/openapi.json"
 $sitemapBody = Get-Body "/sitemap.xml"
-$authorizationServerBody = Get-Body "/.well-known/oauth-authorization-server"
 $webBotAuthDirectoryBody = Get-Body "/.well-known/http-message-signatures-directory"
 $a2aCardBody = Get-Body "/.well-known/agent-card.json"
 $mcpCardBody = Get-Body "/.well-known/mcp/server-card.json"
 $aiCatalogBody = Get-Body "/.well-known/ai-catalog.json"
 $ogImageBody = Get-Body "/opengraph-image?title=Dynamic%20field%20note%20%26%20tests&description=Graphite%20and%20brass%20theme&type=gist&date=2026-08-19&path=%2Fgist%2Fdynamic-field-note"
 $faviconBody = Get-Body "/favicon.svg"
-$mcpInitializeBody = curl.exe --fail --show-error --silent --request POST --header "Content-Type: application/json" --data '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"validation","version":"1.0"}}}' "$base/mcp" | Out-String
+$mcpInitializeBody = curl --fail --show-error --silent --request POST --header "Content-Type: application/json" --data '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"validation","version":"1.0"}}}' "$base/mcp" | Out-String
 
 function Invoke-Mcp {
     param([hashtable]$Payload)
@@ -105,11 +102,12 @@ foreach ($property in @("name", "jobTitle", "skills", "experience", "education",
     }
 }
 
-$authorizationServerDocument = $authorizationServerBody | ConvertFrom-Json
-if ($null -eq $authorizationServerDocument.agent_auth -or
-    [string]::IsNullOrWhiteSpace($authorizationServerDocument.agent_auth.register_uri) -or
-    $authorizationServerDocument.agent_auth.identity_types_supported.Count -eq 0) {
-    throw "Authorization server metadata is missing agent_auth registration metadata"
+if ($auth.Content -notmatch "require no authentication" -or $auth.Content -match "/agent/(register|token)") {
+    throw "Public access documentation must match the read-only API"
+}
+foreach ($path in @("/.well-known/oauth-protected-resource", "/.well-known/oauth-authorization-server")) {
+    $status = (Invoke-WebRequest -Uri "$base$path" -SkipHttpErrorCheck).StatusCode
+    if ($status -ne "404") { throw "Unexpected OAuth discovery response at $path" }
 }
 
 $webBotAuthDirectoryDocument = $webBotAuthDirectoryBody | ConvertFrom-Json

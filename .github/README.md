@@ -31,11 +31,11 @@ The project uses a **flat feature-based architecture** — all layers live at th
 | **Markdown**            | Markdig (MDX/MD parsing, YAML frontmatter)        |
 | **HTML Processing**     | HtmlAgilityPack (HTML-to-component mapping)       |
 | **YAML**                | YamlDotNet (frontmatter parsing)                  |
-| **GitHub API**          | Octokit SDK (repository listing, README fetching) |
-| **Caching**             | `IMemoryCache` (in-memory, per-request scoped)    |
+| **GitHub API**          | Named HTTP clients with timeouts and snapshot caching |
+| **Caching**             | `IMemoryCache` and a shared publication index    |
 | **Analytics**           | Umami (self-hosted, privacy-friendly)             |
 | **Diagrams**            | Mermaid.js (client-side rendering via JS interop) |
-| **Syntax Highlighting** | Monaco Editor (WASM-based code component)         |
+| **Syntax Highlighting** | Local highlight.js and optional Monaco editor         |
 | **Deployment**          | Docker (multi-stage build, Kestrel)               |
 
 ## Features
@@ -46,7 +46,7 @@ The project uses a **flat feature-based architecture** — all layers live at th
 - [x] **Site-wide Search** — Global search across all content types, social links, and GitHub repositories with debounced input
 - [x] **Random Article Navigation** — Random post/gist/project suggestions below article prev/next navigation
 - [x] **HTML-to-Blazor Component Mapping** — Automatic conversion of markdown-rendered HTML to Blazor components (code blocks, blockquotes, details/summary, tables, mermaid diagrams)
-- [x] **Monaco Editor Code Blocks** — WASM-based syntax-highlighted code editor with loading skeleton animation
+- [x] **Monaco Editor Code Blocks** — Open the editor on demand from a highlighted code sample
 - [x] **Mermaid.js Diagrams** — Client-side diagram rendering in markdown content
 - [x] **RSS/Atom + JSON Feed** — `/rss.xml` and `/feed.json` endpoints for content syndication
 - [x] **Dynamic Sitemap** — Auto-generated `/sitemap.xml` based on content structure
@@ -65,7 +65,7 @@ The project uses a **flat feature-based architecture** — all layers live at th
 
 ### Requirements
 
-- .NET 10.0 SDK or higher
+- .NET 10 SDK and Bun 1.5.0
 
 ### Running Locally
 
@@ -82,23 +82,19 @@ dotnet watch
 
 Open `http://localhost:5117` in your browser.
 
-### GitHub Token Configuration
+### Publication and external data
 
-The app reads GitHub repositories and README via the Octokit SDK. Token is configured via .NET configuration key `GitHub:Token`.
+The server loads posts, gists and projects once at startup. Each file needs a unique slug within its section, a title and an explicit published status. Keep drafts outside the release tree. Restart the server after editing content. The Docker build runs the publication check before packaging.
 
-**Local development** (User Secrets):
+GitHub API access is optional. Configure GitHub__Token through the platform secret manager for higher quotas. Raw README and npm traffic never use that token. Project statistics refresh in the background every 45 minutes in production. Set GitHub__RefreshMetrics=false to disable the worker. API calls can reuse the last successful response for up to 24 hours. With no usable data they return 503 and Retry-After.
 
-```bash
-dotnet user-secrets set "GitHub:Token" "ghp_your_token_here"
-```
+GET /health checks liveness. GET /health/ready checks the content index, profiles and web assets independently of GitHub. The PersonalWebsite meter tracks disconnects, rejected requests, publication count and repository snapshot age in seconds (-1 before the first success). ASP.NET Core provides request duration metrics.
 
-**Environment variable**:
+Use AllowedHosts for accepted host names and TrustedProxies for semicolon-separated IP addresses or DNS names of the immediate proxy. Only the last hop can forward the protocol and client IP. The container defaults to coolify-proxy. Restart it after a proxy address change. Public links use https://sametcc.me. The app runs as the app user. Keys require a writable /app/data-protection-keys directory. Without shared storage, replacing a container can invalidate open forms.
 
-```bash
-export GitHub__Token="ghp_your_token_here"
-```
+### Regression checks
 
-**Coolify / Docker**: Set `GitHub__Token` in the environment/secrets configuration.
+Run dotnet test personal-website-blazor.slnx. To check real Blazor connections, publish the site and run scripts/verify-interactions.cjs with Node, passing the local origin as its argument. The script requires Playwright and Chromium. CHROMIUM_PATH can select a local Chromium executable.
 
 ## Running with Docker
 
@@ -128,7 +124,7 @@ tags: ["csharp", "blazor"]
 
 `HtmlRenderer` is a custom Blazor component that takes raw HTML (from Markdig output) and maps elements to Blazor components:
 
-- `<pre><code>` → `CodeComponent` (Monaco editor with syntax highlighting)
+- `<pre><code>` → `CodeComponent` (highlight.js with Monaco on demand)
 - `<blockquote>` → `HtmlBlockquote`
 - `<details>` → `HtmlDetails`
 - `<table>` → Styled table with responsive wrapper
@@ -147,9 +143,9 @@ tags: ["csharp", "blazor"]
 
 1. Exception handler (production only)
 2. Forwarded headers
-3. HSTS + HTTPS redirect (production only)
-4. Security headers (CSP, X-Frame-Options, etc.)
-5. API rate limiting (120 req/min per IP)
+3. Localization and rate limiting (120 requests per IP per minute, six simultaneous expensive requests)
+4. HSTS + HTTPS redirect (production only)
+5. Security headers (CSP, X-Frame-Options, etc.)
 6. Response cache policy (static assets, feeds, manifest)
 7. Antiforgery validation
 8. MVC Controllers (`MapControllers()`)

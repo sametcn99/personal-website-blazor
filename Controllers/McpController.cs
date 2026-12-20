@@ -1,3 +1,4 @@
+using personal_website_blazor.Utilities;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using personal_website_blazor.Interfaces;
@@ -29,8 +30,27 @@ public sealed class McpController : ControllerBase
     }
 
     [HttpPost]
+    [RequestSizeLimit(16 * 1024)]
     public async Task<IActionResult> Handle([FromBody] JsonElement request)
     {
+        if (Request.Headers.TryGetValue("Origin", out var origins)
+            && (origins.Count != 1 || !AllowedOrigin(origins[0])))
+            return StatusCode(StatusCodes.Status403Forbidden);
+        if (Request.Headers.TryGetValue("MCP-Protocol-Version", out var versions)
+            && (versions.Count != 1 || versions[0] != "2025-06-18"))
+            return BadRequest();
+
+        if (request.ValueKind != JsonValueKind.Object
+            || !request.TryGetProperty("jsonrpc", out var version) || version.ValueKind != JsonValueKind.String
+            || version.GetString() != "2.0"
+            || (request.TryGetProperty("id", out var id) && id.ValueKind is not
+                (JsonValueKind.String or JsonValueKind.Number or JsonValueKind.Null)))
+            return JsonRpcError(null, -32600, "Invalid JSON-RPC envelope.");
+
+        if (request.TryGetProperty("params", out var args) &&
+            (args.ValueKind != JsonValueKind.Object || !WithinBudget(args)))
+            return JsonRpcError(GetRequestId(request), -32602, "Invalid or oversized parameters.");
+
         if (!request.TryGetProperty("method", out var methodElement)
             || methodElement.ValueKind != JsonValueKind.String)
         {
@@ -75,6 +95,21 @@ public sealed class McpController : ControllerBase
         };
     }
 
+    private bool AllowedOrigin(string? origin) =>
+        string.Equals(origin, ProfileUrls.SiteOrigin, StringComparison.OrdinalIgnoreCase)
+        || string.Equals(origin, "https://www.sametcc.me", StringComparison.OrdinalIgnoreCase)
+        || (HttpContext.RequestServices.GetRequiredService<IHostEnvironment>().IsDevelopment()
+            && string.Equals(origin, $"{Request.Scheme}://{Request.Host}", StringComparison.OrdinalIgnoreCase));
+
+    private static bool WithinBudget(JsonElement value, int depth = 0) =>
+        depth <= 6 && value.ValueKind switch
+        {
+            JsonValueKind.Array => value.GetArrayLength() <= 32 && value.EnumerateArray().All(v => WithinBudget(v, depth + 1)),
+            JsonValueKind.Object => value.EnumerateObject().All(p => p.Name.Length <= 80 && WithinBudget(p.Value, depth + 1)),
+            JsonValueKind.String => value.GetString()!.Length <= 512,
+            _ => true
+        };
+
     private async Task<IActionResult> CallToolAsync(JsonElement? requestId, JsonElement request)
     {
         try
@@ -85,6 +120,12 @@ public sealed class McpController : ControllerBase
             {
                 return JsonRpcError(requestId, -32602, "tools/call requires a tool name.");
             }
+
+            if (parameters.TryGetProperty("arguments", out var supplied) && supplied.ValueKind != JsonValueKind.Object)
+                return JsonRpcError(requestId, -32602, "arguments must be an object.");
+            if (supplied.ValueKind == JsonValueKind.Object && supplied.TryGetProperty("query", out var query)
+                && (query.ValueKind != JsonValueKind.String || query.GetString()!.Length > 200 || query.GetString()!.Any(char.IsControl)))
+                return JsonRpcError(requestId, -32602, "Invalid query.");
 
             var arguments = parameters.TryGetProperty("arguments", out var argumentsElement)
                 && argumentsElement.ValueKind == JsonValueKind.Object
@@ -202,7 +243,7 @@ public sealed class McpController : ControllerBase
         }
 
         var uri = uriElement.GetString();
-        var baseUrl = $"{Request.Scheme}://{Request.Host}";
+        var baseUrl = ProfileUrls.SiteOrigin;
         string? text = uri switch
         {
             "sametcc://profile" => JsonSerializer.Serialize(await _profileService.GetProfileAsync()),
@@ -388,7 +429,7 @@ public sealed class McpController : ControllerBase
     {
         if (arguments.ValueKind != JsonValueKind.Object || !arguments.TryGetProperty(name, out var value))
             return Array.Empty<string>();
-        if (value.ValueKind != JsonValueKind.Array)
+        if (value.ValueKind != JsonValueKind.Array || value.EnumerateArray().Any(x => x.ValueKind != JsonValueKind.String))
             throw new ArgumentException($"{name} must be an array of strings.");
         return value.EnumerateArray()
             .Where(item => item.ValueKind == JsonValueKind.String)

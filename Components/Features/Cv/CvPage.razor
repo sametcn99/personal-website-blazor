@@ -70,10 +70,7 @@
             if (File.Exists(path))
             {
                 var markdown = await File.ReadAllTextAsync(path);
-                var pipeline = new MarkdownPipelineBuilder()
-                    .UseAdvancedExtensions()
-                    .Build();
-                _htmlContent = Markdown.ToHtml(markdown, pipeline);
+                _htmlContent = PublishedHtml.Render(markdown);
                 _tocItems = HtmlUtility.ExtractHeadings(_htmlContent).ToArray();
             }
         }
@@ -92,7 +89,7 @@
 
         try
         {
-            _contentModule ??= await Runtime.InvokeAsync<IJSObjectReference>("import", "/dist/js/content-scripts.min.js");
+            _contentModule ??= await Runtime.InvokeAsync<IJSObjectReference>("import", $"/{Assets["dist/js/content-scripts.min.js"].TrimStart('/')}");
             await _contentModule.InvokeVoidAsync("initContent");
             _contentInitialized = true;
         }
@@ -112,6 +109,6 @@
     {
         _persistSubscription?.Dispose();
         if (_contentModule is not null)
-            await _contentModule.DisposeAsync();
+            await _contentModule.DisposeModuleAsync();
     }
 }

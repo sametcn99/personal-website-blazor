@@ -10,3 +10,5 @@
 **/.env.*
 **/appsettings.Development.json
 README.md
+
+wwwroot/dist

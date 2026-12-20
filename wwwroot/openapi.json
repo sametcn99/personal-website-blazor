@@ -99,7 +99,11 @@
     },
     "responses": {
       "NotFound": { "description": "Resource not found" },
-      "Unavailable": { "description": "Upstream data is temporarily unavailable" },
+      "Unavailable": {
+        "description": "Upstream data is temporarily unavailable",
+        "headers": { "Retry-After": { "schema": { "type": "integer" } } },
+        "content": { "application/problem+json": { "schema": { "type": "object", "properties": { "status": { "type": "integer" }, "title": { "type": "string" } } } } }
+      },
       "HtmlDocument": { "description": "Rendered HTML document", "content": { "application/json": { "schema": { "type": "object", "required": ["html"], "properties": { "html": { "type": "string" } } } } } }
     },
     "schemas": {
@@ -119,6 +123,9 @@
           "canonicalUrl": { "type": ["string", "null"] },
           "contentType": { "type": "string" },
           "status": { "type": "string" },
+          "projectStatus": { "type": ["string", "null"] },
+          "repo": { "type": ["string", "null"] },
+          "npmPackage": { "type": ["string", "null"] },
           "language": { "type": "string" }
         }
       },

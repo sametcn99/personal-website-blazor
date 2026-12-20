@@ -84,16 +84,14 @@ public sealed class ProfileController : ControllerBase
             {
                 Profile = profile,
                 Repositories = repositories,
-                RetrievedAt = DateTimeOffset.UtcNow.ToString("O"),
+                RetrievedAt = (_gitHubService.ProfileAsOf < _gitHubService.RepositoriesAsOf
+                    ? _gitHubService.ProfileAsOf : _gitHubService.RepositoriesAsOf)?.ToString("O") ?? "",
             });
         }
-        catch
+        catch (Services.GitHubUnavailableException)
         {
-            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
-            {
-                error = "GitHub profile data is temporarily unavailable.",
-                source = "https://github.com/sametcn99",
-            });
+            Response.Headers.RetryAfter = "60";
+            return Problem(statusCode: 503, title: "GitHub data is temporarily unavailable.");
         }
     }
 }

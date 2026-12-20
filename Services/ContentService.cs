@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using Markdig;
 using Markdig.Extensions.Yaml;
@@ -6,341 +7,174 @@ using personal_website_blazor.Interfaces;
 using personal_website_blazor.Models;
 using personal_website_blazor.Utilities;
 using YamlDotNet.Serialization;
-using YamlDotNet.Serialization.NamingConventions;
 
 namespace personal_website_blazor.Services;
 
-public class ContentService : IContentService
+// One immutable publication per process. Deployment replaces the entire snapshot.
+public sealed class ContentService : IContentService
 {
-    private readonly IWebHostEnvironment _env;
-    private readonly MarkdownPipeline _pipeline;
-    private readonly IDeserializer _yamlDeserializer;
-    private static readonly Regex TurkishChars = new("[çğıöşüÇĞİÖŞÜ]", RegexOptions.Compiled);
-    private static readonly Regex ValidSlugRegex = new(@"^[a-z0-9_-]+$", RegexOptions.Compiled);
-    private static readonly HashSet<string> ValidSections = new(StringComparer.OrdinalIgnoreCase)
-        { "posts", "gists", "projects" };
+    private static readonly string[] Sections = ["posts", "gists", "projects"];
+    private static readonly Regex ValidSlug = new(@"\A[a-z0-9_-]+\z", RegexOptions.CultureInvariant);
+    private readonly Dictionary<(string Section, string Slug), PostModel> _posts = new();
+    private readonly Dictionary<(string Section, string Slug), string> _markdown = new();
+    private readonly Dictionary<string, PostModel[]> _sections = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ContentMetadata[] _metadata;
+    public bool IsReady { get; }
+    public int Count => _posts.Count;
+    public int Excluded { get; }
 
-    private readonly Lazy<Task<List<PostModel>>> _allPostsLazy;
-
-    public ContentService(IWebHostEnvironment env)
+    public ContentService(IWebHostEnvironment env, ILogger<ContentService> logger)
     {
-        _env = env;
-        _pipeline = new MarkdownPipelineBuilder()
-            .UseYamlFrontMatter()
-            .UseAdvancedExtensions()
-            .Build();
-
-        _yamlDeserializer = new DeserializerBuilder()
-            .WithNamingConvention(CamelCaseNamingConvention.Instance)
-            .IgnoreUnmatchedProperties()
-            .Build();
-
-        _allPostsLazy = new Lazy<Task<List<PostModel>>>(LoadAllPostsAsync);
-    }
-
-    private static bool IsValidSection(string? section) =>
-        section is not null && ValidSections.Contains(section);
-
-    private static bool IsValidSlug(string? slug) =>
-        slug is not null && ValidSlugRegex.IsMatch(slug);
-
-    private static bool IsPublished(PostModel post) =>
-        string.IsNullOrWhiteSpace(post.Status)
-        || string.Equals(post.Status, "published", StringComparison.OrdinalIgnoreCase);
-
-    /// <summary>
-    /// Resolves a content file path with path traversal protection.
-    /// Returns null if the section/slug is invalid or escapes the content directory.
-    /// </summary>
-    private string? ResolveContentPath(string section, string slug)
-    {
-        if (!IsValidSection(section) || !IsValidSlug(slug))
-            return null;
-
-        var contentRoot = Path.GetFullPath(Path.Combine(_env.ContentRootPath, "content"));
-        var sectionPath = Path.GetFullPath(Path.Combine(contentRoot, section));
-
-        if (!sectionPath.StartsWith(contentRoot, StringComparison.Ordinal))
-            return null;
-
-        var mdxPath = Path.Combine(sectionPath, $"{slug}.mdx");
-        if (File.Exists(mdxPath))
-            return mdxPath;
-
-        var mdPath = Path.Combine(sectionPath, $"{slug}.md");
-        if (File.Exists(mdPath))
-            return mdPath;
-
-        return null;
-    }
-
-    public async Task<PostModel?> GetPostAsync(string section, string slug)
-    {
-        var path = ResolveContentPath(section, slug);
-        if (path is null)
-            return null;
-
-        try
+        var yaml = new DeserializerBuilder().WithDuplicateKeyChecking().Build();
+        var errors = 0;
+        foreach (var section in Sections)
         {
-            var content = await File.ReadAllTextAsync(path);
-            var document = Markdown.Parse(content, _pipeline);
-
-            var yamlBlock = document.Descendants<YamlFrontMatterBlock>().FirstOrDefault();
-            var post = new PostModel { Slug = slug, Section = section };
-
-            if (yamlBlock != null)
+            var folder = Path.Combine(env.ContentRootPath, "content", section);
+            if (!Directory.Exists(folder))
             {
-                var yaml = content.Substring(yamlBlock.Span.Start, yamlBlock.Span.Length);
-                yaml = yaml.Replace("---", "").Trim();
+                logger.LogError("Missing content section {Section}", section);
+                errors++;
+                continue;
+            }
 
+            var files = Directory.EnumerateFiles(folder)
+                .Where(path => Path.GetExtension(path) is ".mdx" or ".md")
+                .GroupBy(Path.GetFileNameWithoutExtension);
+            foreach (var group in files)
+            {
+                var slug = group.Key!;
                 try
                 {
-                    var metadata = _yamlDeserializer.Deserialize<Dictionary<string, object>>(yaml);
-                    if (metadata.TryGetValue("title", out var title))
-                        post.Title = title.ToString()!;
-                    if (metadata.TryGetValue("description", out var desc))
-                        post.Description = desc.ToString()!;
-                    if (metadata.TryGetValue("summary", out var summary))
-                        post.Description = summary.ToString()!;
-                    if (
-                        metadata.TryGetValue("publishDate", out var pd)
-                        && DateTime.TryParse(pd.ToString(), out var date)
-                    )
-                        post.PublishDate = date;
-                    if (
-                        metadata.TryGetValue("publishedAt", out var pa)
-                        && DateTime.TryParse(pa.ToString(), out var date2)
-                    )
-                        post.PublishDate = date2;
-                    if (
-                        metadata.TryGetValue("updatedAt", out var ua)
-                        && DateTime.TryParse(ua.ToString(), out var updatedDate)
-                    )
-                        post.UpdatedAt = updatedDate;
-                    if (metadata.TryGetValue("image", out var img))
-                        post.Image = img.ToString();
-                    if (metadata.TryGetValue("author", out var author))
-                        post.Author = author.ToString();
-                    if (metadata.TryGetValue("tags", out var tags))
-                        post.Tags = ReadStringArray(tags);
-                    if (metadata.TryGetValue("technologies", out var technologies))
-                        post.Technologies = ReadStringArray(technologies);
-                    if (metadata.TryGetValue("topics", out var topics))
-                        post.Topics = ReadStringArray(topics);
-                    if (metadata.TryGetValue("relatedProjects", out var relatedProjects))
-                        post.RelatedProjects = ReadStringArray(relatedProjects);
-                    if (metadata.TryGetValue("relatedPosts", out var relatedPosts))
-                        post.RelatedPosts = ReadStringArray(relatedPosts);
-                    if (metadata.TryGetValue("canonicalUrl", out var canonicalUrl))
-                        post.CanonicalUrl = canonicalUrl?.ToString();
-                    if (metadata.TryGetValue("type", out var contentType))
-                        post.ContentType = contentType?.ToString() ?? string.Empty;
-                    if (metadata.TryGetValue("status", out var status))
-                        post.Status = status?.ToString() ?? "published";
-                    if (metadata.TryGetValue("projectStatus", out var projectStatus))
-                        post.ProjectStatus = projectStatus?.ToString();
-                    if (metadata.TryGetValue("repo", out var repo))
-                        post.Repo = repo?.ToString();
-                    if (metadata.TryGetValue("npm", out var npmPackage))
-                        post.NpmPackage = npmPackage?.ToString();
-                    if (metadata.TryGetValue("language", out var lang))
-                        post.Language = lang.ToString()!;
+                    if (!ValidSlug.IsMatch(slug) || group.Count() != 1)
+                        throw new InvalidDataException("Invalid or duplicate content slug.");
+                    var raw = File.ReadAllText(group.Single());
+                    var post = Parse(section, slug, raw, yaml);
+                    if (post is null)
+                    {
+                        Excluded++;
+                        continue;
+                    }
+                    _posts.Add((section, slug), post);
+                    _markdown.Add((section, slug), raw);
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"Error parsing YAML for {slug}: {ex.Message}");
+                    // YAML diagnostics may include unpublished text. Log only the file and error type.
+                    logger.LogError("Rejected {Section}/{Slug} ({Reason})", section, slug, ex.GetType().Name);
+                    errors++;
                 }
             }
 
-            if (string.IsNullOrEmpty(post.Language) || post.Language == "en")
-            {
-                if (TurkishChars.IsMatch(content))
-                    post.Language = "tr";
-            }
-
-            if (!IsPublished(post))
-                return null;
-
-            post.Content = Markdown.ToHtml(content, _pipeline);
-            post.SearchableText = HtmlUtility.StripHtml(post.Content);
-            post.TocItems = HtmlUtility.ExtractHeadings(post.Content).ToArray();
-            return post;
+            _sections[section] = _posts.Values.Where(x => x.Section == section)
+                .OrderByDescending(x => x.PublishDate).ThenBy(x => x.Slug, StringComparer.Ordinal).ToArray();
         }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error parsing post {section}/{slug}: {ex.Message}");
+
+        _metadata = _posts.Values.Select(ToMetadata)
+            .OrderByDescending(x => x.UpdatedAt ?? x.PublishedAt, StringComparer.Ordinal)
+            .ThenBy(x => x.Href, StringComparer.Ordinal).ToArray();
+        IsReady = errors == 0 && _posts.Count > 0 && _sections.Values.All(x => x.Length > 0);
+        logger.LogInformation("Content index built with {Count} published, {Excluded} excluded and {Errors} invalid", Count, Excluded, errors);
+    }
+
+    private static PostModel? Parse(string section, string slug, string raw, IDeserializer yaml)
+    {
+        var document = Markdown.Parse(raw, PublishedHtml.Pipeline);
+        if (document.FirstOrDefault() is not YamlFrontMatterBlock block)
+            throw new InvalidDataException("Missing front matter.");
+        var fields = yaml.Deserialize<Dictionary<string, object>>(block.Lines.ToString())
+            ?? throw new InvalidDataException("Empty metadata.");
+        string? Field(string key) => fields.GetValueOrDefault(key)?.ToString()?.Trim();
+        string[] List(string key) => ReadStringArray(fields.GetValueOrDefault(key));
+        DateTime? Date(string key) => Field(key) is { Length: > 0 } value
+            ? DateTime.Parse(value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind) : null;
+
+        if (string.IsNullOrWhiteSpace(Field("status")))
+            throw new InvalidDataException("Explicit publication status required.");
+        if (!string.Equals(Field("status"), "published", StringComparison.OrdinalIgnoreCase))
             return null;
-        }
-    }
+        if (string.IsNullOrWhiteSpace(Field("title")))
+            throw new InvalidDataException("Missing title.");
 
-    public async Task<List<PostModel>> GetPostsAsync(string section)
-    {
-        if (!IsValidSection(section))
-            return new List<PostModel>();
-
-        var dirPath = Path.Combine(_env.ContentRootPath, "content", section);
-        if (!Directory.Exists(dirPath))
-            return new List<PostModel>();
-
-        var files = Directory.GetFiles(dirPath, "*.md*");
-        var posts = new List<PostModel>();
-
-        foreach (var file in files)
+        var html = PublishedHtml.Clean(document.ToHtml(PublishedHtml.Pipeline));
+        return new PostModel
         {
-            var slug = Path.GetFileNameWithoutExtension(file);
-            if (!IsValidSlug(slug))
-                continue;
-
-            var post = await GetPostAsync(section, slug);
-            if (post != null)
-                if (IsPublished(post))
-                    posts.Add(post);
-        }
-
-        return posts.OrderByDescending(p => p.PublishDate).ToList();
+            Section = section, Slug = slug, Title = Field("title")!,
+            Description = Field("summary") ?? Field("description") ?? "",
+            PublishDate = Date("publishedAt") ?? Date("publishDate"), UpdatedAt = Date("updatedAt"),
+            Image = Field("image"), Author = Field("author"), Tags = List("tags"),
+            Topics = List("topics"), Technologies = List("technologies"),
+            RelatedPosts = List("relatedPosts"), RelatedProjects = List("relatedProjects"),
+            CanonicalUrl = Field("canonicalUrl"), ContentType = Field("type") ?? "",
+            Status = "published", ProjectStatus = Field("projectStatus"),
+            Repo = Field("repo"), NpmPackage = Field("npm"),
+            Language = Field("language") is { Length: > 0 } language ? language :
+                (Regex.IsMatch(raw, "[çğıöşüÇĞİÖŞÜ]") ? "tr" : "en"),
+            Content = html, SearchableText = HtmlUtility.StripHtml(html),
+            TocItems = HtmlUtility.ExtractHeadings(html).ToArray()
+        };
     }
 
-    /// <summary>
-    /// Loads only YAML front matter metadata for a section — skips full Markdown → HTML rendering.
-    /// Useful for list views that don't need Content/SearchableText/TocItems, avoiding oversized
-    /// SignalR payloads and memory pressure with large content directories.
-    /// </summary>
-    public async Task<List<PostModel>> GetPostMetadataListAsync(string section)
+    // Lists and components may mutate their own models. Never expose snapshot arrays.
+    private static PostModel Copy(PostModel post, bool metadataOnly = false) => post with
     {
-        if (!IsValidSection(section))
-            return new List<PostModel>();
+        Tags = [.. post.Tags], Technologies = [.. post.Technologies], Topics = [.. post.Topics],
+        RelatedProjects = [.. post.RelatedProjects], RelatedPosts = [.. post.RelatedPosts],
+        Content = metadataOnly ? "" : post.Content,
+        TocItems = metadataOnly ? [] : post.TocItems.Select(x => x with { }).ToArray()
+    };
 
-        var dirPath = Path.Combine(_env.ContentRootPath, "content", section);
-        if (!Directory.Exists(dirPath))
-            return new List<PostModel>();
+    public string? GetMarkdown(string section, string slug) =>
+        _markdown.GetValueOrDefault((section.ToLowerInvariant(), slug));
 
-        var files = Directory.GetFiles(dirPath, "*.md*");
-        var posts = new List<PostModel>();
+    public Task<PostModel?> GetPostAsync(string section, string slug) =>
+        Task.FromResult(_posts.TryGetValue((section.ToLowerInvariant(), slug), out var post) ? Copy(post) : null);
 
-        foreach (var file in files)
+    public Task<List<PostModel>> GetPostsAsync(string section) =>
+        Task.FromResult(_sections.GetValueOrDefault(section, []).Select(p => Copy(p)).ToList());
+
+    public Task<List<PostModel>> GetPostMetadataListAsync(string section) =>
+        Task.FromResult(_sections.GetValueOrDefault(section, []).Select(p => Copy(p, true)).ToList());
+
+    public Task<List<ContentMetadata>> GetAllContentsAsync() =>
+        Task.FromResult(_metadata.Select(p => p with
         {
-            var slug = Path.GetFileNameWithoutExtension(file);
-            if (!IsValidSlug(slug))
-                continue;
+            Tags = [.. p.Tags], Technologies = [.. p.Technologies], Topics = [.. p.Topics],
+            RelatedProjects = [.. p.RelatedProjects], RelatedPosts = [.. p.RelatedPosts]
+        }).ToList());
 
-            try
-            {
-                var content = await File.ReadAllTextAsync(file);
-                var document = Markdown.Parse(content, _pipeline);
-
-                var yamlBlock = document.Descendants<YamlFrontMatterBlock>().FirstOrDefault();
-                var post = new PostModel { Slug = slug, Section = section };
-
-                if (yamlBlock != null)
-                {
-                    var yaml = content.Substring(yamlBlock.Span.Start, yamlBlock.Span.Length);
-                    yaml = yaml.Replace("---", "").Trim();
-
-                    try
-                    {
-                        var metadata = _yamlDeserializer.Deserialize<Dictionary<string, object>>(yaml);
-                        if (metadata.TryGetValue("title", out var title))
-                            post.Title = title.ToString()!;
-                        if (metadata.TryGetValue("description", out var desc))
-                            post.Description = desc.ToString()!;
-                        if (metadata.TryGetValue("summary", out var summary))
-                            post.Description = summary.ToString()!;
-                        if (metadata.TryGetValue("publishDate", out var pd) && DateTime.TryParse(pd.ToString(), out var date))
-                            post.PublishDate = date;
-                        if (metadata.TryGetValue("publishedAt", out var pa) && DateTime.TryParse(pa.ToString(), out var date2))
-                            post.PublishDate = date2;
-                        if (metadata.TryGetValue("updatedAt", out var ua) && DateTime.TryParse(ua.ToString(), out var updatedDate))
-                            post.UpdatedAt = updatedDate;
-                        if (metadata.TryGetValue("image", out var img))
-                            post.Image = img.ToString();
-                        if (metadata.TryGetValue("author", out var author))
-                            post.Author = author.ToString();
-                        if (metadata.TryGetValue("tags", out var tags))
-                            post.Tags = ReadStringArray(tags);
-                        if (metadata.TryGetValue("technologies", out var technologies))
-                            post.Technologies = ReadStringArray(technologies);
-                        if (metadata.TryGetValue("topics", out var topics))
-                            post.Topics = ReadStringArray(topics);
-                        if (metadata.TryGetValue("relatedProjects", out var relatedProjects))
-                            post.RelatedProjects = ReadStringArray(relatedProjects);
-                        if (metadata.TryGetValue("relatedPosts", out var relatedPosts))
-                            post.RelatedPosts = ReadStringArray(relatedPosts);
-                        if (metadata.TryGetValue("canonicalUrl", out var canonicalUrl))
-                            post.CanonicalUrl = canonicalUrl?.ToString();
-                        if (metadata.TryGetValue("type", out var contentType))
-                            post.ContentType = contentType?.ToString() ?? string.Empty;
-                        if (metadata.TryGetValue("status", out var status))
-                            post.Status = status?.ToString() ?? "published";
-                        if (metadata.TryGetValue("projectStatus", out var projectStatus))
-                            post.ProjectStatus = projectStatus?.ToString();
-                        if (metadata.TryGetValue("repo", out var repo))
-                            post.Repo = repo?.ToString();
-                        if (metadata.TryGetValue("npm", out var npmPackage))
-                            post.NpmPackage = npmPackage?.ToString();
-                        if (metadata.TryGetValue("language", out var lang))
-                            post.Language = lang.ToString()!;
-                    }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine($"Error parsing YAML metadata for {section}/{slug}: {ex.Message}");
-                    }
-                }
-
-                posts.Add(post);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error reading metadata for {section}/{slug}: {ex.Message}");
-            }
-        }
-
-        return posts.OrderByDescending(p => p.PublishDate).ToList();
-    }
-
-    public async Task<List<ContentMetadata>> GetAllContentsAsync()
+    private static ContentMetadata ToMetadata(PostModel p)
     {
-        var result = new List<ContentMetadata>();
-
-        var sections = new[] { ("posts", "blog"), ("gists", "gist"), ("projects", "project") };
-        foreach (var (fsSection, urlPrefix) in sections)
+        var urlPrefix = GetUrlPrefix(p.Section);
+        return new ContentMetadata
         {
-            var posts = await GetPostsAsync(fsSection);
-            result.AddRange(
-                posts.Select(p => new ContentMetadata
-                {
-                    Title = p.Title,
-                    Href = $"/{urlPrefix}/{p.Slug}",
-                    PublishedAt = p.PublishDate?.ToString("yyyy-MM-dd") ?? "",
-                    UpdatedAt = p.UpdatedAt?.ToString("yyyy-MM-dd"),
-                    Summary = p.Description ?? string.Empty,
-                    SearchableText = p.SearchableText,
-                    Tags = p.Tags,
-                    Technologies = p.Technologies,
-                    Topics = p.Topics,
-                    RelatedProjects = p.RelatedProjects,
-                    RelatedPosts = p.RelatedPosts,
-                    CanonicalUrl = p.CanonicalUrl,
-                    ContentType = p.ContentType,
-                    Status = p.Status,
-                    ProjectStatus = p.ProjectStatus,
-                    Repo = p.Repo,
-                    NpmPackage = p.NpmPackage,
-                    Language = p.Language,
-                })
-            );
-        }
+            Title = p.Title,
+            Href = $"/{urlPrefix}/{p.Slug}",
+            PublishedAt = p.PublishDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "",
+            UpdatedAt = p.UpdatedAt?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            Summary = p.Description ?? string.Empty,
+            SearchableText = p.SearchableText,
+            Tags = p.Tags,
+            Technologies = p.Technologies,
+            Topics = p.Topics,
+            RelatedProjects = p.RelatedProjects,
+            RelatedPosts = p.RelatedPosts,
+            CanonicalUrl = p.CanonicalUrl,
+            ContentType = p.ContentType,
+            Status = p.Status,
+            ProjectStatus = p.ProjectStatus,
+            Repo = p.Repo,
+            NpmPackage = p.NpmPackage,
+            Language = p.Language,
+        };
 
-        return result
-            .OrderByDescending(item => GetMetadataDate(item.UpdatedAt) ?? GetMetadataDate(item.PublishedAt))
-            .ToList();
     }
 
-    public async Task<List<SearchResult>> SearchAsync(string query, string? section = null)
+    public Task<List<SearchResult>> SearchAsync(string query, string? section = null)
     {
         if (string.IsNullOrWhiteSpace(query))
-            return new List<SearchResult>();
+            return Task.FromResult(new List<SearchResult>());
 
-        var allPosts = await GetAllPostsCached();
+        var allPosts = _posts.Values;
         var q = query.Trim();
 
         var sections = section is not null
@@ -389,113 +223,15 @@ public class ContentService : IContentService
                     PublishedAt = post.PublishDate?.ToString("yyyy-MM-dd"),
                     UpdatedAt = post.UpdatedAt?.ToString("yyyy-MM-dd"),
                     MatchSnippet = snippet ?? string.Empty,
-                    Tags = post.Tags,
+                    Tags = [.. post.Tags],
                 });
             }
         }
 
-        return results
+        return Task.FromResult(results
             .OrderByDescending(r => r.Title.StartsWith(q, StringComparison.OrdinalIgnoreCase) ? 1 : 0)
             .ThenByDescending(r => r.MatchSnippet?.Length ?? 0)
-            .ToList();
-    }
-
-    public Task<List<PostModel>> GetAllPostsCached() => _allPostsLazy.Value;
-
-    private async Task<List<PostModel>> LoadAllPostsAsync()
-    {
-        var allPosts = new List<PostModel>();
-        var sections = new[] { "posts", "gists", "projects" };
-
-        foreach (var section in sections)
-        {
-            var dirPath = Path.Combine(_env.ContentRootPath, "content", section);
-            if (!Directory.Exists(dirPath))
-                continue;
-
-            var files = Directory.GetFiles(dirPath, "*.md*");
-            foreach (var file in files)
-            {
-                var slug = Path.GetFileNameWithoutExtension(file);
-                if (!IsValidSlug(slug))
-                    continue;
-
-                var content = await File.ReadAllTextAsync(file);
-                var document = Markdown.Parse(content, _pipeline);
-                var yamlBlock = document.Descendants<YamlFrontMatterBlock>().FirstOrDefault();
-                var post = new PostModel { Slug = slug, Section = section };
-
-                if (yamlBlock != null)
-                {
-                    var yaml = content.Substring(yamlBlock.Span.Start, yamlBlock.Span.Length);
-                    yaml = yaml.Replace("---", "").Trim();
-                    try
-                    {
-                        var metadata = _yamlDeserializer.Deserialize<Dictionary<string, object>>(yaml);
-                        if (metadata.TryGetValue("title", out var title))
-                            post.Title = title.ToString()!;
-                        if (metadata.TryGetValue("description", out var desc))
-                            post.Description = desc.ToString()!;
-                        if (metadata.TryGetValue("summary", out var summary))
-                            post.Description = summary.ToString()!;
-                        if (metadata.TryGetValue("publishDate", out var pd) && DateTime.TryParse(pd.ToString(), out var date))
-                            post.PublishDate = date;
-                        if (metadata.TryGetValue("publishedAt", out var pa) && DateTime.TryParse(pa.ToString(), out var date2))
-                            post.PublishDate = date2;
-                        if (metadata.TryGetValue("updatedAt", out var ua) && DateTime.TryParse(ua.ToString(), out var updatedDate))
-                            post.UpdatedAt = updatedDate;
-                        if (metadata.TryGetValue("image", out var img))
-                            post.Image = img.ToString();
-                        if (metadata.TryGetValue("author", out var author))
-                            post.Author = author.ToString();
-                        if (metadata.TryGetValue("tags", out var tags))
-                            post.Tags = ReadStringArray(tags);
-                        if (metadata.TryGetValue("technologies", out var technologies))
-                            post.Technologies = ReadStringArray(technologies);
-                        if (metadata.TryGetValue("topics", out var topics))
-                            post.Topics = ReadStringArray(topics);
-                        if (metadata.TryGetValue("relatedProjects", out var relatedProjects))
-                            post.RelatedProjects = ReadStringArray(relatedProjects);
-                        if (metadata.TryGetValue("relatedPosts", out var relatedPosts))
-                            post.RelatedPosts = ReadStringArray(relatedPosts);
-                        if (metadata.TryGetValue("canonicalUrl", out var canonicalUrl))
-                            post.CanonicalUrl = canonicalUrl?.ToString();
-                        if (metadata.TryGetValue("type", out var contentType))
-                            post.ContentType = contentType?.ToString() ?? string.Empty;
-                        if (metadata.TryGetValue("status", out var status))
-                            post.Status = status?.ToString() ?? "published";
-                        if (metadata.TryGetValue("projectStatus", out var projectStatus))
-                            post.ProjectStatus = projectStatus?.ToString();
-                        if (metadata.TryGetValue("repo", out var repo))
-                            post.Repo = repo?.ToString();
-                        if (metadata.TryGetValue("npm", out var npmPackage))
-                            post.NpmPackage = npmPackage?.ToString();
-                        if (metadata.TryGetValue("language", out var lang))
-                            post.Language = lang.ToString()!;
-                    }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine($"Error parsing YAML for {slug}: {ex.Message}");
-                    }
-                }
-
-                if (string.IsNullOrEmpty(post.Language) || post.Language == "en")
-                {
-                    if (TurkishChars.IsMatch(content))
-                        post.Language = "tr";
-                }
-
-                if (!IsPublished(post))
-                    continue;
-
-                post.Content = Markdown.ToHtml(content, _pipeline);
-                post.SearchableText = HtmlUtility.StripHtml(post.Content);
-                post.TocItems = HtmlUtility.ExtractHeadings(post.Content).ToArray();
-                allPosts.Add(post);
-            }
-        }
-
-        return allPosts;
+            .ToList());
     }
 
     private static string GetUrlPrefix(string section) => section switch
@@ -505,9 +241,6 @@ public class ContentService : IContentService
         "projects" => "project",
         _ => section,
     };
-
-    private static string? GetMetadataDate(string? date) =>
-        !string.IsNullOrWhiteSpace(date) ? date : null;
 
     private static string[] ReadStringArray(object? value) => value switch
     {

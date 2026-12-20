@@ -119,24 +119,12 @@ public sealed class ProjectStatusAndExpertiseTests : IClassFixture<WebApplicatio
     }
 
     [Fact]
-    public async Task ProjectMetricsService_DegradesGracefullyForUnknownProject()
+    public void ProjectMetricsService_DegradesGracefullyForUnknownProject()
     {
         using var scope = _services.CreateScope();
         var metricsService = scope.ServiceProvider.GetRequiredService<IProjectMetricsService>();
 
-        var metrics = await metricsService.GetMetricsForProjectsAsync(
-            [
-                new ProjectMetricRequest(
-                    "nonexistent",
-                    "sametcn99/this-repo-does-not-exist-zz9x",
-                    "not-a-real-package-zz9x"
-                ),
-            ],
-            "sametcn99"
-        );
-
-        Assert.NotNull(metrics);
-        Assert.Null(metrics.GetValueOrDefault("nonexistent"));
+        Assert.Null(metricsService.GetMetrics("nonexistent"));
     }
 
     [Fact]
