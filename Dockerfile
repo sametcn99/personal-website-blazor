@@ -22,6 +22,7 @@ RUN dotnet restore --use-current-runtime -p:UseAppHost=false --disable-parallel
 COPY . .
 COPY --from=assets /src/wwwroot/dist ./wwwroot/dist
 RUN dotnet publish "personal-website-blazor.csproj" -c Release -o /app/publish --use-current-runtime --no-self-contained --no-restore -m:1 /p:UseSharedCompilation=false /p:UseAppHost=false /p:SkipClientAssetBuild=true
+RUN test -s /app/publish/wwwroot/_framework/blazor.web.js
 
 # Runtime stage
 FROM mcr.microsoft.com/dotnet/aspnet:10.0.16@sha256:48d998547a4ababd526e52f9d11420393ca8671648025978813ec7f46feae8b4 AS final

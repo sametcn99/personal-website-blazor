@@ -12,8 +12,8 @@ public sealed class PublicationHealth(ContentService content, IWebHostEnvironmen
             return HealthCheckResult.Unhealthy("Content index incomplete");
         foreach (var path in new[] { "dist/css/app.min.css", "dist/js/app-bootstrap.min.js", "dist/js/dom.min.js", "dist/js/content-scripts.min.js",
             "dist/js/highlight.min.js", "dist/js/syntax.min.css", "dist/js/editor.min.js", "dist/js/editor.min.css",
-            "dist/js/worker.min.js", "dist/js/diagram.min.js", "dist/js/chunks/diagram-flowchart.mjs" })
-            if (!env.WebRootFileProvider.GetFileInfo(path).Exists)
+            "_framework/blazor.web.js", "dist/js/worker.min.js", "dist/js/diagram.min.js", "dist/js/chunks/diagram-flowchart.mjs" })
+            if (env.WebRootFileProvider.GetFileInfo(path) is not { Exists: true, Length: > 0 })
                 return HealthCheckResult.Unhealthy("Missing web asset");
 
         foreach (var name in new[] { "profile.json", "profile.tr.json" })
