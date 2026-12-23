@@ -26,6 +26,7 @@ public sealed class AgentPopupTests : IClassFixture<WebApplicationFactory<Progra
 
         var html = await response.Content.ReadAsStringAsync();
         Assert.Contains("footer-copy-prompt-click", html);
+        Assert.DoesNotContain("isitagentready.com", html);
     }
 
     [Fact]
@@ -37,13 +38,11 @@ public sealed class AgentPopupTests : IClassFixture<WebApplicationFactory<Progra
         // Test English
         CultureInfo.CurrentUICulture = new CultureInfo("en-US");
         var enTitle = localizer["AgentPopup_Title"];
-        var enReport = localizer["AgentPopup_ReportLink"];
         var enCopyPrompt = localizer["AgentPopup_CopyPrompt"];
         var enPrompt = localizer["AgentPopup_AgentPromptTemplate", "https://sametcc.me", "https://sametcc.me"];
 
         Assert.False(enTitle.ResourceNotFound);
         Assert.Equal("Optimized for AI Agents", enTitle.Value);
-        Assert.False(enReport.ResourceNotFound);
         Assert.False(enCopyPrompt.ResourceNotFound);
         Assert.Equal("Copy Prompt", enCopyPrompt.Value);
         Assert.False(enPrompt.ResourceNotFound);
@@ -58,13 +57,11 @@ public sealed class AgentPopupTests : IClassFixture<WebApplicationFactory<Progra
         // Test Turkish (unified detailed prompt template)
         CultureInfo.CurrentUICulture = new CultureInfo("tr-TR");
         var trTitle = localizer["AgentPopup_Title"];
-        var trReport = localizer["AgentPopup_ReportLink"];
         var trCopyPrompt = localizer["AgentPopup_CopyPrompt"];
         var trPrompt = localizer["AgentPopup_AgentPromptTemplate", "https://sametcc.me", "https://sametcc.me"];
 
         Assert.False(trTitle.ResourceNotFound);
         Assert.Equal("Yapay Zeka Ajanları İçin Optimize", trTitle.Value);
-        Assert.False(trReport.ResourceNotFound);
         Assert.False(trCopyPrompt.ResourceNotFound);
         Assert.Equal("Promptu Kopyala", trCopyPrompt.Value);
         Assert.False(trPrompt.ResourceNotFound);

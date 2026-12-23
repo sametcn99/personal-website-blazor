@@ -20,7 +20,7 @@
   color: var(--color-text-secondary);
 }
 
-.feature-meta span {
+.feature-meta span:first-child {
   color: var(--color-navigation);
   font-weight: 600;
 }
@@ -29,14 +29,12 @@
   font: 0.73rem var(--font-measure);
 }
 
-.feature-meta a,
 .feature-copy h1 a,
 .feature-read,
 .home-archive a {
   text-decoration: none;
 }
 
-.feature-meta a:hover,
 .feature-read:hover {
   text-decoration: underline;
   text-underline-offset: 0.25em;
@@ -124,8 +122,7 @@
 }
 
 .home-archive :is(button, a):hover,
-.feature-copy h1 a:hover,
-.feature-meta a:hover {
+.feature-copy h1 a:hover {
   color: var(--color-navigation);
 }
 

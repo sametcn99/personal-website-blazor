@@ -4,7 +4,7 @@ namespace personal_website_blazor.Utilities;
 
 public static class ContentTags
 {
-    public static string ProjectUrl(string tag) => $"/project?tag={Uri.EscapeDataString(tag)}";
+    public static string ArchiveUrl(string tag) => $"/content?tag={Uri.EscapeDataString(tag)}";
 
     public static IEnumerable<string> Labels(PostModel post) =>
         post.Tags

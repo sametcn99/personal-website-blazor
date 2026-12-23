@@ -100,10 +100,10 @@
                                     </div>
                                     <p class="content-list-summary">@entry.Post.Description</p>
                                     <div class="content-list-tags" aria-label="@Localizer["AllContent_TagsAriaLabel"]">
-                                        <a class="content-type-label content-tag" href="@entry.IndexUrl">#@entry.Label</a>
+                                        <a class="content-type-label content-tag" href="@($"/content?type={entry.Type}")">#@entry.Label</a>
                                         @foreach (var tag in ContentTags.Preview(entry.Post, TagFilter, 2))
                                         {
-                                            <a class="content-tag" href="@ContentTags.ProjectUrl(tag)">#@tag</a>
+                                            <a class="content-tag" href="@ContentTags.ArchiveUrl(tag)">#@tag</a>
                                         }
                                     </div>
                                 </div>
@@ -119,6 +119,8 @@
 
 @code {
     [SupplyParameterFromQuery(Name = "tag")] private string? TagFilter { get; set; }
+
+    [SupplyParameterFromQuery(Name = "type")] private string? ContentType { get; set; }
 
     private List<ContentEntry> _entries = [];
     private string _searchQuery = string.Empty;
@@ -166,6 +168,13 @@
         }
     }
 
+    protected override void OnParametersSet()
+    {
+        // The router reuses this page when only the query string changes.
+        _searchQuery = string.Empty;
+        _typeFilter = ContentType is "writing" or "gist" or "project" ? ContentType : "all";
+    }
+
     protected override async Task OnInitializedAsync()
     {
         var writingTask = ContentService.GetPostMetadataListAsync("posts");
@@ -191,7 +200,6 @@
             Post = post,
             Type = type,
             Label = label,
-            IndexUrl = $"/{routePrefix}",
             Href = $"/{routePrefix}/{post.Slug}",
         });
 
@@ -208,7 +216,6 @@
         public PostModel Post { get; set; } = new();
         public string Type { get; set; } = string.Empty;
         public string Label { get; set; } = string.Empty;
-        public string IndexUrl { get; set; } = string.Empty;
         public string Href { get; set; } = string.Empty;
     }
 }

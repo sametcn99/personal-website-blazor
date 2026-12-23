@@ -1,0 +1,21 @@
+.copy-prompt {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0;
+  gap: 0.45rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.copy-prompt ::deep svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.copy-prompt:is(:hover, :focus-visible) {
+  color: var(--color-navigation);
+}

@@ -12,14 +12,7 @@
             <div class="article-record-header-inner">
                 <div class="flow-sm">
                     <div class="meta-list text-muted text-caption">
-                        @if (ProfileUrls.IsSiteAuthor(Post.Author))
-                        {
-                            <a href="@ProfileUrls.ForLanguage(Post.Language)" target="_top" rel="author">@ProfileUrls.AuthorName</a>
-                        }
-                        else
-                        {
-                            <span>@Post.Author</span>
-                        }
+                        <span class="byline">@(ProfileUrls.IsSiteAuthor(Post.Author) ? ProfileUrls.AuthorName : Post.Author)</span>
                         @if (Post.PublishDate.HasValue)
                         {
                             <span>
@@ -45,7 +38,7 @@
                         <div class="tag-list text-caption text-muted">
                             @foreach (var tag in Post.Tags)
                             {
-                                <a class="content-tag" href="@ContentTags.ProjectUrl(tag)">#@tag</a>
+                                <a class="content-tag" href="@ContentTags.ArchiveUrl(tag)">#@tag</a>
                             }
                         </div>
                     }

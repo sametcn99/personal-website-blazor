@@ -29,7 +29,7 @@ public class ContentTagTests(WebApplicationFactory<Program> factory) : IClassFix
             foreach (var tag in tags)
             {
                 var label = HtmlEntity.DeEntitize(tag.InnerText).TrimStart('#');
-                Assert.Equal("/project?tag=" + Uri.EscapeDataString(label), tag.GetAttributeValue("href", ""));
+                Assert.Equal("/content?tag=" + Uri.EscapeDataString(label), tag.GetAttributeValue("href", ""));
                 Assert.Null(tag.SelectSingleNode("ancestor::a"));
             }
         }
@@ -50,6 +50,28 @@ public class ContentTagTests(WebApplicationFactory<Program> factory) : IClassFix
         var cards = doc.SelectNodes("//article[@class='content-list-card']");
         Assert.Equal(expected, cards.Select(c => c.SelectSingleNode(".//h2/a").GetAttributeValue("href", "")).Order());
         Assert.NotNull(doc.SelectSingleNode("//a[contains(@class,'active-tag') and @href='/project']"));
+    }
+
+    [Theory]
+    [InlineData("React")]
+    [InlineData("Silent Hill")]
+    [InlineData("C#")]
+    public async Task ArchiveMatchesTagsAcrossAllSections(string tag)
+    {
+        var service = factory.Services.GetRequiredService<IContentService>();
+        var expected = new List<string>();
+        foreach (var (section, route) in new[] { ("posts", "blog"), ("gists", "gist"), ("projects", "project") })
+        {
+            var posts = await service.GetPostMetadataListAsync(section);
+            expected.AddRange(posts.Where(post => post.Tags.Concat(post.Technologies).Concat(post.Topics)
+                .Contains(tag, StringComparer.OrdinalIgnoreCase)).Select(post => $"/{route}/{post.Slug}"));
+        }
+
+        Assert.NotEmpty(expected);
+        var doc = await Load("/content?tag=" + Uri.EscapeDataString(tag));
+        var cards = doc.SelectNodes("//article[@class='content-list-card']");
+        Assert.Equal(expected.Order(), cards.Select(card => card.SelectSingleNode(".//h2/a").GetAttributeValue("href", "")).Order());
+        Assert.NotNull(doc.SelectSingleNode("//a[contains(@class,'active-tag') and @href='/content']"));
     }
 
     [Fact]

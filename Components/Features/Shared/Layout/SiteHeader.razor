@@ -26,7 +26,6 @@
                 <NavLink href="/blog" @onclick="CloseMenu" data-umami-event="header-writing-click">@Localizer["Nav_Writing"]</NavLink>
                 <NavLink href="/gist" @onclick="CloseMenu" data-umami-event="header-gists-click">@Localizer["Nav_Gists"]</NavLink>
                 <NavLink href="/project" @onclick="CloseMenu" data-umami-event="header-projects-click">@Localizer["Nav_Projects"]</NavLink>
-                <NavLink href="/readme" @onclick="CloseMenu" data-umami-event="header-about-click">@Localizer["Nav_About"]</NavLink>
                 <NavLink href="/contact" @onclick="CloseMenu" data-umami-event="header-contact-click">@Localizer["Nav_WriteMe"]</NavLink>
             </div>
             <span class="site-nav-divider" aria-hidden="true"></span>
@@ -60,6 +59,7 @@
 
 @code {
     private bool isMenuOpen;
+    private bool _disposed;
     private IJSObjectReference? _domModule;
 
     private static bool IsCurrentCulture(string twoLetterCode) =>
@@ -75,6 +75,11 @@
         try
         {
             _domModule = await JS.InvokeAsync<IJSObjectReference>("import", $"/{Assets["dist/js/dom.min.js"].TrimStart('/')}");
+            if (_disposed)
+            {
+                await _domModule.DisposeModuleAsync();
+                return;
+            }
             StateHasChanged();
         }
         catch (JSDisconnectedException)
@@ -116,6 +121,7 @@
 
     public async ValueTask DisposeAsync()
     {
+        _disposed = true;
         if (_domModule is null) return;
         try
         {

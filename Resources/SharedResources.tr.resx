@@ -89,12 +89,10 @@
   <data name="Footer_Tagline" xml:space="preserve"><value>Notlar, referanslar ve yazılım</value></data>
   <data name="Footer_ArchiveNote" xml:space="preserve"><value>Bağımsız yayınlanan bir arşiv.</value></data>
   <data name="Footer_AgentNote" xml:space="preserve"><value>Bu site yapay zeka ajanları için optimize edilmiştir. Bağlantıyı favori yapay zeka aracınızla paylaşarak içeriği keşfedebilir ve hakkımda daha fazla bilgi edinebilirsiniz.</value></data>
-  <data name="Footer_AgentReportLink" xml:space="preserve"><value>Ajan uyumluluk raporunu görüntüle.</value></data>
   <data name="AgentPopup_Badge" xml:space="preserve"><value>Ajan Uyumlu</value></data>
   <data name="AgentPopup_Title" xml:space="preserve"><value>Yapay Zeka Ajanları İçin Optimize</value></data>
   <data name="AgentPopup_AriaLabel" xml:space="preserve"><value>Yapay Zeka Ajan Uyumluluk Bildirimi</value></data>
   <data name="AgentPopup_DismissAriaLabel" xml:space="preserve"><value>Bu sekme için ajan bildirimini kapat</value></data>
-  <data name="AgentPopup_ReportLink" xml:space="preserve"><value>Uyumluluk raporu</value></data>
   <data name="AgentPopup_CopyPrompt" xml:space="preserve"><value>Promptu Kopyala</value></data>
   <data name="AgentPopup_PromptCopied" xml:space="preserve"><value>Prompt Kopyalandı!</value></data>
   <data name="AgentPopup_CopyPromptAriaLabel" xml:space="preserve"><value>Yapay zeka ajanları için hazır promptu kopyala</value></data>
@@ -132,9 +130,11 @@ Start at the entry page and follow a link that adds context to the question. The
   <data name="Footer_GitHubProfile" xml:space="preserve"><value>GitHub profili</value></data>
   <data name="Footer_LinkedInProfile" xml:space="preserve"><value>LinkedIn profili</value></data>
   <data name="Footer_NavAriaLabel" xml:space="preserve"><value>Alt bilgi navigasyonu</value></data>
-  <data name="Footer_Explore" xml:space="preserve"><value>Keşfet</value></data>
-  <data name="Footer_ProfileAndWork" xml:space="preserve"><value>Profil ve iş</value></data>
-  <data name="Footer_Site" xml:space="preserve"><value>Site</value></data>
+  <data name="Footer_Archive" xml:space="preserve"><value>Arşiv</value></data>
+  <data name="Footer_Profile" xml:space="preserve"><value>Profil</value></data>
+  <data name="Footer_Resources" xml:space="preserve"><value>Kaynaklar</value></data>
+  <data name="Footer_Top" xml:space="preserve"><value>Başa dön</value></data>
+  <data name="Footer_Prompt" xml:space="preserve"><value>AI promptunu kopyala</value></data>
   <data name="Footer_Home" xml:space="preserve"><value>Anasayfa</value></data>
   <data name="Footer_AllContent" xml:space="preserve"><value>Tüm içerik</value></data>
   <data name="Footer_Writing" xml:space="preserve"><value>Yazılar</value></data>

@@ -1,0 +1,38 @@
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
+@inject IStringLocalizer<SharedResources> Localizer
+
+<button type="button" class="copy-prompt" @onclick="CopyPromptAsync"
+        aria-label="@Localizer["AgentPopup_CopyPromptAriaLabel"]" data-umami-event="@EventName">
+    <AppIcon Name="@(_copied ? "check" : "copy")" />
+    <span aria-live="polite">@(_copied ? Localizer["AgentPopup_PromptCopied"] : Localizer[LabelKey])</span>
+</button>
+
+@code {
+    [Parameter, EditorRequired] public string EventName { get; set; } = string.Empty;
+    [Parameter] public string LabelKey { get; set; } = "AgentPopup_CopyPrompt";
+    private bool _copied;
+
+    private async Task CopyPromptAsync()
+    {
+        var relative = Navigation.ToBaseRelativePath(Navigation.Uri).Trim('/');
+        var target = relative.Length == 0 ? ProfileUrls.SiteOrigin : $"{ProfileUrls.SiteOrigin}/{relative}";
+        var prompt = Localizer["AgentPopup_AgentPromptTemplate", target, ProfileUrls.SiteOrigin].Value;
+        try
+        {
+            await using var dom = await JS.InvokeAsync<IJSObjectReference>("import", $"/{Assets["dist/js/dom.min.js"].TrimStart('/')}");
+            _copied = await dom.InvokeAsync<string>("copyToClipboard", prompt) == "copied";
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or OperationCanceledException)
+        {
+            _copied = false;
+        }
+
+        if (_copied)
+        {
+            StateHasChanged();
+            await Task.Delay(2000);
+            _copied = false;
+        }
+    }
+}

@@ -24,6 +24,8 @@ public class ContactPageTests(WebApplicationFactory<Program> factory) : IClassFi
         doc.LoadHtml(await response.Content.ReadAsStringAsync());
         var nav = doc.DocumentNode.SelectSingleNode("//nav[@id='site-navigation']//a[@href='/contact']");
         Assert.Equal(title, nav.InnerText);
+        Assert.Null(doc.DocumentNode.SelectSingleNode("//nav[@id='site-navigation']//a[@href='/readme' or @href='/about' or @href='/tr/about']"));
+        Assert.NotNull(doc.DocumentNode.SelectSingleNode("//footer//a[@href='/readme']"));
         Assert.Equal("page", nav.GetAttributeValue("aria-current", ""));
         Assert.Single(doc.DocumentNode.SelectNodes("//main"));
         var main = doc.DocumentNode.SelectSingleNode("//div[contains(@class,'contact-page')]");

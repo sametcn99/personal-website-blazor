@@ -85,7 +85,7 @@
                     <p>@(!string.IsNullOrWhiteSpace(_searchQuery) ? string.Format(Localizer["List_NoPostsFoundForFormat"], _searchQuery) : (string)Localizer["List_NoPostsFound"])</p>
                     @if (!string.IsNullOrWhiteSpace(TagFilter))
                     {
-                        <a class="content-tag" href="@($"/content?tag={Uri.EscapeDataString(TagFilter)}")">
+                        <a class="content-tag" href="@ContentTags.ArchiveUrl(TagFilter)">
                             @string.Format(Localizer["List_ViewAllTaggedFormat"], TagFilter)
                         </a>
                     }
@@ -145,7 +145,7 @@
                                     <div class="content-list-tags" aria-label="@Localizer["List_TagsAriaLabel"]">
                                         @foreach (var tag in labels)
                                         {
-                                            <a class="content-tag" href="@ContentTags.ProjectUrl(tag)">#@tag</a>
+                                            <a class="content-tag" href="@ContentTags.ArchiveUrl(tag)">#@tag</a>
                                         }
                                     </div>
                                 }

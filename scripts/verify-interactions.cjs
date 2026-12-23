@@ -102,6 +102,19 @@ async function verify(browser, path) {
       await page.locator('html[lang="tr"]').waitFor()
       await page.locator('[data-umami-event="home-search-open-click"]').click()
       await search.waitFor()
+      await page.keyboard.press("Escape")
+      await search.waitFor({ state: "hidden" })
+
+      // Navigate again before the contact layout finishes importing its search modules.
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.locator(".site-menu-toggle").click()
+      await page.locator('.site-nav-links a[href="/contact"]').click()
+      await page.locator(".contact-profiles").click()
+      await page.waitForURL(base + "/link")
+      await page.locator(".profiles input").fill("vsce")
+      await page.waitForFunction(() => document.querySelectorAll(".profiles li").length === 1)
+      await page.locator('.profiles li a[href="/link/vscode-extensions"]').waitFor()
+      assert.equal(await page.locator("#blazor-error-ui").isVisible(), false)
     }
     assert.deepEqual(errors, [])
     console.log("OK", path, "max client frame", maximum)

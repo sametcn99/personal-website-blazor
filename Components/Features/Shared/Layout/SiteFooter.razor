@@ -1,139 +1,68 @@
 @using System.Globalization
-@inject IJSRuntime JS
-@inject NavigationManager Navigation
 @inject IStringLocalizer<SharedResources> Localizer
-@implements IAsyncDisposable
+@inject NavigationManager Navigation
+@inject ISocialLinkProvider SocialLinks
 
 <footer class="site-footer">
-    <div class="page-container site-footer-inner">
-        <div class="footer-statement">
-            <div class="footer-statement-identity">
-                <span class="footer-brand">sametcc.me</span>
-                <div class="footer-statement-copy">
-                    <p>@Localizer["Footer_Tagline"]</p>
-                    <p class="footer-archive-note">@Localizer["Footer_ArchiveNote"]</p>
-                    <div class="footer-agent-section">
-                        <p class="footer-agent-note">@Localizer["Footer_AgentNote"]<br /><a href="https://isitagentready.com/sametcc.me" target="_blank" rel="noopener noreferrer" data-umami-event="footer-agent-ready-click">@Localizer["Footer_AgentReportLink"]</a></p>
-                        <div class="footer-agent-actions">
-                            <button type="button"
-                                    class="footer-agent-copy-btn @(_copied ? "is-copied" : null)"
-                                    @onclick="CopyPromptAsync"
-                                    aria-label="@Localizer["AgentPopup_CopyPromptAriaLabel"]"
-                                    data-umami-event="footer-copy-prompt-click">
-                                <AppIcon Name="@(_copied ? "check" : "copy")" />
-                                <span>@(_copied ? Localizer["AgentPopup_PromptCopied"] : Localizer["AgentPopup_CopyPrompt"])</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                <nav class="footer-social-links" aria-label="@Localizer["Footer_SocialLinksAriaLabel"]">
-                    <a class="footer-social-link"
-                       href="https://github.com/sametcn99"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       aria-label="@Localizer["Footer_GitHubProfile"]"
-                       title="@Localizer["Footer_GitHubProfile"]"
-                       data-umami-event="footer-github-click">
-                        <AppIcon Name="github" />
-                        <span>GitHub</span>
-                    </a>
-                    <a class="footer-social-link"
-                       href="https://linkedin.com/in/sametc0"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       aria-label="@Localizer["Footer_LinkedInProfile"]"
-                       title="@Localizer["Footer_LinkedInProfile"]"
-                       data-umami-event="footer-linkedin-click">
-                        <AppIcon Name="linkedin" />
-                        <span>LinkedIn</span>
-                    </a>
+    <div class="page-container">
+        <div class="footer-grid">
+            <div class="footer-identity">
+                <a class="footer-brand" href="/" aria-label="@Localizer["Footer_Home"]">
+                    <svg viewBox="0 0 28 22" shape-rendering="crispEdges" aria-hidden="true">
+                        <path fill="currentColor" d="M2 5h4v2h4v2h2V5h2V3h2V1h6v2h2v8h-2v3h-3v2h-3v3h3v2h-5v-5h-3v3h2v2H9v-5H7v-2H5v-2H3v-2H1V8h3V7H2Z"/>
+                        <path fill="var(--color-background)" d="M19 4h2v2h-2zM6 10h7V9h2v3H8v-1H6Z"/>
+                        <path fill="var(--color-text-secondary)" d="M24 6h2v1h2v1h-4Z"/>
+                    </svg>
+                    sametcc.me
+                </a>
+                <p>@Localizer["Footer_Tagline"]</p>
+                <nav class="footer-socials" aria-label="@Localizer["Footer_SocialLinksAriaLabel"]">
+                    @foreach (var link in SocialLinks.Links.Where(link => link.Type[0] is "github" or "linkedin"))
+                    {
+                        <a href="@link.Link" target="_blank" rel="noopener noreferrer"
+                           data-umami-event="@($"footer-{link.Type[0]}-click")">
+                            <AppIcon Name="@link.Type[0]" /> @link.Label
+                        </a>
+                    }
+                    <a href="/rss"><AppIcon Name="rss" /> @Localizer["Footer_Rss"]</a>
                 </nav>
             </div>
+
+            <nav class="footer-sitemap" aria-label="@Localizer["Footer_NavAriaLabel"]">
+                <div>
+                    <h2>@Localizer["Footer_Archive"]</h2>
+                    <a href="/content">@Localizer["Footer_AllContent"]</a>
+                    <a href="/blog">@Localizer["Footer_Writing"]</a>
+                    <a href="/gist">@Localizer["Footer_Gists"]</a>
+                    <a href="/project">@Localizer["Footer_Projects"]</a>
+                </div>
+                <div>
+                    <h2>@Localizer["Footer_Profile"]</h2>
+                    <a href="@ProfileUrls.ForLanguage(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)" target="_top">@Localizer["Footer_About"]</a>
+                    <a href="/timeline">@Localizer["Footer_Timeline"]</a>
+                    <a href="/skills">@Localizer["Footer_Skills"]</a>
+                    <a href="/cv">@Localizer["Footer_Cv"]</a>
+                </div>
+                <div>
+                    <h2>@Localizer["Footer_Resources"]</h2>
+                    <a href="/repo">@Localizer["Footer_Repositories"]</a>
+                    <a href="/readme">@Localizer["Footer_GitHubReadme"]</a>
+                    <a href="/link">@Localizer["Links_Heading"]</a>
+                    <a href="/support">@Localizer["Footer_Support"]</a>
+                </div>
+            </nav>
+            <a class="footer-contact" href="/contact" data-umami-event="footer-contact-click">
+                @Localizer["Nav_WriteMe"] <span aria-hidden="true">→</span>
+            </a>
         </div>
-        <nav class="footer-sitemap" aria-label="@Localizer["Footer_NavAriaLabel"]">
-            <div class="footer-link-group">
-                <p>@Localizer["Footer_Explore"]</p>
-                <a href="/">@Localizer["Footer_Home"]</a>
-                <a href="/content">@Localizer["Footer_AllContent"]</a>
-                <a href="/blog">@Localizer["Footer_Writing"]</a>
-                <a href="/gist">@Localizer["Footer_Gists"]</a>
-                <a href="/project">@Localizer["Footer_Projects"]</a>
-            </div>
-            <div class="footer-link-group">
-                <p>@Localizer["Footer_ProfileAndWork"]</p>
-                <a href="@ProfileUrls.ForLanguage(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)" target="_top">@Localizer["Footer_About"]</a>
-                <a href="/timeline">@Localizer["Footer_Timeline"]</a>
-                <a href="/skills">@Localizer["Footer_Skills"]</a>
-                <a href="/readme">@Localizer["Footer_GitHubReadme"]</a>
-                <a href="/cv">@Localizer["Footer_Cv"]</a>
-                <a href="/repo">@Localizer["Footer_Repositories"]</a>
-                <a href="/contact" data-umami-event="footer-contact-click">@Localizer["Nav_WriteMe"]</a>
-                <a href="/link">@Localizer["Footer_Links"]</a>
-            </div>
-            <div class="footer-link-group">
-                <p>@Localizer["Footer_Site"]</p>
-                <a href="/rss">@Localizer["Footer_Rss"]</a>
-                <a href="/support">@Localizer["Footer_Support"]</a>
-                <a href="/privacy-policy">@Localizer["Footer_Privacy"]</a>
-            </div>
-        </nav>
+        <div class="footer-baseline">
+            <span>© @DateTime.UtcNow.Year @ProfileUrls.AuthorName</span>
+            <a href="/privacy-policy">@Localizer["Footer_Privacy"]</a>
+            <AgentPromptButton EventName="footer-copy-prompt-click" LabelKey="Footer_Prompt" />
+            <a class="footer-top" href="@(Navigation.Uri.Split('#')[0] + "#main-content")">
+                @Localizer["Footer_Top"] <span aria-hidden="true">↑</span>
+            </a>
+        </div>
     </div>
     <SloppyBird />
 </footer>
-
-@code {
-    private bool _copied;
-    private IJSObjectReference? _domModule;
-
-    private string BuildAgentPrompt()
-    {
-        const string publicBase = "https://sametcc.me";
-        var relative = Navigation.ToBaseRelativePath(Navigation.Uri).Trim('/');
-        var targetUrl = string.IsNullOrEmpty(relative) ? publicBase : $"{publicBase}/{relative}";
-
-        return Localizer["AgentPopup_AgentPromptTemplate", targetUrl, publicBase];
-    }
-
-    private async Task CopyPromptAsync()
-    {
-        try
-        {
-            _domModule ??= await JS.InvokeAsync<IJSObjectReference>("import", $"/{Assets["dist/js/dom.min.js"].TrimStart('/')}");
-            var prompt = BuildAgentPrompt();
-            await _domModule.InvokeVoidAsync("copyToClipboard", prompt);
-            _copied = true;
-            StateHasChanged();
-
-            _ = Task.Run(async () =>
-            {
-                try
-                {
-                    await Task.Delay(2000);
-                    _copied = false;
-                    await InvokeAsync(StateHasChanged);
-                }
-                catch
-                {
-                }
-            });
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error copying prompt to clipboard: {ex.Message}");
-        }
-    }
-
-    public async ValueTask DisposeAsync()
-    {
-        try
-        {
-            if (_domModule is not null)
-            {
-                await _domModule.DisposeAsync();
-            }
-        }
-        catch
-        {
-        }
-    }
-}

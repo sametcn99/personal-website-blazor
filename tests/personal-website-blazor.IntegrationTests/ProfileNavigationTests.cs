@@ -87,22 +87,21 @@ public sealed class ProfileNavigationTests : IClassFixture<WebApplicationFactory
     }
 
     [Theory]
-    [InlineData("/", "/about")]
-    [InlineData("/blog/hype-driven-development", "/about")]
-    [InlineData("/blog/projeler-icin-ortak-developer-ve-ai-dokumantasyonu", "/tr/about")]
-    [InlineData("/project/repotruck", "/about")]
-    public async Task PublishedPage_LinksTheNamedAuthorAndUsesTheirSharedPersonId(string path, string profilePath)
+    [InlineData("/")]
+    [InlineData("/blog/hype-driven-development")]
+    [InlineData("/blog/projeler-icin-ortak-developer-ve-ai-dokumantasyonu")]
+    [InlineData("/gist/git-hooks-guide")]
+    [InlineData("/project/repotruck")]
+    public async Task PublishedPage_ShowsPlainAuthorAndKeepsSharedPersonId(string path)
     {
         using var response = await _client.GetAsync(path);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
         var document = await ReadHtmlAsync(response);
-        var selector = path == "/"
-            ? "//section[contains(@class,'home-intro')]//a[@rel='author']"
-            : "//header//a[@rel='author']";
-        var authorLink = document.DocumentNode.SelectSingleNode(selector);
-        Assert.Equal(profilePath, authorLink.GetAttributeValue("href", ""));
-        Assert.Equal("Samet Can Cıncık", HtmlEntity.DeEntitize(authorLink.InnerText));
+        var author = document.DocumentNode.SelectSingleNode("//span[@class='byline']");
+        Assert.Equal("Samet Can Cıncık", HtmlEntity.DeEntitize(author.InnerText));
+        Assert.Null(author.SelectSingleNode("ancestor::a"));
+        Assert.Null(document.DocumentNode.SelectSingleNode("//a[@rel='author']"));
 
         using var schema = ReadSchema(document);
         var person = path == "/" ? schema.RootElement : schema.RootElement.GetProperty("author");
@@ -110,9 +109,9 @@ public sealed class ProfileNavigationTests : IClassFixture<WebApplicationFactory
     }
 
     [Theory]
-    [InlineData("en", "Latest article", "/about")]
-    [InlineData("tr", "Son yazı", "/tr/about")]
-    public async Task HomePage_FeaturesOneArticleWithCoverAndLocalizedByline(string language, string label, string profile)
+    [InlineData("en", "Latest article")]
+    [InlineData("tr", "Son yazı")]
+    public async Task HomePage_FeaturesOneArticleWithCoverAndLocalizedLabel(string language, string label)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, "/");
         request.Headers.AcceptLanguage.ParseAdd(language);
@@ -121,7 +120,7 @@ public sealed class ProfileNavigationTests : IClassFixture<WebApplicationFactory
         var root = (await ReadHtmlAsync(response)).DocumentNode;
         var feature = root.SelectSingleNode("//section[@aria-labelledby='home-title']");
         Assert.Contains(label, HtmlEntity.DeEntitize(feature.InnerText));
-        Assert.Equal(profile, feature.SelectSingleNode(".//a[@rel='author']").GetAttributeValue("href", ""));
+        Assert.NotNull(feature.SelectSingleNode(".//span[@class='byline']"));
         var href = feature.SelectSingleNode(".//h1/a").GetAttributeValue("href", "");
         Assert.StartsWith("/blog/", href);
         var cover = feature.SelectSingleNode($".//a[@href='{href}']/img");

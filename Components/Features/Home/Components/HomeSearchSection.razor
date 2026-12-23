@@ -98,6 +98,7 @@
     private readonly List<SearchEntry> _cachedRepos = new();
     private List<SearchEntry> _filteredResults = new();
     private DotNetObjectReference<HomeSearchSection>? _dotNetRef;
+    private bool _disposed;
     private IJSObjectReference? _domModule;
     private IJSObjectReference? _hotkeyModule;
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -107,14 +108,24 @@
             return;
         }
 
-        _dotNetRef ??= DotNetObjectReference.Create(this);
-
         try
         {
             _domModule = await JS.InvokeAsync<IJSObjectReference>("import", $"/{Assets["dist/js/dom.min.js"].TrimStart('/')}");
+            if (_disposed)
+            {
+                await _domModule.DisposeModuleAsync();
+                return;
+            }
             _hotkeyModule = await JS.InvokeAsync<IJSObjectReference>("import", $"/{Assets["dist/js/home-search-hotkey.min.js"].TrimStart('/')}");
-            await _hotkeyModule.InvokeVoidAsync("register", _dotNetRef);
+            if (_disposed)
+            {
+                await _hotkeyModule.DisposeModuleAsync();
+                return;
+            }
+            // A route change can dispose the layout while either module is loading.
+            _dotNetRef = DotNetObjectReference.Create(this);
             _hotkeyRegistered = true;
+            await _hotkeyModule.InvokeVoidAsync("register", _dotNetRef);
         }
         catch (JSDisconnectedException)
         {
@@ -124,7 +135,7 @@
     [JSInvokable]
     public async Task HandleGlobalKeyInput(string key, bool ctrlKey, bool metaKey, bool altKey)
     {
-        if (ctrlKey || metaKey || altKey)
+        if (_disposed || ctrlKey || metaKey || altKey)
         {
             return;
         }
@@ -491,6 +502,7 @@
 
     public async ValueTask DisposeAsync()
     {
+        _disposed = true;
         _debounceCts?.Cancel();
         _debounceCts?.Dispose();
 

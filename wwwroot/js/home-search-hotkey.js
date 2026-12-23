@@ -15,6 +15,9 @@ export const register = (dotNetRef) => {
   keydownHandler = (event) => {
     if (event.defaultPrevented || isEditableTarget(event.target) || event.target?.closest?.(".sloppy-bird-game")) return
 
+    // Keep Escape and other keys with the open popover.
+    if ("popover" in HTMLElement.prototype && document.querySelector(":popover-open")) return
+
     const isCharacter = event.key.length === 1 && event.key !== " " && !event.ctrlKey && !event.metaKey && !event.altKey
     const isBackspace = event.key === "Backspace"
     const isEscape = event.key === "Escape"

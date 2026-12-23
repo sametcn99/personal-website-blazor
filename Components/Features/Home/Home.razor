@@ -25,8 +25,7 @@
                 <p class="feature-meta">
                     <span>@Localizer["Home_LatestArticle"]</span>
                     <time datetime="@(featured.UpdatedAt ?? featured.PublishedAt)">@GetShortDate(featured)</time>
-                    <a href="@ProfileUrls.ForLanguage(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)"
-                       rel="author" target="_top">@ProfileUrls.AuthorName</a>
+                    <span class="byline">@ProfileUrls.AuthorName</span>
                 </p>
                 <h1 id="home-title" lang="@featured.Language">
                     <a href="@featured.Href" data-umami-event="home-latest-click">@featured.Title</a>
@@ -256,6 +255,7 @@
     private int _visibleProjectCount = ProjectPageSize;
     private bool _isLoading = true;
     private PersistingComponentStateSubscription? _persistSubscription;
+    private bool _disposed;
     private IJSObjectReference? _domModule;
 
     private string GetContentAssetUrl(ContentMetadata post)
@@ -384,6 +384,11 @@
         try
         {
             _domModule = await JS.InvokeAsync<IJSObjectReference>("import", $"/{Assets["dist/js/dom.min.js"].TrimStart('/')}");
+            if (_disposed)
+            {
+                await _domModule.DisposeModuleAsync();
+                return;
+            }
             StateHasChanged();
         }
         catch (JSDisconnectedException)
@@ -404,6 +409,7 @@
 
     public async ValueTask DisposeAsync()
     {
+        _disposed = true;
         _persistSubscription?.Dispose();
         if (_domModule is not null)
             await _domModule.DisposeModuleAsync();
