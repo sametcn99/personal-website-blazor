@@ -73,12 +73,12 @@
                             var name = Label(link);
                             var copyLabel = string.Format(Localizer["Links_Copy"], name);
                             <li @key="link">
-                                <a href="@path" data-umami-event='@UmamiEvent.Click("links-list", link.Label)'
+                                <a class="interactive-card" href="@path" data-umami-event='@UmamiEvent.Click("links-list", link.Label)'
                                    title="@LinkTitle(link, path)">
                                     <AppIcon Name="@Icon(link)" Class="profile-symbol" />
-                                    <span class="profile-name">@name</span>
+                                    <span class="profile-name card-accent">@name</span>
                                     <span class="profile-handle">@Handle(link)</span>
-                                    <span class="profile-arrow" aria-hidden="true">@(link.External ? "↗" : "→")</span>
+                                    <span class="profile-arrow card-accent" aria-hidden="true">@(link.External ? "↗" : "→")</span>
                                 </a>
                                 <button type="button" class="copy-link" aria-label="@copyLabel"
                                         title="@($"{copyLabel} · {path}")" @onclick="() => CopyAsync(path, name)">

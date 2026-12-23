@@ -3,6 +3,8 @@ namespace personal_website_blazor.Utilities;
 internal static class ProfileUrls
 {
     public const string SiteOrigin = "https://sametcc.me";
+    public const string ContactEmail = "sametcn99@gmail.com";
+    public const string ContactEmailUrl = "mailto:" + ContactEmail;
     public const string AuthorName = "Samet Can Cıncık";
     public const string AuthorAlternateName = "Samet Can Cincik";
     public const string PersonId = SiteOrigin + "/#samet-can-cincik";

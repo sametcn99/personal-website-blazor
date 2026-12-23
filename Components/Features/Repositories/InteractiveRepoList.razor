@@ -169,12 +169,12 @@
                     @for (var index = 0; index < visibleRepos.Count; index++)
                     {
                         var repo = visibleRepos[index];
-                        <a class="content-list-card-link" href="@($"/repo/{repo.Name}")" data-umami-event='@UmamiEvent.Click("repo-list", repo.Name)'>
+                        <a class="content-list-card-link interactive-card" href="@($"/repo/{repo.Name}")" data-umami-event='@UmamiEvent.Click("repo-list", repo.Name)'>
                             <article class="content-list-card content-list-card-no-art">
                                 <div class="content-list-card-main">
                                     <div class="content-list-title-row">
                                         <span class="content-list-number">@((index + 1).ToString("00"))</span>
-                                        <h2>@repo.Name</h2>
+                                        <h2 class="card-accent">@repo.Name</h2>
                                     </div>
                                     @if (!string.IsNullOrEmpty(repo.Description))
                                     {

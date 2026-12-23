@@ -120,6 +120,7 @@
 }
 
 .search-result-entry {
+  --card-highlight: var(--color-surface-soft);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -127,16 +128,6 @@
   padding: 0.5rem 0.6rem;
   border-radius: var(--radius-sm);
   text-decoration: none;
-}
-
-.search-result-entry:hover,
-.search-result-entry.is-active {
-  background: var(--color-surface-soft);
-}
-
-.search-result-entry:hover .search-result-title,
-.search-result-entry.is-active .search-result-title {
-  color: var(--color-navigation);
 }
 
 .search-result-main {

@@ -7,12 +7,12 @@
         @if (PrevArticle != null)
         {
             <div class="article-nav-card">
-                <a class="article-nav-link" href="@PrevArticle.Href"
+                <a class="article-nav-link interactive-card" href="@PrevArticle.Href"
                    data-umami-event='@UmamiEvent.Click("article-nav-prev", PrevArticle.Title)'>
-                    <AppIcon Name="chevron-left" Class="text-primary" />
+                    <AppIcon Name="chevron-left" Class="text-primary card-accent" />
                     <div class="flow-sm">
                         <span class="text-caption text-muted">@PrevLabel</span>
-                        <span class="text-body">@PrevArticle.Title</span>
+                        <span class="text-body card-accent">@PrevArticle.Title</span>
                     </div>
                 </a>
             </div>
@@ -21,13 +21,13 @@
         @if (NextArticle != null)
         {
             <div class="article-nav-card article-nav-next">
-                <a class="article-nav-link" href="@NextArticle.Href"
+                <a class="article-nav-link interactive-card" href="@NextArticle.Href"
                    data-umami-event='@UmamiEvent.Click("article-nav-next", NextArticle.Title)'>
                     <div class="flow-sm">
                         <span class="text-caption text-muted">@NextLabel</span>
-                        <span class="text-body">@NextArticle.Title</span>
+                        <span class="text-body card-accent">@NextArticle.Title</span>
                     </div>
-                    <AppIcon Name="chevron-right" Class="text-primary" />
+                    <AppIcon Name="chevron-right" Class="text-primary card-accent" />
                 </a>
             </div>
         }
@@ -38,11 +38,11 @@
 {
     <div class="article-nav-row" style="margin-top: 0.5rem;">
         <div class="article-nav-card article-nav-random">
-            <a class="article-nav-link article-nav-random-link" href="@RandomArticle.Href"
+            <a class="article-nav-link article-nav-random-link interactive-card" href="@RandomArticle.Href"
                data-umami-event='@UmamiEvent.Click("article-nav-random", RandomArticle.Title)'>
-                <AppIcon Name="shuffle" Class="text-primary" />
+                <AppIcon Name="shuffle" Class="text-primary card-accent" />
                 <span class="text-caption text-muted">@Localizer["Article_Random"]</span>
-                <span class="text-body">@RandomArticle.Title</span>
+                <span class="text-body card-accent">@RandomArticle.Title</span>
             </a>
         </div>
     </div>

@@ -1,82 +1,113 @@
 @page "/rss"
+@using System.Globalization
 @inject IStringLocalizer<SharedResources> Localizer
+@inject IContentService Content
+@inject IJSRuntime JS
 
-<PageTitle>RSS Feed | Samet Can Cıncık</PageTitle>
+<PageTitle>@Localizer["Rss_Title"] | @ProfileUrls.AuthorName</PageTitle>
 
 <HeadContent>
-    <meta name="description" content="Subscribe to RSS or JSON feeds to follow the latest posts, projects, and gists." />
+    <meta name="description" content="@Localizer["Rss_Intro"]" />
+    <link rel="canonical" href="@(ProfileUrls.SiteOrigin + "/rss")" />
 </HeadContent>
 
-<div class="page-container page-section rss-page">
-    <BackToHome />
-
-    <header class="rss-intro">
-        <div class="rss-intro-copy">
-            <h1 class="text-page-title">@Localizer["Rss_Title"]</h1>
-            <p class="text-body text-muted">
-                @Localizer["Rss_Intro"]
-            </p>
-        </div>
-        <p class="rss-intro-note text-caption">
-            @Localizer["Rss_IntroNote"]
-        </p>
-    </header>
-
-    <section class="rss-formats" aria-labelledby="rss-formats-title">
-        <div class="rss-section-heading">
-            <h2 id="rss-formats-title" class="text-section-title">@Localizer["Rss_ChooseFormat"]</h2>
-            <span class="text-caption text-muted">@Localizer["Rss_FormatsCount"]</span>
-        </div>
-
-        <div class="rss-ledger">
-            <article class="rss-format">
-                <span class="rss-format-index" aria-hidden="true">01</span>
-                <span class="rss-format-icon" aria-hidden="true">
-                    <AppIcon Name="rss" />
-                </span>
-                <div class="rss-format-copy">
-                    <p class="rss-format-type">RSS 2.0</p>
-                    <h3 class="text-heading">@Localizer["Rss_RssFeedTitle"]</h3>
-                    <p class="text-body text-muted">@Localizer["Rss_RssFeedDescription"]</p>
-                </div>
-                <a class="button button-outline rss-format-action" href="/rss.xml" target="_blank" rel="noopener" data-umami-event="feed-open-rss-xml-click">
-                    <span>@Localizer["Rss_OpenRssFeed"]</span>
-                    <AppIcon Name="external-link" />
-                </a>
-            </article>
-
-            <article class="rss-format">
-                <span class="rss-format-index" aria-hidden="true">02</span>
-                <span class="rss-format-icon rss-format-icon-green" aria-hidden="true">
-                    <AppIcon Name="code" />
-                </span>
-                <div class="rss-format-copy">
-                    <p class="rss-format-type">JSON Feed</p>
-                    <h3 class="text-heading">JSON Feed</h3>
-                    <p class="text-body text-muted">@Localizer["Rss_JsonFeedDescription"]</p>
-                </div>
-                <a class="button button-outline rss-format-action" href="/feed.json" target="_blank" rel="noopener" data-umami-event="feed-open-feed-json-click">
-                    <span>@Localizer["Rss_OpenJsonFeed"]</span>
-                    <AppIcon Name="external-link" />
-                </a>
-            </article>
-        </div>
+<IllustratedPage Title="@Localizer["Rss_Title"]" Intro="@Localizer["Rss_Intro"]" Illustration="images/radio.svg">
+    <section class="feed-addresses" aria-labelledby="feed-addresses">
+        <h2 id="feed-addresses">@Localizer["Rss_Addresses"]</h2>
+        <ul>
+            @foreach (var feed in Feeds)
+            {
+                var url = ProfileUrls.SiteOrigin + feed.Path;
+                var copied = _copied == feed.Path;
+                <li>
+                    <div class="interactive-card rss-format">
+                        <AppIcon Name="@feed.Icon" Class="row-icon" />
+                        <div class="row-copy">
+                            <strong>
+                                <a href="@feed.Path" target="_blank" rel="noopener" class="card-accent"
+                                   data-umami-event="@feed.Event">
+                                    @feed.Name <AppIcon Name="external-link" />
+                                </a>
+                            </strong>
+                            <span class="feed-url">@url</span>
+                        </div>
+                        <button type="button" class="button button-outline" @onclick="() => CopyAsync(feed.Path)"
+                                aria-label="@Localizer["Rss_CopyAddress", feed.Name]" title="@Localizer["Rss_CopyAddress", feed.Name]">
+                            <AppIcon Name="@(copied ? "check" : "copy")" />
+                            <span>@Localizer[copied ? "Rss_Copied" : "Rss_Copy"]</span>
+                        </button>
+                    </div>
+                </li>
+            }
+        </ul>
+        <div role="status" class="feed-status @(_copied is null ? null : "copy-success")">@_notice</div>
+        <p class="feed-help">@Localizer["Rss_Help"]</p>
     </section>
 
-    <section class="rss-guide" aria-labelledby="rss-guide-title">
-        <div class="rss-section-heading">
-            <h2 id="rss-guide-title" class="text-section-title">@Localizer["Rss_AddToReader"]</h2>
-            <span class="text-caption text-muted">@Localizer["Rss_QuickStart"]</span>
-        </div>
-        <ol class="rss-guide-list">
-            <li class="rss-guide-item">
-                <span class="rss-guide-index" aria-hidden="true">01</span>
-                <p class="text-body text-muted">@Localizer["Rss_GuideStep1"]</p>
-            </li>
-            <li class="rss-guide-item">
-                <span class="rss-guide-index" aria-hidden="true">02</span>
-                <p class="text-body text-muted">@Localizer["Rss_GuideStep2"]</p>
-            </li>
-        </ol>
-    </section>
-</div>
+    @if (_latest.Length > 0)
+    {
+        <section aria-labelledby="feed-latest">
+            <div class="latest-heading">
+                <h2 id="feed-latest">@Localizer["Rss_Latest"]</h2>
+                <a href="/content">@Localizer["Home_AllContent"] <span aria-hidden="true">→</span></a>
+            </div>
+            <ul>
+                @foreach (var item in _latest)
+                {
+                    var date = item.UpdatedAt ?? item.PublishedAt;
+                    <li>
+                        <a class="interactive-card feed-item" href="@item.Href">
+                            <time datetime="@date">@ShortDate(date)</time>
+                            <span class="row-copy feed-title card-accent" lang="@item.Language">@item.Title</span>
+                            <AppIcon Name="chevron-right" Class="card-accent" />
+                        </a>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+</IllustratedPage>
+
+@code {
+    private static readonly (string Name, string Path, string Icon, string Event)[] Feeds =
+    [
+        ("RSS 2.0", "/rss.xml", "rss", "feed-open-rss-xml-click"),
+        ("JSON Feed", "/feed.json", "code", "feed-open-feed-json-click")
+    ];
+
+    private ContentMetadata[] _latest = [];
+    private string? _copied;
+    private string? _notice;
+    private int _copyVersion;
+
+    protected override async Task OnInitializedAsync() =>
+        _latest = (await Content.GetAllContentsAsync()).Take(3).ToArray();
+
+    private static string ShortDate(string value)
+    {
+        var culture = CultureInfo.CurrentUICulture;
+        return DateOnly.TryParse(value, CultureInfo.InvariantCulture, out var date)
+            ? date.ToString(culture.TwoLetterISOLanguageName == "tr" ? "d MMM yyyy" : "MMM d, yyyy", culture)
+            : value;
+    }
+
+    private async Task CopyAsync(string path)
+    {
+        var version = ++_copyVersion;
+        var copied = false;
+        try
+        {
+            await using var dom = await JS.InvokeAsync<IJSObjectReference>("import", $"/{Assets["dist/js/dom.min.js"].TrimStart('/')}");
+            copied = await dom.InvokeAsync<string>("copyToClipboard", ProfileUrls.SiteOrigin + path) == "copied";
+        }
+        catch (JSException) { }
+
+        if (version != _copyVersion) return;
+        _copied = copied ? path : null;
+        _notice = Localizer[copied ? "Rss_Copied" : "Rss_CopyFailed"];
+        StateHasChanged();
+        await Task.Delay(2500);
+        if (version == _copyVersion)
+            _notice = _copied = null;
+    }
+}

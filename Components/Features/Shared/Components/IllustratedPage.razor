@@ -1,0 +1,20 @@
+<div class="page-container illustrated-page">
+    <BackToHome />
+    <div class="page-columns">
+        <header>
+            <h1>@Title</h1>
+            <p>@Intro</p>
+            <img src="@Assets[Illustration]" alt="" width="400" height="275" />
+        </header>
+        <div class="page-sections">
+            @ChildContent
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public string Intro { get; set; } = "";
+    [Parameter, EditorRequired] public string Illustration { get; set; } = "";
+    [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = default!;
+}

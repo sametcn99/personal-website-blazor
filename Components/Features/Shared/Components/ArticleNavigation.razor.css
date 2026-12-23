@@ -5,9 +5,9 @@
 }
 
 .article-nav-card {
+  display: flex;
   flex: 1 1 12rem;
   min-width: 0;
-  padding: 1rem;
   border-top: 1px solid var(--color-divider-strong);
 }
 
@@ -17,6 +17,10 @@
 
 .article-nav-link {
   display: flex;
+  flex: 1;
+  min-width: 0;
+  padding: 1rem;
+  overflow-wrap: anywhere;
   align-items: center;
   gap: 0.5rem;
   color: inherit;
@@ -35,12 +39,12 @@
   justify-content: center;
 }
 
-.article-nav-link:hover {
-  color: var(--color-primary-strong);
-}
-
 @media (max-width: 720px) {
   .article-nav-row {
     flex-direction: column;
+  }
+
+  .article-nav-card {
+    flex-basis: auto;
   }
 }

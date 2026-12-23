@@ -1,241 +1,133 @@
-.rss-page {
-  padding-top: 1.5rem;
-  padding-bottom: clamp(3rem, 8vw, 6rem);
-}
-
-.rss-intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(14rem, 0.55fr);
-  gap: clamp(2rem, 8vw, 8rem);
-  align-items: end;
-  padding-block: clamp(3rem, 8vw, 6rem) clamp(2.5rem, 6vw, 4.5rem);
-  border-bottom: 1px solid var(--color-divider);
-}
-
-.rss-intro-copy {
-  max-width: 42rem;
-}
-
-.rss-intro-copy .text-page-title {
-  max-width: 12ch;
-}
-
-.rss-intro-copy .text-body {
-  max-width: 42rem;
-  margin-top: 1.5rem;
-}
-
-.rss-intro-note {
-  max-width: 19rem;
-  margin: 0 0 0.25rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--color-divider-strong);
-  color: var(--color-text-secondary);
-  line-height: 1.5;
-}
-
-.rss-formats,
-.rss-guide {
-  padding-top: clamp(2.5rem, 6vw, 4rem);
-}
-
-.rss-section-heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: 0.9rem;
-  border-bottom: 1px solid var(--color-divider);
-}
-
-.rss-section-heading .text-section-title {
-  margin: 0;
-}
-
-.rss-ledger {
-  border-bottom: 1px solid var(--color-divider);
+.feed-addresses {
+  container-type: inline-size;
 }
 
 .rss-format {
-  display: grid;
-  grid-template-columns: 3rem 2.75rem minmax(0, 1fr) auto;
-  gap: 1rem;
-  align-items: center;
-  padding: 1.4rem 0;
-  border-top: 1px solid var(--color-divider);
-  transition: background-color 180ms ease;
+  position: relative;
 }
 
-.rss-format:hover,
-.rss-format:focus-within {
-  background: rgba(255, 255, 255, 0.06);
+.rss-format a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
 }
 
-.rss-format-index {
-  color: var(--color-primary-strong);
-  font-family: var(--font-measure);
-  font-size: 0.72rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.rss-format-icon {
+.rss-format a {
   display: inline-flex;
-  width: 2.75rem;
-  height: 2.75rem;
   align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
+  gap: 0.45rem;
+  min-height: 1.65rem;
+  text-decoration: none;
+}
+
+.rss-format a ::deep svg {
+  width: 0.88rem;
+  height: 0.88rem;
+}
+
+/* Keep the URL selectable and the button above the stretched feed link. */
+.feed-url,
+.rss-format button {
+  position: relative;
+}
+
+.feed-url {
+  display: block;
+  margin-top: 0.24rem;
+  font: 0.79rem/1.55 var(--font-measure);
+  user-select: all;
+}
+
+.rss-format button {
+  min-width: 7.6rem;
+  padding-inline: 0.65rem;
+  font-size: 0.87rem;
+  font-weight: 500;
   color: var(--color-primary-strong);
 }
 
-.rss-format-icon-green {
-  border-color: rgba(0, 202, 80, 0.6);
-  color: var(--color-success);
+.rss-format button:is(:hover, :focus-visible) {
+  color: var(--color-navigation);
+  border-color: var(--color-divider-strong);
 }
 
-.rss-format-copy {
-  min-width: 0;
-}
-
-.rss-format-copy h3 {
-  margin: 0;
-}
-
-.rss-format-copy p:not(.rss-format-type) {
-  max-width: 42rem;
-  margin: 0.35rem 0 0;
-}
-
-.rss-format-type {
-  margin: 0 0 0.35rem;
+.feed-help {
+  margin: 0.9rem 0 0;
+  font-size: 0.93rem;
   color: var(--color-text-secondary);
-  font-family: var(--font-measure);
-  font-size: 0.65rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  text-wrap: pretty;
 }
 
-.rss-format-action {
-  white-space: nowrap;
+.copy-success {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
-.rss-guide {
-  padding-bottom: 1rem;
+.feed-status:not(:empty, .copy-success) {
+  margin-top: 0.75rem;
 }
 
-.rss-guide-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-bottom: 1px solid var(--color-divider);
+.latest-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
 }
 
-.rss-guide-item {
-  display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr);
-  gap: 0.75rem;
-  align-items: start;
-  padding: 1.35rem 1.5rem 1.35rem 0;
+.latest-heading a {
+  font-size: 0.88rem;
+  color: var(--color-navigation);
+  text-decoration: none;
 }
 
-.rss-guide-item + .rss-guide-item {
-  padding-left: 1.5rem;
-  border-left: 1px solid var(--color-divider);
+.latest-heading a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
 }
 
-.rss-guide-item p {
-  margin: 0;
+.feed-item time {
+  flex: 0 0 6.5rem;
+  font: 0.73rem/1.5 var(--font-measure);
 }
 
-.rss-guide-index {
+.feed-title {
   color: var(--color-primary-strong);
-  font-family: var(--font-measure);
-  font-size: 0.72rem;
-  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: 1.4;
 }
 
-@media (max-width: 900px) {
-  .rss-intro {
-    grid-template-columns: 1fr;
-    gap: 2rem;
+@container (max-width: 28rem) {
+  .rss-format button {
+    min-width: 2.75rem;
   }
 
-  .rss-intro-note {
-    max-width: 32rem;
-  }
-}
-
-@media (max-width: 720px) {
-  .rss-format {
-    grid-template-columns: 3rem 2.75rem minmax(0, 1fr);
-  }
-
-  .rss-format-action {
-    grid-column: 3;
-    justify-self: start;
-    margin-top: 0.35rem;
+  .rss-format button span {
+    display: none;
   }
 }
 
-@media (max-width: 640px) {
-  .rss-intro {
-    padding-block: 2.5rem 2rem;
+@container (max-width: 21rem) {
+  .rss-format ::deep .row-icon {
+    display: none;
+  }
+}
+
+@media (max-width: 30rem) {
+  .feed-item.interactive-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 0.75rem;
   }
 
-  .rss-intro-copy .text-body {
-    margin-top: 1rem;
-  }
-
-  .rss-section-heading {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 0.35rem;
-  }
-
-  .rss-format {
-    grid-template-columns: 2.5rem minmax(0, 1fr);
-    gap: 0.75rem 1rem;
-    padding-block: 1.25rem;
-  }
-
-  .rss-format-index {
+  .feed-item time {
     grid-column: 1;
-    grid-row: 1;
   }
 
-  .rss-format-icon {
+  .feed-item ::deep svg {
     grid-column: 2;
-    grid-row: 1;
-  }
-
-  .rss-format-copy {
-    grid-column: 2;
-    grid-row: 2;
-  }
-
-  .rss-format-action {
-    grid-column: 2;
-    grid-row: 3;
-    justify-self: stretch;
-    width: 100%;
-    margin-top: 0.15rem;
-  }
-
-  .rss-guide-list {
-    grid-template-columns: 1fr;
-  }
-
-  .rss-guide-item,
-  .rss-guide-item + .rss-guide-item {
-    padding: 1.25rem 0;
-    border: 0;
-  }
-
-  .rss-guide-item + .rss-guide-item {
-    border-top: 1px solid var(--color-divider);
+    grid-row: 1 / 3;
   }
 }

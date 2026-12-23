@@ -1,102 +1,78 @@
 @page "/support"
 @inject IStringLocalizer<SharedResources> Localizer
 
-<PageTitle>Support Me | Samet Can Cıncık</PageTitle>
+<PageTitle>@Localizer["Support_Title"] | @ProfileUrls.AuthorName</PageTitle>
 
 <HeadContent>
-    <meta name="description" content="Support my open-source work and technical content through Buy Me a Coffee or GitHub Sponsors." />
+    <meta name="description" content="@Localizer["Support_Intro"]" />
+    <link rel="canonical" href="@(ProfileUrls.SiteOrigin + "/support")" />
 </HeadContent>
 
-<div class="page-container page-section support-page">
-    <BackToHome />
-
-    <header class="support-intro">
-        <div class="support-intro-copy">
-            <h1 class="text-page-title">@Localizer["Support_Title"]</h1>
-            <p class="text-body text-muted">
-                @Localizer["Support_Intro"]
-            </p>
-        </div>
-        <p class="support-intro-note text-caption">
-            @Localizer["Support_IntroNote"]
-        </p>
-    </header>
-
-    <section class="support-options" aria-labelledby="support-options-title">
-        <div class="support-section-heading">
-            <h2 id="support-options-title" class="text-section-title">@Localizer["Support_ChoosePath"]</h2>
-            <span class="text-caption text-muted">@Localizer["Support_OptionsCount"]</span>
-        </div>
-
-        <div class="support-ledger">
-            <article class="support-option">
-                <span class="support-option-index" aria-hidden="true">01</span>
-                <span class="support-option-icon" aria-hidden="true">
-                    <AppIcon Name="coffee" />
-                </span>
-                <div class="support-option-copy">
-                    <p class="support-option-type">@Localizer["Support_ThankYouLabel"]</p>
-                    <h3 class="text-heading">Buy Me a Coffee</h3>
-                    <p class="text-body text-muted">@Localizer["Support_BuyMeACoffeeDescription"]</p>
-                </div>
-                <a class="button button-solid support-option-action" href="https://buymeacoffee.com/sametcn99" target="_blank" rel="noreferrer noopener" @onclick="NoteExternalSupportLink" data-umami-event="support-buymeacoffee-click">
-                    <span>@Localizer["Support_BuyMeACoffeeAction"]</span>
-                    <AppIcon Name="external-link" />
+<IllustratedPage Title="@Localizer["Support_Title"]" Intro="@Localizer["Support_Intro"]" Illustration="images/notebook.svg">
+    <section aria-labelledby="support-options">
+        <h2 id="support-options">@Localizer["Support_ChoosePath"]</h2>
+        <ul>
+            <li>
+                <a class="interactive-card support-option" href="https://buymeacoffee.com/sametcn99"
+                   target="_blank" rel="noreferrer noopener" @onclick="NoteExternalSupportLink"
+                   data-umami-event="support-buymeacoffee-click">
+                    <AppIcon Name="coffee" Class="row-icon" />
+                    <span class="row-copy">
+                        <strong class="card-accent">Buy Me a Coffee</strong>
+                        <small>@Localizer["Support_BuyMeACoffeeDescription"]</small>
+                    </span>
+                    <AppIcon Name="external-link" Class="card-accent" />
                 </a>
-            </article>
-
-            <article class="support-option">
-                <span class="support-option-index" aria-hidden="true">02</span>
-                <span class="support-option-icon support-option-icon-green" aria-hidden="true">
-                    <AppIcon Name="heart" />
-                </span>
-                <div class="support-option-copy">
-                    <p class="support-option-type">@Localizer["Support_OpenSourceLabel"]</p>
-                    <h3 class="text-heading">GitHub Sponsors</h3>
-                    <p class="text-body text-muted">@Localizer["Support_GitHubSponsorsDescription"]</p>
-                </div>
-                <a class="button button-solid support-option-action" href="https://github.com/sponsors/sametcn99" target="_blank" rel="noreferrer noopener" @onclick="NoteExternalSupportLink" data-umami-event="support-github-sponsor-click">
-                    <span>@Localizer["Support_GitHubSponsorsAction"]</span>
-                    <AppIcon Name="external-link" />
+            </li>
+            <li>
+                <a class="interactive-card support-option" href="https://github.com/sponsors/sametcn99"
+                   target="_blank" rel="noreferrer noopener" @onclick="NoteExternalSupportLink"
+                   data-umami-event="support-github-sponsor-click">
+                    <AppIcon Name="github" Class="row-icon" />
+                    <span class="row-copy">
+                        <strong class="card-accent">GitHub Sponsors</strong>
+                        <small>@Localizer["Support_GitHubSponsorsDescription"]</small>
+                    </span>
+                    <AppIcon Name="external-link" Class="card-accent" />
                 </a>
-            </article>
-        </div>
-
-        @if (supportLinkOpened)
-        {
-            <p class="support-link-notice text-caption" role="status">
-                <AppIcon Name="external-link" /> @Localizer["Support_LinkOpenedNotice"]
-            </p>
-        }
-    </section>
-
-    <section class="support-impact" aria-labelledby="support-impact-title">
-        <div class="support-section-heading">
-            <h2 id="support-impact-title" class="text-section-title">@Localizer["Support_ImpactTitle"]</h2>
-            <span class="text-caption text-muted">@Localizer["Support_OngoingWork"]</span>
-        </div>
-        <ul class="support-impact-list">
-            <li class="support-impact-item">
-                <h3 class="text-heading">@Localizer["Support_OpenSourceProjects"]</h3>
-                <p class="text-body text-muted">@Localizer["Support_OpenSourceProjectsDescription"]</p>
-            </li>
-            <li class="support-impact-item">
-                <h3 class="text-heading">@Localizer["Support_TechnicalWriting"]</h3>
-                <p class="text-body text-muted">@Localizer["Support_TechnicalWritingDescription"]</p>
-            </li>
-            <li class="support-impact-item">
-                <h3 class="text-heading">@Localizer["Support_SharedReferences"]</h3>
-                <p class="text-body text-muted">@Localizer["Support_SharedReferencesDescription"]</p>
             </li>
         </ul>
+        <div role="status" class="support-notice">
+            @if (_linkOpened)
+            {
+                @Localizer["Support_LinkOpenedNotice"]
+            }
+        </div>
     </section>
-</div>
+
+    <section aria-labelledby="support-impact">
+        <h2 id="support-impact">@Localizer["Support_ImpactTitle"]</h2>
+        <ul>
+            @foreach (var work in Work)
+            {
+                <li>
+                    <a class="interactive-card" href="@work.Path">
+                        <span class="row-copy">
+                            <strong class="card-accent">@Localizer[work.Title]</strong>
+                            <small>@Localizer[work.Description]</small>
+                        </span>
+                        <AppIcon Name="chevron-right" Class="card-accent" />
+                    </a>
+                </li>
+            }
+        </ul>
+    </section>
+</IllustratedPage>
 
 @code {
-    private bool supportLinkOpened;
+    private static readonly (string Path, string Title, string Description)[] Work =
+    [
+        ("/project", "Support_OpenSourceProjects", "Support_OpenSourceProjectsDescription"),
+        ("/blog", "Support_TechnicalWriting", "Support_TechnicalWritingDescription"),
+        ("/gist", "Support_SharedReferences", "Support_SharedReferencesDescription")
+    ];
 
-    private void NoteExternalSupportLink()
-    {
-        supportLinkOpened = true;
-    }
+    private bool _linkOpened;
+
+    private void NoteExternalSupportLink() => _linkOpened = true;
 }

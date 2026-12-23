@@ -138,7 +138,7 @@
                 <div class="writing-folio-list">
                     @foreach (var post in _blogPosts.Skip(1))
                     {
-                        <a class="writing-folio-entry" href="@post.Href">
+                        <a class="writing-folio-entry interactive-card" href="@post.Href">
                             <img class="writing-folio-art"
                                  src="@GetContentAssetUrl(post)"
                                  alt=""
@@ -147,10 +147,10 @@
                                  decoding="async" />
                             <span class="writing-folio-copy">
                                 <time>@GetShortDate(post)</time>
-                                <strong>@post.Title</strong>
+                                <strong class="card-accent">@post.Title</strong>
                                 <small>@post.Summary</small>
                             </span>
-                            <AppIcon Name="chevron-right" Class="register-entry-arrow" />
+                            <AppIcon Name="chevron-right" Class="register-entry-arrow card-accent" />
                         </a>
                     }
                 </div>
@@ -169,12 +169,12 @@
                 <div class="field-note-list">
                     @foreach (var gist in _gistPosts.Take(5))
                     {
-                        <a class="field-note-row" href="@gist.Href">
+                        <a class="field-note-row interactive-card" href="@gist.Href">
                             <span class="field-note-main">
-                                <span class="field-note-title">@gist.Title</span>
+                                <span class="field-note-title card-accent">@gist.Title</span>
                                 <time>@GetShortDate(gist)</time>
                             </span>
-                            <AppIcon Name="chevron-right" Class="register-entry-arrow" />
+                            <AppIcon Name="chevron-right" Class="register-entry-arrow card-accent" />
                         </a>
                     }
                 </div>
@@ -195,7 +195,7 @@
             <div class="project-register-grid">
                 @foreach (var project in _projectPosts.Take(_visibleProjectCount))
                 {
-                    <a class="project-card" href="@project.Href">
+                    <a class="project-card interactive-card" href="@project.Href">
                         <img class="project-register-art"
                              src="@GetContentAssetUrl(project)"
                              alt=""
@@ -203,11 +203,11 @@
                              loading="lazy"
                              decoding="async" />
                         <span class="project-card-body">
-                            <strong>@project.Title</strong>
+                            <strong class="card-accent">@project.Title</strong>
                             <span class="project-card-summary">@project.Summary</span>
                             <span class="project-card-meta">
                                 <time>@GetShortDate(project)</time>
-                                <AppIcon Name="chevron-right" Class="register-entry-arrow" />
+                                <AppIcon Name="chevron-right" Class="register-entry-arrow card-accent" />
                             </span>
                         </span>
                     </a>

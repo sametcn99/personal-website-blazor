@@ -187,6 +187,7 @@
 }
 
 .content-index-list {
+  --card-highlight: var(--color-surface-soft);
   display: grid;
   border: 1px solid var(--color-divider);
   border-radius: var(--radius-md);
@@ -199,16 +200,10 @@
   min-width: 0;
   color: inherit;
   text-decoration: none;
-  transition: background-color 160ms ease;
 }
 
 .content-list-card-link + .content-list-card-link {
   border-top: 1px solid var(--color-divider);
-}
-
-.content-list-card-link:hover,
-.content-list-card-link:focus-within {
-  background: var(--color-surface-muted);
 }
 
 .content-list-card-link:focus-visible {
@@ -313,7 +308,6 @@
   font-size: 0.72rem;
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  transition: color 160ms ease;
 }
 
 .content-list-item-icon {
@@ -331,19 +325,6 @@
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.3;
-  transition: color 160ms ease;
-}
-
-.content-list-card-link:hover .content-list-title-row h2,
-.content-list-card-link:focus-visible .content-list-title-row h2,
-.content-list-card-link:hover .content-list-item-icon,
-.content-list-card-link:focus-visible .content-list-item-icon {
-  color: var(--color-primary-strong);
-}
-
-.content-list-card-link:hover .content-list-number,
-.content-list-card-link:focus-visible .content-list-number {
-  color: var(--color-text-secondary);
 }
 
 .content-list-summary {
@@ -395,12 +376,6 @@
   color: var(--color-text-primary);
 }
 
-.content-list-card-link:hover .content-list-tags > span,
-.content-list-card-link:focus-visible .content-list-tags > span {
-  border-color: var(--color-divider-strong);
-  color: var(--color-text-primary);
-}
-
 .content-match-snippet {
   margin: 0.6rem 0 0;
   padding: 0.45rem 0.68rem;
@@ -424,21 +399,6 @@
   line-height: 1.4;
   text-align: right;
   white-space: nowrap;
-}
-
-.content-list-card-date .app-icon {
-  width: 0.88rem;
-  height: 0.88rem;
-  color: var(--color-text-muted);
-  transition:
-    color 160ms ease,
-    transform 180ms var(--ease-out);
-}
-
-.content-list-card-link:hover .content-list-card-date .app-icon,
-.content-list-card-link:focus-visible .content-list-card-date .app-icon {
-  color: var(--color-primary-strong);
-  transform: translateX(2px);
 }
 
 @media (max-width: 1023px) {

@@ -1,5 +1,4 @@
 .contact-page {
-  max-width: 66rem;
   padding-block: 2rem clamp(3rem, 7vw, 6rem);
 }
 
@@ -126,22 +125,12 @@
   color: var(--color-text-primary);
 }
 
-.contact-options li a:is(:hover, :focus-visible) {
-  background: var(--color-surface);
-}
-
-.contact-options li a:is(:hover, :focus-visible) ::deep .contact-arrow,
-.contact-options li a:is(:hover, :focus-visible) .contact-name {
-  color: var(--color-navigation);
-}
-
 .contact-profiles {
   margin-top: 1.15rem;
 }
 
 @media (max-width: 780px) {
   .contact-page {
-    max-width: 36rem;
     padding-block: 1rem 2.5rem;
   }
 

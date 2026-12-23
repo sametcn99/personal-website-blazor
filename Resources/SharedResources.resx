@@ -266,20 +266,15 @@ Start at the entry page and follow a link that adds context to the question. The
   <data name="Links_External" xml:space="preserve"><value>External</value></data>
   <data name="Links_AliasesFormat" xml:space="preserve"><value>Aliases: {0}</value></data>
 
-  <data name="Rss_Title" xml:space="preserve"><value>Subscribe to updates</value></data>
-  <data name="Rss_Intro" xml:space="preserve"><value>Follow the latest blog posts, gists, and projects from a feed reader instead of checking the archive manually.</value></data>
-  <data name="Rss_IntroNote" xml:space="preserve"><value>Two machine-readable formats, one quiet way to keep up with new work.</value></data>
-  <data name="Rss_ChooseFormat" xml:space="preserve"><value>Choose a feed format</value></data>
-  <data name="Rss_FormatsCount" xml:space="preserve"><value>2 formats</value></data>
-  <data name="Rss_RssFeedTitle" xml:space="preserve"><value>RSS Feed</value></data>
-  <data name="Rss_RssFeedDescription" xml:space="preserve"><value>A standard format compatible with Feedly, Inoreader, and most classic feed readers.</value></data>
-  <data name="Rss_OpenRssFeed" xml:space="preserve"><value>Open RSS feed</value></data>
-  <data name="Rss_JsonFeedDescription" xml:space="preserve"><value>A modern JSON format for developers and programmatic consumption of the content.</value></data>
-  <data name="Rss_OpenJsonFeed" xml:space="preserve"><value>Open JSON feed</value></data>
-  <data name="Rss_AddToReader" xml:space="preserve"><value>Add it to your reader</value></data>
-  <data name="Rss_QuickStart" xml:space="preserve"><value>Quick start</value></data>
-  <data name="Rss_GuideStep1" xml:space="preserve"><value>Open a feed above to preview it in your browser, then copy the URL from the address bar.</value></data>
-  <data name="Rss_GuideStep2" xml:space="preserve"><value>Paste the URL into your preferred feed reader, such as Feedly, Inoreader, or NetNewsWire.</value></data>
+  <data name="Rss_Title" xml:space="preserve"><value>RSS feeds</value></data>
+  <data name="Rss_Intro" xml:space="preserve"><value>Get my latest articles, code snippets and projects in your feed reader. Both formats carry the same updates.</value></data>
+  <data name="Rss_Addresses" xml:space="preserve"><value>Feed addresses</value></data>
+  <data name="Rss_CopyAddress" xml:space="preserve"><value>Copy the {0} address</value></data>
+  <data name="Rss_Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Rss_Copied" xml:space="preserve"><value>Copied</value></data>
+  <data name="Rss_CopyFailed" xml:space="preserve"><value>Couldn’t copy the address. Select the URL to copy it manually.</value></data>
+  <data name="Rss_Help" xml:space="preserve"><value>Paste the RSS address into a reader like Feedly or Inoreader. For your own app or script, try JSON Feed.</value></data>
+  <data name="Rss_Latest" xml:space="preserve"><value>Latest updates</value></data>
 
   <data name="Cv_DownloadCv" xml:space="preserve"><value>Download CV</value></data>
   <data name="Cv_Preview" xml:space="preserve"><value>Preview</value></data>
@@ -304,26 +299,19 @@ Start at the entry page and follow a link that adds context to the question. The
   <data name="Toc_OnThisPage" xml:space="preserve"><value>On this page</value></data>
   <data name="Toc_TableOfContents" xml:space="preserve"><value>Table of Contents</value></data>
 
-  <data name="Support_Title" xml:space="preserve"><value>Support the archive</value></data>
-  <data name="Support_Intro" xml:space="preserve"><value>If the writing, projects, or references here have been useful, you can help keep this independent archive moving.</value></data>
-  <data name="Support_IntroNote" xml:space="preserve"><value>The support goes toward the time behind open-source projects, technical writing, and shared references.</value></data>
-  <data name="Support_ChoosePath" xml:space="preserve"><value>Choose a support path</value></data>
-  <data name="Support_OptionsCount" xml:space="preserve"><value>2 options</value></data>
-  <data name="Support_ThankYouLabel" xml:space="preserve"><value>A simple thank you</value></data>
-  <data name="Support_BuyMeACoffeeDescription" xml:space="preserve"><value>Support the time behind the next coding session with a simple thank you.</value></data>
-  <data name="Support_BuyMeACoffeeAction" xml:space="preserve"><value>Support on Buy Me a Coffee</value></data>
-  <data name="Support_OpenSourceLabel" xml:space="preserve"><value>Open-source support</value></data>
-  <data name="Support_GitHubSponsorsDescription" xml:space="preserve"><value>Support the open-source work directly through GitHub with monthly or one-time sponsorship.</value></data>
-  <data name="Support_GitHubSponsorsAction" xml:space="preserve"><value>Sponsor on GitHub</value></data>
+  <data name="Support_Title" xml:space="preserve"><value>Support me</value></data>
+  <data name="Support_Intro" xml:space="preserve"><value>If my articles or tools have helped you, your support gives me more time to write and maintain my open-source projects.</value></data>
+  <data name="Support_ChoosePath" xml:space="preserve"><value>Ways to support me</value></data>
+  <data name="Support_BuyMeACoffeeDescription" xml:space="preserve"><value>Buy me a coffee as a one-time thank you.</value></data>
+  <data name="Support_GitHubSponsorsDescription" xml:space="preserve"><value>Sponsor my work once or every month on GitHub.</value></data>
   <data name="Support_LinkOpenedNotice" xml:space="preserve"><value>Support page opened in a new tab.</value></data>
-  <data name="Support_ImpactTitle" xml:space="preserve"><value>What support makes possible</value></data>
-  <data name="Support_OngoingWork" xml:space="preserve"><value>Ongoing work</value></data>
+  <data name="Support_ImpactTitle" xml:space="preserve"><value>What your support helps me do</value></data>
   <data name="Support_OpenSourceProjects" xml:space="preserve"><value>Open-source projects</value></data>
-  <data name="Support_OpenSourceProjectsDescription" xml:space="preserve"><value>Software experiments and tools that stay available to the community.</value></data>
-  <data name="Support_TechnicalWriting" xml:space="preserve"><value>Technical writing</value></data>
-  <data name="Support_TechnicalWritingDescription" xml:space="preserve"><value>Practical articles that turn solved problems into reusable notes.</value></data>
-  <data name="Support_SharedReferences" xml:space="preserve"><value>Shared references</value></data>
-  <data name="Support_SharedReferencesDescription" xml:space="preserve"><value>A maintained archive of guides, links, and working examples.</value></data>
+  <data name="Support_OpenSourceProjectsDescription" xml:space="preserve"><value>Build new tools and fix bugs in existing projects.</value></data>
+  <data name="Support_TechnicalWriting" xml:space="preserve"><value>Technical articles</value></data>
+  <data name="Support_TechnicalWritingDescription" xml:space="preserve"><value>Write about problems I’ve solved, with examples you can try.</value></data>
+  <data name="Support_SharedReferences" xml:space="preserve"><value>Code snippets</value></data>
+  <data name="Support_SharedReferencesDescription" xml:space="preserve"><value>Share the commands, scripts and short guides I use day to day.</value></data>
 
   <data name="Redirect_Badge" xml:space="preserve"><value>External redirect</value></data>
   <data name="Redirect_Title" xml:space="preserve"><value>Redirecting shortly</value></data>

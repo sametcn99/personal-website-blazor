@@ -109,6 +109,25 @@
   background: var(--color-surface);
 }
 
+/* Raise the entire row while keeping dates, descriptions and secondary actions neutral. */
+.interactive-card {
+  background-color: var(--card-background, transparent);
+  transition: background-color 160ms ease;
+}
+
+.interactive-card:is(:hover, :focus-visible, :has(:focus-visible), [aria-selected="true"]) {
+  background-color: var(--card-highlight, var(--color-surface));
+
+  & .card-accent {
+    color: var(--color-navigation);
+    opacity: 1;
+  }
+}
+
+.card-accent {
+  transition: color 160ms ease, opacity 160ms ease;
+}
+
 .card-soft {
   background: var(--color-surface-soft);
 }

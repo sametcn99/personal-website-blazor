@@ -1,0 +1,138 @@
+.illustrated-page {
+  padding-block: 2rem clamp(3rem, 7vw, 6rem);
+}
+
+.page-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(2.5rem, 7vw, 6rem);
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(3rem, 5.6vw, 4.5rem);
+  letter-spacing: -0.04em;
+  font-weight: 600;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+header p {
+  max-width: 36ch;
+  margin: 1.1rem 0 0;
+  font-size: 1.08rem;
+  text-wrap: pretty;
+}
+
+header img {
+  display: block;
+  width: min(100%, 23rem);
+  height: auto;
+  margin-top: 1.75rem;
+}
+
+.page-sections ::deep section + section {
+  margin-top: 2.25rem;
+}
+
+.page-sections ::deep h2 {
+  margin: 0 0 0.9rem;
+  font-size: 1.32rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+
+.page-sections ::deep ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-divider);
+}
+
+.page-sections ::deep li {
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.page-sections ::deep :where(.interactive-card) {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 4rem;
+  padding: 1.05rem 0.65rem;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
+
+.page-sections ::deep .row-icon {
+  width: 1.55rem;
+  height: 1.55rem;
+  color: var(--color-text-primary);
+}
+
+.page-sections ::deep .row-copy {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.page-sections ::deep strong {
+  display: block;
+  color: var(--color-primary-strong);
+  font-size: 1.08rem;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.page-sections ::deep small {
+  display: block;
+  margin-top: 0.22rem;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.page-sections ::deep [role="status"] {
+  font-size: 0.88rem;
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 780px) {
+  .illustrated-page {
+    padding-block: 1rem 2.5rem;
+  }
+
+  .page-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  header {
+    display: grid;
+    grid-template-columns: 1fr 30%;
+    align-items: center;
+  }
+
+  h1 {
+    font-size: clamp(2.2rem, 9vw, 3rem);
+  }
+
+  header img {
+    grid-area: 1 / 2;
+    margin: 0;
+  }
+
+  header p {
+    grid-column: 1 / -1;
+    margin-top: 0.6rem;
+    max-width: none;
+    font-size: 1rem;
+  }
+
+  .page-sections ::deep :where(.interactive-card) {
+    gap: 0.75rem;
+    padding-inline: 0.25rem;
+  }
+}

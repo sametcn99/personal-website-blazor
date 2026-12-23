@@ -44,7 +44,7 @@
                     {
                         var item = _filteredResults[index];
                         var isActive = index == _selectedIndex;
-                        <a class="search-result-entry @(isActive ? "is-active" : null)"
+                        <a class="search-result-entry interactive-card"
                            id="search-result-@index"
                            href="@item.Href"
                            target="@(item.External ? "_blank" : null)"
@@ -53,7 +53,7 @@
                            aria-selected="@(isActive ? "true" : "false")"
                            data-umami-event='@UmamiEvent.Click("search-result", item.Title)'>
                             <span class="search-result-main">
-                                <span class="search-result-title">@item.Title</span>
+                                <span class="search-result-title card-accent">@item.Title</span>
                                 <span class="search-result-snippet">@(GetRowSnippet(item))</span>
                             </span>
                             <span class="search-result-aside">

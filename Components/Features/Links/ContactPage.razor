@@ -52,12 +52,12 @@
                             var handle = channel == "whatsapp" ? Localizer["Contact_Chat"].Value
                                 : "@" + new Uri(link.Link.TrimEnd('/')).Segments.Last();
                             <li>
-                                <a href="@link.Link" target="_blank" rel="noopener noreferrer"
+                                <a class="interactive-card" href="@link.Link" target="_blank" rel="noopener noreferrer"
                                    data-umami-event="@($"contact-{channel}-click")">
                                     <AppIcon Name="@GetIconName(channel)" Class="contact-icon" />
-                                    <span class="contact-name">@link.Label</span>
+                                    <span class="contact-name card-accent">@link.Label</span>
                                     <span class="contact-handle">@handle</span>
-                                    <AppIcon Name="external-link" Class="contact-arrow" />
+                                    <AppIcon Name="external-link" Class="contact-arrow card-accent" />
                                 </a>
                             </li>
                         }

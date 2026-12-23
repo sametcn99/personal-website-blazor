@@ -1,5 +1,4 @@
 .profiles {
-  max-width: 66rem;
   padding-block: 2rem clamp(3rem, 7vw, 6rem);
 }
 
@@ -79,9 +78,7 @@
 .profiles-filters button:hover,
 .profiles-sort:hover,
 .copy-link:hover,
-.copy-link:focus-visible,
-.profiles li a:is(:hover, :focus-visible) .profile-name,
-.profiles li a:is(:hover, :focus-visible) .profile-arrow {
+.copy-link:focus-visible {
   color: var(--color-navigation);
 }
 
@@ -190,10 +187,6 @@
   text-align: center;
 }
 
-.profiles li a:is(:hover, :focus-visible) {
-  background: var(--color-surface);
-}
-
 .copy-link {
   flex: 0 0 2.6rem;
   justify-content: center;
@@ -235,10 +228,6 @@
   .profiles-directory,
   .single-group ul {
     columns: auto;
-  }
-
-  .profiles {
-    max-width: 42rem;
   }
 }
 

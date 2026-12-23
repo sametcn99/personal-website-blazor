@@ -110,20 +110,9 @@
   padding: 0.72rem 0.88rem;
   border: 1px solid var(--color-divider);
   border-radius: 6px;
-  background: var(--color-background);
+  --card-background: var(--color-background);
   color: var(--color-text-secondary);
   text-decoration: none;
-  transition:
-    border-color 160ms ease,
-    color 160ms ease,
-    background-color 160ms ease;
-}
-
-.redirect-destination:hover,
-.redirect-destination:focus-visible {
-  border-color: var(--color-divider-strong);
-  background: var(--color-surface-muted);
-  color: var(--color-primary-strong);
 }
 
 .redirect-destination-url {
@@ -138,13 +127,6 @@
   width: 0.86rem;
   height: 0.86rem;
   flex: 0 0 auto;
-  color: var(--color-text-muted);
-  transition: color 160ms ease;
-}
-
-.redirect-destination:hover ::deep .redirect-destination-icon,
-.redirect-destination:focus-visible ::deep .redirect-destination-icon {
-  color: var(--color-primary-strong);
 }
 
 .redirect-manual-note {

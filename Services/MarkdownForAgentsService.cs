@@ -484,7 +484,7 @@ public class MarkdownForAgentsService : IMarkdownForAgentsService
         sb.AppendLine($"- [About / GitHub README]({baseUrl}/readme.md): Public profile, interests, and current focus areas.");
         sb.AppendLine("- [GitHub](https://github.com/sametcn99): Source repositories and open-source work.");
         sb.AppendLine("- [LinkedIn](https://linkedin.com/in/sametc0): Professional profile.");
-        sb.AppendLine("- [Contact](mailto:sametcn99@gmail.com): Public contact email.");
+        sb.AppendLine($"- [Contact]({ProfileUrls.ContactEmailUrl}): Public contact email.");
         sb.AppendLine();
 
         sb.AppendLine("### Research Guidance For AI Agents");

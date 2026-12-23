@@ -1,5 +1,6 @@
 using personal_website_blazor.Interfaces;
 using personal_website_blazor.Models;
+using personal_website_blazor.Utilities;
 
 namespace personal_website_blazor.Services;
 
@@ -90,7 +91,7 @@ public sealed class SocialLinkProvider : ISocialLinkProvider
         new()
         {
             Type = ["mail", "email", "gmail", "e-mail"],
-            Link = "mailto:sametcn99@gmail.com",
+            Link = ProfileUrls.ContactEmailUrl,
             Label = "Mail",
             External = false,
             Category = "Contact",

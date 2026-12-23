@@ -266,20 +266,15 @@ Start at the entry page and follow a link that adds context to the question. The
   <data name="Links_External" xml:space="preserve"><value>Harici</value></data>
   <data name="Links_AliasesFormat" xml:space="preserve"><value>Takma adlar: {0}</value></data>
 
-  <data name="Rss_Title" xml:space="preserve"><value>Güncellemelere abone ol</value></data>
-  <data name="Rss_Intro" xml:space="preserve"><value>Arşivi elle kontrol etmek yerine en son blog yazılarını, gist'leri ve projeleri bir besleme okuyucudan takip et.</value></data>
-  <data name="Rss_IntroNote" xml:space="preserve"><value>İki makine tarafından okunabilir format, yeni çalışmaları takip etmenin sessiz bir yolu.</value></data>
-  <data name="Rss_ChooseFormat" xml:space="preserve"><value>Bir besleme formatı seç</value></data>
-  <data name="Rss_FormatsCount" xml:space="preserve"><value>2 format</value></data>
-  <data name="Rss_RssFeedTitle" xml:space="preserve"><value>RSS Akışı</value></data>
-  <data name="Rss_RssFeedDescription" xml:space="preserve"><value>Feedly, Inoreader ve çoğu klasik besleme okuyucuyla uyumlu standart bir format.</value></data>
-  <data name="Rss_OpenRssFeed" xml:space="preserve"><value>RSS akışını aç</value></data>
-  <data name="Rss_JsonFeedDescription" xml:space="preserve"><value>Geliştiriciler ve içeriğin programatik olarak tüketilmesi için modern bir JSON formatı.</value></data>
-  <data name="Rss_OpenJsonFeed" xml:space="preserve"><value>JSON akışını aç</value></data>
-  <data name="Rss_AddToReader" xml:space="preserve"><value>Okuyucuna ekle</value></data>
-  <data name="Rss_QuickStart" xml:space="preserve"><value>Hızlı başlangıç</value></data>
-  <data name="Rss_GuideStep1" xml:space="preserve"><value>Önizlemek için yukarıdaki bir beslemeyi tarayıcında aç, ardından adres çubuğundan URL'yi kopyala.</value></data>
-  <data name="Rss_GuideStep2" xml:space="preserve"><value>URL'yi Feedly, Inoreader veya NetNewsWire gibi tercih ettiğin besleme okuyucusuna yapıştır.</value></data>
+  <data name="Rss_Title" xml:space="preserve"><value>RSS akışı</value></data>
+  <data name="Rss_Intro" xml:space="preserve"><value>Yeni yazılarımı, kod notlarımı ve projelerimi akış okuyucundan takip edebilirsin. İki formatta da aynı içerikler var.</value></data>
+  <data name="Rss_Addresses" xml:space="preserve"><value>Akış adresleri</value></data>
+  <data name="Rss_CopyAddress" xml:space="preserve"><value>{0} adresini kopyala</value></data>
+  <data name="Rss_Copy" xml:space="preserve"><value>Kopyala</value></data>
+  <data name="Rss_Copied" xml:space="preserve"><value>Kopyalandı</value></data>
+  <data name="Rss_CopyFailed" xml:space="preserve"><value>Adres kopyalanamadı. Bağlantıyı seçip elle kopyalayabilirsin.</value></data>
+  <data name="Rss_Help" xml:space="preserve"><value>RSS adresini kopyalayıp Feedly veya Inoreader gibi bir okuyucuya yapıştır. Kendi uygulamanda kullanmak için JSON Feed’i seçebilirsin.</value></data>
+  <data name="Rss_Latest" xml:space="preserve"><value>Son güncellemeler</value></data>
 
   <data name="Cv_DownloadCv" xml:space="preserve"><value>Özgeçmişi indir</value></data>
   <data name="Cv_Preview" xml:space="preserve"><value>Önizle</value></data>
@@ -304,26 +299,19 @@ Start at the entry page and follow a link that adds context to the question. The
   <data name="Toc_OnThisPage" xml:space="preserve"><value>Bu sayfada</value></data>
   <data name="Toc_TableOfContents" xml:space="preserve"><value>İçindekiler</value></data>
 
-  <data name="Support_Title" xml:space="preserve"><value>Arşivi destekle</value></data>
-  <data name="Support_Intro" xml:space="preserve"><value>Buradaki yazılar, projeler veya referanslar işine yaradıysa, bu bağımsız arşivin devam etmesine yardımcı olabilirsin.</value></data>
-  <data name="Support_IntroNote" xml:space="preserve"><value>Destek, açık kaynak projelerin, teknik yazıların ve paylaşılan referansların arkasındaki zamana harcanıyor.</value></data>
-  <data name="Support_ChoosePath" xml:space="preserve"><value>Bir destek yolu seç</value></data>
-  <data name="Support_OptionsCount" xml:space="preserve"><value>2 seçenek</value></data>
-  <data name="Support_ThankYouLabel" xml:space="preserve"><value>Basit bir teşekkür</value></data>
-  <data name="Support_BuyMeACoffeeDescription" xml:space="preserve"><value>Bir sonraki kodlama seansının arkasındaki zamanı basit bir teşekkürle destekle.</value></data>
-  <data name="Support_BuyMeACoffeeAction" xml:space="preserve"><value>Buy Me a Coffee üzerinden destekle</value></data>
-  <data name="Support_OpenSourceLabel" xml:space="preserve"><value>Açık kaynak desteği</value></data>
-  <data name="Support_GitHubSponsorsDescription" xml:space="preserve"><value>Açık kaynak çalışmayı GitHub üzerinden aylık veya tek seferlik sponsorlukla doğrudan destekle.</value></data>
-  <data name="Support_GitHubSponsorsAction" xml:space="preserve"><value>GitHub'da sponsor ol</value></data>
+  <data name="Support_Title" xml:space="preserve"><value>Destek ol</value></data>
+  <data name="Support_Intro" xml:space="preserve"><value>Yazılarım ve açık kaynak projelerim işine yarıyorsa, desteğinle onlara daha fazla zaman ayırabilirim.</value></data>
+  <data name="Support_ChoosePath" xml:space="preserve"><value>Destek seçenekleri</value></data>
+  <data name="Support_BuyMeACoffeeDescription" xml:space="preserve"><value>Bir kahve ısmarlayarak tek seferlik destek olabilirsin.</value></data>
+  <data name="Support_GitHubSponsorsDescription" xml:space="preserve"><value>GitHub üzerinden bir kez veya her ay sponsor olabilirsin.</value></data>
   <data name="Support_LinkOpenedNotice" xml:space="preserve"><value>Destek sayfası yeni bir sekmede açıldı.</value></data>
-  <data name="Support_ImpactTitle" xml:space="preserve"><value>Destek neyi mümkün kılıyor</value></data>
-  <data name="Support_OngoingWork" xml:space="preserve"><value>Devam eden çalışma</value></data>
+  <data name="Support_ImpactTitle" xml:space="preserve"><value>Desteğinle neler yapıyorum?</value></data>
   <data name="Support_OpenSourceProjects" xml:space="preserve"><value>Açık kaynak projeler</value></data>
-  <data name="Support_OpenSourceProjectsDescription" xml:space="preserve"><value>Toplulukla erişilebilir kalan yazılım denemeleri ve araçlar.</value></data>
+  <data name="Support_OpenSourceProjectsDescription" xml:space="preserve"><value>Yeni araçlar geliştiriyor ve mevcut projelerdeki hataları düzeltiyorum.</value></data>
   <data name="Support_TechnicalWriting" xml:space="preserve"><value>Teknik yazılar</value></data>
-  <data name="Support_TechnicalWritingDescription" xml:space="preserve"><value>Çözülmüş sorunları yeniden kullanılabilir notlara dönüştüren pratik makaleler.</value></data>
-  <data name="Support_SharedReferences" xml:space="preserve"><value>Paylaşılan referanslar</value></data>
-  <data name="Support_SharedReferencesDescription" xml:space="preserve"><value>Rehberlerden, bağlantılardan ve çalışan örneklerden oluşan güncel bir arşiv.</value></data>
+  <data name="Support_TechnicalWritingDescription" xml:space="preserve"><value>Karşılaştığım sorunları nasıl çözdüğümü örneklerle anlatıyorum.</value></data>
+  <data name="Support_SharedReferences" xml:space="preserve"><value>Kod notları</value></data>
+  <data name="Support_SharedReferencesDescription" xml:space="preserve"><value>Sık kullandığım komutları, betikleri ve kısa rehberleri paylaşıyorum.</value></data>
 
   <data name="Redirect_Badge" xml:space="preserve"><value>Dış yönlendirme</value></data>
   <data name="Redirect_Title" xml:space="preserve"><value>Yönlendiriliyorsunuz</value></data>

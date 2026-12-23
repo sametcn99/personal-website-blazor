@@ -67,13 +67,13 @@
                         : Localizer["Redirect_CountdownPluralFormat"], _countdown)
                 </p>
 
-                <a class="redirect-destination"
+                <a class="redirect-destination interactive-card"
                    href="@TargetUrl"
                    aria-label="@Localizer["Redirect_DestinationAriaLabel"]"
                    title="@TargetUrl"
                    data-umami-event='@UmamiEvent.Click("redirect-manual-link", TargetUrl)'>
-                    <span class="redirect-destination-url">@TargetUrl</span>
-                    <AppIcon Name="external-link" Class="redirect-destination-icon" />
+                    <span class="redirect-destination-url card-accent">@TargetUrl</span>
+                    <AppIcon Name="external-link" Class="redirect-destination-icon card-accent" />
                 </a>
 
                 @if (_showManualLink)
