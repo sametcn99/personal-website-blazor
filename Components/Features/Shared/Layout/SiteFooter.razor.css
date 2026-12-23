@@ -28,17 +28,11 @@
 }
 
 .footer-identity .footer-brand {
-  gap: 0.7rem;
   font-size: 1.65rem;
   line-height: 1;
   letter-spacing: -0.035em;
   font-weight: 600;
   color: var(--color-primary-strong);
-}
-
-.footer-brand svg {
-  width: 1.75rem;
-  height: 1.375rem;
 }
 
 .footer-identity p {

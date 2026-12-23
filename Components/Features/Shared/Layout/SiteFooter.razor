@@ -7,14 +7,7 @@
     <div class="page-container">
         <div class="footer-grid">
             <div class="footer-identity">
-                <a class="footer-brand" href="/" aria-label="@Localizer["Footer_Home"]">
-                    <svg viewBox="0 0 28 22" shape-rendering="crispEdges" aria-hidden="true">
-                        <path fill="currentColor" d="M2 5h4v2h4v2h2V5h2V3h2V1h6v2h2v8h-2v3h-3v2h-3v3h3v2h-5v-5h-3v3h2v2H9v-5H7v-2H5v-2H3v-2H1V8h3V7H2Z"/>
-                        <path fill="var(--color-background)" d="M19 4h2v2h-2zM6 10h7V9h2v3H8v-1H6Z"/>
-                        <path fill="var(--color-text-secondary)" d="M24 6h2v1h2v1h-4Z"/>
-                    </svg>
-                    sametcc.me
-                </a>
+                <a class="footer-brand" href="/" aria-label="@Localizer["Footer_Home"]">sametcc.me</a>
                 <p>@Localizer["Footer_Tagline"]</p>
                 <nav class="footer-socials" aria-label="@Localizer["Footer_SocialLinksAriaLabel"]">
                     @foreach (var link in SocialLinks.Links.Where(link => link.Type[0] is "github" or "linkedin"))
