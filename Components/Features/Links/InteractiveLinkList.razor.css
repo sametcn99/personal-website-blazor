@@ -161,6 +161,7 @@
   align-items: center;
   gap: 0.8rem;
   padding-block: 0.7rem;
+  padding-inline: 0.5rem;
   min-height: 3.65rem;
   color: var(--color-text-secondary);
   text-decoration: none;
@@ -189,9 +190,8 @@
   text-align: center;
 }
 
-.profiles li a:hover .profile-name {
-  text-decoration: underline;
-  text-underline-offset: 0.22em;
+.profiles li a:is(:hover, :focus-visible) {
+  background: var(--color-surface);
 }
 
 .copy-link {
@@ -239,6 +239,12 @@
 
   .profiles {
     max-width: 42rem;
+  }
+}
+
+@media (max-width: 780px) {
+  .profiles li a {
+    padding-inline: 0.15rem;
   }
 }
 
