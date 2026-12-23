@@ -37,7 +37,8 @@
     <link rel="stylesheet" href="@Assets["dist/css/core.min.css"]" />
     <link rel="stylesheet" href="@Assets["dist/css/primitives.min.css"]" />
     <link rel="stylesheet" href="@Assets["dist/css/content-list.min.css"]" />
-    <link rel="stylesheet" href="@Assets["personal-website-blazor.styles.css"]" />
+    @* Keep the stylesheet path available across rolling deployments, and use the asset fingerprint as its cache key. *@
+    <link rel="stylesheet" href="personal-website-blazor.styles.css?v=@Assets["personal-website-blazor.styles.css"]" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=icons-v3" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico?v=icons-v3" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=icons-v3" />

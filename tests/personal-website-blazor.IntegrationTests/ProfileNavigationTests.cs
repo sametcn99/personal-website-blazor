@@ -108,6 +108,22 @@ public sealed class ProfileNavigationTests : IClassFixture<WebApplicationFactory
         Assert.Equal(PersonId, person.GetProperty("@id").GetString());
     }
 
+    [Fact]
+    public async Task HomePage_ServesVersionedComponentStylesAtStablePath()
+    {
+        var document = await ReadHtmlAsync(await _client.GetAsync("/"));
+        var link = document.DocumentNode.SelectSingleNode("//link[@rel='stylesheet' and starts-with(@href,'personal-website-blazor.styles.css?v=')]");
+        var url = link.GetAttributeValue("href", "");
+        Assert.Matches(@"^personal-website-blazor\.styles\.css\?v=personal-website-blazor\.[a-z0-9]+\.styles\.css$", url);
+        using var response = await _client.GetAsync(url);
+        response.EnsureSuccessStatusCode();
+        Assert.Equal("text/css", response.Content.Headers.ContentType?.MediaType);
+        var css = await response.Content.ReadAsStringAsync();
+        Assert.Contains(".home-intro", css);
+        Assert.Contains(".site-header", css);
+        Assert.Contains(".footer-grid", css);
+    }
+
     [Theory]
     [InlineData("en", "Latest article")]
     [InlineData("tr", "Son yazı")]
