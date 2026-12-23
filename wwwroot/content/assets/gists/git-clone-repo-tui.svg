@@ -1,28 +1,95 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-hidden="true">
-<title>GitHub Repo TUI Cloner (PowerShell)</title>
-<!-- semantic content asset: gists/git-clone-repo-tui -->
-<rect x="0" y="0" width="1200" height="675" rx="0" fill="#000000" opacity="1"/>
-<rect x="48" y="48" width="1104" height="579" rx="14" fill="#0a0a0a" stroke="#1f1f1f" stroke-width="2" opacity="1"/>
-<rect x="48" y="48" width="1104" height="6" rx="3" fill="#7d7d7d" opacity="1"/>
-<line x1="96" y1="76" x2="96" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="192" y1="76" x2="192" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="288" y1="76" x2="288" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="384" y1="76" x2="384" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="480" y1="76" x2="480" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="576" y1="76" x2="576" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="672" y1="76" x2="672" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="768" y1="76" x2="768" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="864" y1="76" x2="864" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="960" y1="76" x2="960" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="1056" y1="76" x2="1056" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="120" x2="1128" y2="120" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="192" x2="1128" y2="192" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="264" x2="1128" y2="264" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="336" x2="1128" y2="336" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="408" x2="1128" y2="408" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="480" x2="1128" y2="480" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="552" x2="1128" y2="552" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="120" x2="1128" y2="120" stroke="#1f1f1f" stroke-width="2" opacity="0.75" stroke-linecap="round"/>
-<g opacity="1"><rect x="120" y="150" width="740" height="390" rx="10" fill="#000000" stroke="#ededed" stroke-width="4" opacity="1"/><rect x="120" y="150" width="740" height="54" rx="10" fill="#0a0a0a" stroke="#1f1f1f" stroke-width="3" opacity="1"/><circle cx="152" cy="178" r="7" fill="#ff565f" opacity="0.9"/><circle cx="178" cy="178" r="7" fill="#ededed" opacity="0.9"/><circle cx="204" cy="178" r="7" fill="#8f8f8f" opacity="0.9"/><path d="M220 350H330V270H440V410H560V300H690" fill="none" stroke="#ffffff" stroke-width="7" opacity="0.9" stroke-linecap="round" stroke-linejoin="round" /><circle cx="220" cy="350" r="12" fill="#ededed" opacity="0.9"/><circle cx="330" cy="270" r="12" fill="#ededed" opacity="0.9"/><circle cx="440" cy="410" r="12" fill="#7d7d7d" opacity="0.9"/><circle cx="560" cy="300" r="12" fill="#8f8f8f" opacity="0.9"/><path d="M930 220L1000 290L930 360" fill="none" stroke="#ededed" stroke-width="7" opacity="0.9" stroke-linecap="round" stroke-linejoin="round" /><line x1="890" y1="290" x2="1000" y2="290" stroke="#ededed" stroke-width="5" opacity="0.8" stroke-linecap="round"/><line x1="850" y1="455" x2="1010" y2="455" stroke="#a1a1a1" stroke-width="5" opacity="0.55" stroke-linecap="round"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc" xml:lang="en">
+<title id="title">GitHub Repo TUI Cloner (PowerShell)</title>
+<desc id="desc">A keyboard-controlled repository picker and two removable disks illustrate cloning a selected repository.</desc>
+<defs>
+<linearGradient id="metal" x2=".8" y2="1"><stop offset="0.000" stop-color="#f0eee3"/><stop offset="0.200" stop-color="#8996a0"/><stop offset="0.400" stop-color="#596470"/><stop offset="0.600" stop-color="#aeb8bf"/><stop offset="0.800" stop-color="#505966"/><stop offset="1.000" stop-color="#222a35"/></linearGradient>
+<linearGradient id="rim" x2=".8" y2="1"><stop offset="0.000" stop-color="#becdd8"/><stop offset="0.333" stop-color="#516172"/><stop offset="0.667" stop-color="#2d3641"/><stop offset="1.000" stop-color="#161b23"/></linearGradient>
+<linearGradient id="face" x2=".8" y2="1"><stop offset="0.000" stop-color="#48525e"/><stop offset="0.333" stop-color="#343b46"/><stop offset="0.667" stop-color="#242a33"/><stop offset="1.000" stop-color="#1c2129"/></linearGradient>
+<linearGradient id="black" x2="0" y2="1"><stop offset="0.000" stop-color="#13161a"/><stop offset="0.500" stop-color="#2c3138"/><stop offset="1.000" stop-color="#14181e"/></linearGradient>
+<radialGradient id="vignette"><stop offset="0.000" stop-color="#12141a" stop-opacity="0.00"/><stop offset="0.500" stop-color="#12141a" stop-opacity="0.00"/><stop offset="1.000" stop-color="#101218" stop-opacity="0.40"/></radialGradient>
+<pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".72" fill="#03070c"/></pattern>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" stroke="#8191a8" stroke-width="1.4" fill="none" stroke-opacity=".19"/><path d="M20 0V40M0 20H40" stroke="#8191a8" stroke-opacity=".075"/></pattern>
+<filter id="shadow" x="-45%" y="-50%" width="200%" height="215%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="10"/></filter>
+<linearGradient id="paper" x2=".8" y2="1"><stop offset="0.000" stop-color="#efe9d8"/><stop offset="0.333" stop-color="#cec9bf"/><stop offset="0.667" stop-color="#b6b5ae"/><stop offset="1.000" stop-color="#93999a"/></linearGradient>
+<linearGradient id="cobalt" x2=".8" y2="1"><stop offset="0.000" stop-color="#8eb7e5"/><stop offset="0.333" stop-color="#456e9d"/><stop offset="0.667" stop-color="#2a465f"/><stop offset="1.000" stop-color="#172736"/></linearGradient>
+<linearGradient id="glass" x2=".8" y2="1"><stop offset="0.000" stop-color="#0c161f"/><stop offset="0.500" stop-color="#172b3f"/><stop offset="1.000" stop-color="#263e54"/></linearGradient>
+</defs>
+<rect x="0" y="0" width="1200" height="675" fill="url(#glass)"/>
+<rect x="0" y="0" width="1200" height="675" fill="url(#grid)"/>
+<path d="M74 80h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M74 240h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M74 400h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M74 560h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M234 80h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M234 240h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M234 400h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M234 560h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M394 80h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M394 240h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M394 400h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M394 560h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M554 80h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M554 240h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M554 400h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M554 560h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M714 80h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M714 240h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M714 400h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M714 560h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M874 80h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M874 240h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M874 400h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M874 560h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1034 80h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1034 240h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1034 400h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1034 560h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="rotate(-4 600 340)">
+<rect x="82" y="93" width="789" height="494" rx="16" fill="#080b10" filter="url(#shadow)" opacity=".8"/>
+<rect x="78" y="84" width="789" height="494" rx="16" fill="#10141b" stroke="#10141b" stroke-width="3"/>
+<rect x="78" y="78" width="789" height="494" rx="16" fill="url(#black)" stroke="url(#rim)" stroke-width="4"/>
+<path d="M94 80L851 80" fill="none" stroke="#d7d6d2" stroke-width="1" opacity="0.45"/>
+<rect x="105" y="107" width="731" height="431" rx="8" fill="url(#glass)" stroke="#798692" stroke-width="3"/>
+<text x="155" y="174" font-family="monospace" font-size="42" font-weight="600" fill="#91c4ff" text-anchor="start">PS &gt; git clone</text>
+<rect x="165" y="226" width="25" height="25" rx="3" fill="#202934" stroke="#798692" stroke-width="3"/>
+<text x="228" y="250" font-family="monospace" font-size="32" font-weight="600" fill="#ede8d9" text-anchor="start">api-server</text>
+<rect x="135" y="281" width="592" height="64" rx="6" fill="url(#cobalt)"/>
+<rect x="165" y="300" width="25" height="25" rx="3" fill="#202934" stroke="#798692" stroke-width="3"/>
+<g transform="translate(176 310) rotate(0) scale(1)">
+<path d="M-14 0l10 11 22 -25" fill="none" stroke="#83d9c1" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="228" y="324" font-family="monospace" font-size="32" font-weight="600" fill="#ede8d9" text-anchor="start">project-web</text>
+<rect x="165" y="374" width="25" height="25" rx="3" fill="#202934" stroke="#798692" stroke-width="3"/>
+<text x="228" y="398" font-family="monospace" font-size="32" font-weight="600" fill="#ede8d9" text-anchor="start">docs</text>
+<rect x="165" y="448" width="25" height="25" rx="3" fill="#202934" stroke="#798692" stroke-width="3"/>
+<text x="228" y="472" font-family="monospace" font-size="32" font-weight="600" fill="#ede8d9" text-anchor="start">tools</text>
+</g>
+<g transform="translate(930 245) rotate(12) scale(1)">
+<rect x="-135" y="-129" width="278" height="284" rx="12" fill="#080b10" filter="url(#shadow)" opacity=".8"/>
+<rect x="-139" y="-138" width="278" height="284" rx="12" fill="#10141b" stroke="#10141b" stroke-width="3"/>
+<rect x="-139" y="-144" width="278" height="284" rx="12" fill="url(#face)" stroke="url(#rim)" stroke-width="4"/>
+<path d="M-127 -142L127 -142" fill="none" stroke="#d7d6d2" stroke-width="1" opacity="0.45"/>
+<rect x="-90" y="-143" width="178" height="100" rx="5" fill="url(#metal)"/>
+<rect x="28" y="-133" width="41" height="78" fill="#10141b"/>
+<rect x="-108" y="-12" width="216" height="140" rx="6" fill="url(#paper)"/>
+<rect x="-108" y="-12" width="216" height="22" fill="#527aa7"/>
+<text x="0" y="57" font-family="monospace" font-size="32" font-weight="600" fill="#293f57" text-anchor="middle">.git</text>
+<rect x="-89" y="78" width="151.06" height="7" rx="2" fill="#798692" opacity="0.74"/>
+<rect x="-89" y="100" width="86.32" height="7" rx="2" fill="#798692" opacity="0.74"/>
+</g>
+<g transform="translate(795 415) rotate(-8) scale(1)">
+<rect x="-135" y="-129" width="278" height="284" rx="12" fill="#080b10" filter="url(#shadow)" opacity=".8"/>
+<rect x="-139" y="-138" width="278" height="284" rx="12" fill="#10141b" stroke="#10141b" stroke-width="3"/>
+<rect x="-139" y="-144" width="278" height="284" rx="12" fill="url(#cobalt)" stroke="url(#rim)" stroke-width="4"/>
+<path d="M-127 -142L127 -142" fill="none" stroke="#d7d6d2" stroke-width="1" opacity="0.45"/>
+<rect x="-90" y="-143" width="178" height="100" rx="5" fill="url(#metal)"/>
+<rect x="28" y="-133" width="41" height="78" fill="#10141b"/>
+<rect x="-108" y="-12" width="216" height="140" rx="6" fill="url(#paper)"/>
+<rect x="-108" y="-12" width="216" height="22" fill="#798692"/>
+<text x="0" y="57" font-family="monospace" font-size="32" font-weight="600" fill="#293f57" text-anchor="middle">.git</text>
+<rect x="-89" y="78" width="124.5" height="7" rx="2" fill="#798692" opacity="0.74"/>
+<rect x="-89" y="100" width="101.26" height="7" rx="2" fill="#798692" opacity="0.74"/>
+</g>
+<rect x="0" y="0" width="1200" height="675" fill="url(#vignette)"/>
+<rect x="0" y="0" width="1200" height="675" fill="url(#dots)" opacity="0.17"/>
 </svg>

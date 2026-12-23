@@ -29,6 +29,7 @@ public class MarkdownForAgentsService : IMarkdownForAgentsService
         "/cv",
         "/readme",
         "/link",
+        "/contact",
         "/about",
         "/tr/about",
         "/profile",
@@ -70,6 +71,7 @@ public class MarkdownForAgentsService : IMarkdownForAgentsService
             1 when segments[0] == "project" => await GetProjectListMarkdownAsync(),
             1 when segments[0] == "content" => await GetAllContentListMarkdownAsync(),
             1 when segments[0] == "link" => GetLinksMarkdown(),
+            1 when segments[0] == "contact" => GetContactMarkdown(),
             1 when segments[0] == "repo" => await GetRepositoriesMarkdownAsync(),
             1 when segments[0] == "cv" => await GetCvMarkdownAsync(),
             1 when segments[0] == "readme" => await GetReadmeMarkdownAsync(),
@@ -102,6 +104,15 @@ public class MarkdownForAgentsService : IMarkdownForAgentsService
             normalizedPath = normalizedPath[..^3].TrimEnd('/');
 
         return normalizedPath == "index" ? string.Empty : normalizedPath;
+    }
+
+    private string GetContactMarkdown()
+    {
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine($"# Write Me — {ProfileUrls.AuthorName}").AppendLine();
+        foreach (var link in _socialLinks.ContactLinks)
+            sb.AppendLine($"- [{link.Label}]({link.Link})");
+        return sb.AppendLine().AppendLine("[All profiles](/link.md)").ToString();
     }
 
     private string GetLinksMarkdown()
@@ -398,6 +409,7 @@ public class MarkdownForAgentsService : IMarkdownForAgentsService
             ($"{normalizedBaseUrl}/readme.md", "About / README", "Public profile and background information from the author's GitHub README."),
             ($"{normalizedBaseUrl}/cv.md", "CV", "Curriculum vitae."),
             ($"{normalizedBaseUrl}/repo.md", "Repositories", "Public GitHub repositories for sametcn99."),
+            ($"{normalizedBaseUrl}/contact.md", "Write Me", "Contact channels and project feedback."),
             ($"{normalizedBaseUrl}/link.md", "Links", "Curated external links."),
             ($"{normalizedBaseUrl}/support", "Support", "Ways to support the author."),
             ($"{normalizedBaseUrl}/privacy-policy.md", "Privacy policy", "Privacy and analytics information."),
@@ -444,7 +456,7 @@ public class MarkdownForAgentsService : IMarkdownForAgentsService
 
         sb.AppendLine("## Agent Access");
         sb.AppendLine();
-        sb.AppendLine("- Request `Accept: text/markdown` or use an explicit `.md` suffix for agent-friendly Markdown from `/`, `/blog`, `/gist`, `/project`, `/content`, `/repo`, `/cv`, `/readme`, `/about`, `/tr/about`, `/profile`, `/timeline`, `/skills`, `/privacy-policy`, `/support`, and individual content pages.");
+        sb.AppendLine("- Request `Accept: text/markdown` or use an explicit `.md` suffix for agent-friendly Markdown from `/`, `/blog`, `/gist`, `/project`, `/content`, `/repo`, `/cv`, `/contact`, `/readme`, `/about`, `/tr/about`, `/profile`, `/timeline`, `/skills`, `/privacy-policy`, `/support`, and individual content pages.");
         sb.AppendLine("- Use `/llms-full.txt` when a complete profile and content context is needed; use `/llms.txt` first for navigation and source selection.");
         sb.AppendLine("- MCP clients can use the read-only Streamable HTTP transport at `/mcp`; initialize first, then use `resources/list`, `resources/read`, `tools/list`, and typed tools including `get_profile`, `list_projects`, `get_content`, `search_content`, `get_timeline`, `get_skills`, `list_taxonomy`, and `get_related_content`.");
         sb.AppendLine("- Prefer the specific content URL over scraping navigation or rendered HTML.");

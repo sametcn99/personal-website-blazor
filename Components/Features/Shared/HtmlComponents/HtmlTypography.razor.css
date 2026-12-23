@@ -1,7 +1,7 @@
 .html-heading {
   position: relative;
   margin: 0;
-  color: var(--color-text-primary);
+  color: var(--color-primary-strong);
   font-weight: 600;
   line-height: 1.08;
   letter-spacing: -0.03em;
@@ -43,7 +43,7 @@
 
 .html-paragraph {
   margin: 0 0 1.25rem;
-  color: #cccccc;
+  color: var(--color-text-primary);
   font-size: 1.04rem;
   line-height: 1.78;
   overflow-wrap: break-word;

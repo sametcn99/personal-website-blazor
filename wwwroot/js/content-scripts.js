@@ -10,35 +10,37 @@ const loadStyle = name => {
   link.onerror = () => link.remove()
   document.head.appendChild(link)
 }
-const mermaidThemeConfig = {
+// Both libraries require resolved hex colors instead of CSS var() expressions.
+const themeColor = name => getComputedStyle(document.documentElement).getPropertyValue("--color-" + name).trim()
+const mermaidThemeConfig = () => ({
   startOnLoad: false,
   securityLevel: "strict",
   theme: "base",
   themeVariables: {
     darkMode: true,
-    background: "#000000",
-    primaryColor: "#1f1f1f",
-    primaryTextColor: "#ededed",
-    primaryBorderColor: "#ededed",
-    secondaryColor: "#1a1a1a",
-    secondaryTextColor: "#ededed",
-    secondaryBorderColor: "#2e2e2e",
-    tertiaryColor: "#0a0a0a",
-    tertiaryTextColor: "#ededed",
-    tertiaryBorderColor: "#1f1f1f",
-    lineColor: "#a1a1a1",
-    textColor: "#ededed",
-    mainBkg: "#1f1f1f",
-    nodeBorder: "#ededed",
-    clusterBkg: "#0a0a0a",
-    clusterBorder: "#2e2e2e",
-    noteBkgColor: "#1a1a1a",
-    noteTextColor: "#ededed",
-    noteBorderColor: "#878787",
-    edgeLabelBackground: "#0a0a0a",
+    background: themeColor("background"),
+    primaryColor: themeColor("surface-elevated"),
+    primaryTextColor: themeColor("text-primary"),
+    primaryBorderColor: themeColor("text-primary"),
+    secondaryColor: themeColor("surface-soft"),
+    secondaryTextColor: themeColor("text-primary"),
+    secondaryBorderColor: themeColor("divider-strong"),
+    tertiaryColor: themeColor("surface"),
+    tertiaryTextColor: themeColor("text-primary"),
+    tertiaryBorderColor: themeColor("divider"),
+    lineColor: themeColor("text-secondary"),
+    textColor: themeColor("text-primary"),
+    mainBkg: themeColor("surface-elevated"),
+    nodeBorder: themeColor("text-primary"),
+    clusterBkg: themeColor("surface"),
+    clusterBorder: themeColor("divider-strong"),
+    noteBkgColor: themeColor("surface-soft"),
+    noteTextColor: themeColor("text-primary"),
+    noteBorderColor: themeColor("text-secondary"),
+    edgeLabelBackground: themeColor("surface"),
     fontFamily: '"Familjen Grotesk", "Segoe UI", sans-serif',
   },
-}
+})
 
 export const ensureMermaidReady = async () => {
   if (mermaidInstance) {
@@ -49,7 +51,7 @@ export const ensureMermaidReady = async () => {
     mermaidReadyPromise = import(asset("diagram"))
       .then((module) => {
         mermaidInstance = module.default
-        mermaidInstance.initialize(mermaidThemeConfig)
+        mermaidInstance.initialize(mermaidThemeConfig())
         return mermaidInstance
       })
       .catch((error) => {
@@ -282,7 +284,18 @@ async function openEditor(frame, code, lang) {
   try {
     loadStyle("editorCss")
     globalThis.MonacoEnvironment ??= { getWorker: () => new Worker(asset("worker"), { type: "module" }) }
-    editorImport ??= import(asset("editor"))
+    editorImport ??= import(asset("editor")).then(monaco => {
+      monaco.editor.defineTheme("graphite", {
+        base: "vs-dark", inherit: true, rules: [],
+        colors: {
+          "editor.background": themeColor("surface"),
+          "editor.foreground": themeColor("text-primary"),
+          "editorLineNumber.foreground": themeColor("text-secondary"),
+          "focusBorder": themeColor("navigation"),
+        },
+      })
+      return monaco
+    })
     const monaco = await editorImport
     if (!frame.isConnected) return
     const language = monaco.languages.getLanguages().find(l =>
@@ -290,7 +303,7 @@ async function openEditor(frame, code, lang) {
     host.style.height = Math.min(800, Math.max(100, code.split("\n").length * 19 + 20)) + "px"
     host.hidden = false
     const editor = monaco.editor.create(host, {
-      value: code, language: language?.id ?? "plaintext", readOnly: true, theme: "vs-dark",
+      value: code, language: language?.id ?? "plaintext", readOnly: true, theme: "graphite",
       automaticLayout: true, minimap: { enabled: false }, scrollBeyondLastLine: false, fontSize: 14,
     })
     editors.set(host, editor)

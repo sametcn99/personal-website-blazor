@@ -1,28 +1,76 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-hidden="true">
-<title>Git Hooks: A Comprehensive Guide</title>
-<!-- semantic content asset: gists/git-hooks-guide -->
-<rect x="0" y="0" width="1200" height="675" rx="0" fill="#000000" opacity="1"/>
-<rect x="48" y="48" width="1104" height="579" rx="14" fill="#0a0a0a" stroke="#1f1f1f" stroke-width="2" opacity="1"/>
-<rect x="48" y="48" width="1104" height="6" rx="3" fill="#7d7d7d" opacity="1"/>
-<line x1="96" y1="76" x2="96" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="192" y1="76" x2="192" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="288" y1="76" x2="288" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="384" y1="76" x2="384" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="480" y1="76" x2="480" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="576" y1="76" x2="576" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="672" y1="76" x2="672" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="768" y1="76" x2="768" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="864" y1="76" x2="864" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="960" y1="76" x2="960" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="1056" y1="76" x2="1056" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="120" x2="1128" y2="120" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="192" x2="1128" y2="192" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="264" x2="1128" y2="264" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="336" x2="1128" y2="336" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="408" x2="1128" y2="408" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="480" x2="1128" y2="480" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="552" x2="1128" y2="552" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="120" x2="1128" y2="120" stroke="#1f1f1f" stroke-width="2" opacity="0.75" stroke-linecap="round"/>
-<g opacity="1"><path d="M180 260H300C336 260 344 306 382 306H430C466 306 474 350 510 350H550" fill="none" stroke="#ededed" stroke-width="7" opacity="0.9" stroke-linecap="round" stroke-linejoin="round" /><path d="M180 440H300C336 440 344 394 382 394H430C466 394 474 350 510 350H550" fill="none" stroke="#7d7d7d" stroke-width="7" opacity="0.9" stroke-linecap="round" stroke-linejoin="round" /><path d="M550 350H680V260H850" fill="none" stroke="#8f8f8f" stroke-width="6" opacity="0.9" stroke-linecap="round" stroke-linejoin="round" /><path d="M550 350H680V440H850" fill="none" stroke="#ff565f" stroke-width="6" opacity="0.9" stroke-linecap="round" stroke-linejoin="round" /><circle cx="550" cy="350" r="18" fill="#0a0a0a" stroke="#ededed" stroke-width="5" opacity="0.9"/><rect x="850" y="225" width="130" height="70" rx="8" fill="#0a0a0a" stroke="#8f8f8f" stroke-width="4" opacity="1"/><rect x="850" y="405" width="130" height="70" rx="8" fill="#0a0a0a" stroke="#ff565f" stroke-width="4" opacity="1"/><path d="M884 260L912 288L948 244" fill="none" stroke="#8f8f8f" stroke-width="6" opacity="0.9" stroke-linecap="round" stroke-linejoin="round" /><path d="M884 422L948 458M948 422L884 458" fill="none" stroke="#ff565f" stroke-width="6" opacity="0.9" stroke-linecap="round" stroke-linejoin="round" /><line x1="180" y1="180" x2="180" y2="225" stroke="#1f1f1f" stroke-width="3" opacity="0.8" stroke-linecap="round"/><line x1="180" y1="475" x2="180" y2="520" stroke="#1f1f1f" stroke-width="3" opacity="0.8" stroke-linecap="round"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc" xml:lang="en">
+<title id="title">Git Hooks: A Comprehensive Guide</title>
+<desc id="desc">A heavy steel hook lifts a Git branch plate above the pre-commit and pre-push checks.</desc>
+<defs>
+<linearGradient id="metal" x2=".8" y2="1"><stop offset="0.000" stop-color="#f0eee3"/><stop offset="0.200" stop-color="#8996a0"/><stop offset="0.400" stop-color="#596470"/><stop offset="0.600" stop-color="#aeb8bf"/><stop offset="0.800" stop-color="#505966"/><stop offset="1.000" stop-color="#222a35"/></linearGradient>
+<linearGradient id="rim" x2=".8" y2="1"><stop offset="0.000" stop-color="#becdd8"/><stop offset="0.333" stop-color="#516172"/><stop offset="0.667" stop-color="#2d3641"/><stop offset="1.000" stop-color="#161b23"/></linearGradient>
+<linearGradient id="face" x2=".8" y2="1"><stop offset="0.000" stop-color="#48525e"/><stop offset="0.333" stop-color="#343b46"/><stop offset="0.667" stop-color="#242a33"/><stop offset="1.000" stop-color="#1c2129"/></linearGradient>
+<linearGradient id="black" x2="0" y2="1"><stop offset="0.000" stop-color="#13161a"/><stop offset="0.500" stop-color="#2c3138"/><stop offset="1.000" stop-color="#14181e"/></linearGradient>
+<radialGradient id="vignette"><stop offset="0.000" stop-color="#12141a" stop-opacity="0.00"/><stop offset="0.500" stop-color="#12141a" stop-opacity="0.00"/><stop offset="1.000" stop-color="#101218" stop-opacity="0.40"/></radialGradient>
+<radialGradient id="glow"><stop offset="0.000" stop-color="#afd7ff" stop-opacity="0.57"/><stop offset="0.500" stop-color="#91c4ff" stop-opacity="0.19"/><stop offset="1.000" stop-color="#91c4ff" stop-opacity="0.00"/></radialGradient>
+<pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".72" fill="#03070c"/></pattern>
+<filter id="shadow" x="-45%" y="-50%" width="200%" height="215%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="10"/></filter>
+<g id="screw"><circle r="9" fill="#101219" stroke="#57616b"/><circle r="6.5" fill="url(#metal)"/><path d="M-4 3L4 -3" stroke="#14161d" stroke-width="2.5"/></g>
+<linearGradient id="gold" x2="0" y2="1"><stop offset="0.000" stop-color="#ffdeaa"/><stop offset="0.500" stop-color="#d4a675"/><stop offset="1.000" stop-color="#966347"/></linearGradient>
+<pattern id="mesh" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="6" cy="7" r="4.3" fill="#69767e"/><circle cx="6" cy="6" r="4.4" fill="#10141a"/></pattern>
+</defs>
+<rect x="0" y="0" width="1200" height="675" fill="url(#black)"/>
+<rect x="0" y="0" width="1200" height="675" fill="url(#mesh)" opacity="0.65"/>
+<ellipse cx="540" cy="300" rx="770" ry="560" fill="url(#glow)" opacity="0.28"/>
+<rect x="520" y="-15" width="26" height="114" fill="url(#metal)"/>
+<rect x="654" y="-15" width="26" height="114" fill="url(#metal)"/>
+<rect x="163" y="75" width="84" height="85" rx="36" fill="url(#black)" stroke="url(#metal)" stroke-width="9"/>
+<rect x="163" y="136" width="84" height="85" rx="36" fill="url(#black)" stroke="url(#metal)" stroke-width="9"/>
+<rect x="163" y="197" width="84" height="85" rx="36" fill="url(#black)" stroke="url(#metal)" stroke-width="9"/>
+<rect x="163" y="258" width="84" height="85" rx="36" fill="url(#black)" stroke="url(#metal)" stroke-width="9"/>
+<rect x="163" y="319" width="84" height="85" rx="36" fill="url(#black)" stroke="url(#metal)" stroke-width="9"/>
+<rect x="163" y="380" width="84" height="85" rx="36" fill="url(#black)" stroke="url(#metal)" stroke-width="9"/>
+<rect x="163" y="441" width="84" height="85" rx="36" fill="url(#black)" stroke="url(#metal)" stroke-width="9"/>
+<rect x="163" y="502" width="84" height="85" rx="36" fill="url(#black)" stroke="url(#metal)" stroke-width="9"/>
+<rect x="953" y="75" width="84" height="85" rx="36" fill="url(#black)" stroke="url(#metal)" stroke-width="9"/>
+<rect x="953" y="136" width="84" height="85" rx="36" fill="url(#black)" stroke="url(#metal)" stroke-width="9"/>
+<rect x="953" y="197" width="84" height="85" rx="36" fill="url(#black)" stroke="url(#metal)" stroke-width="9"/>
+<rect x="953" y="258" width="84" height="85" rx="36" fill="url(#black)" stroke="url(#metal)" stroke-width="9"/>
+<rect x="953" y="319" width="84" height="85" rx="36" fill="url(#black)" stroke="url(#metal)" stroke-width="9"/>
+<rect x="953" y="380" width="84" height="85" rx="36" fill="url(#black)" stroke="url(#metal)" stroke-width="9"/>
+<rect x="953" y="441" width="84" height="85" rx="36" fill="url(#black)" stroke="url(#metal)" stroke-width="9"/>
+<rect x="953" y="502" width="84" height="85" rx="36" fill="url(#black)" stroke="url(#metal)" stroke-width="9"/>
+<rect x="470" y="75" width="268" height="139" rx="23" fill="#080b10" filter="url(#shadow)" opacity=".8"/>
+<rect x="466" y="66" width="268" height="139" rx="23" fill="#10141b" stroke="#10141b" stroke-width="3"/>
+<rect x="466" y="60" width="268" height="139" rx="23" fill="url(#gold)" stroke="url(#rim)" stroke-width="4"/>
+<path d="M489 62L711 62" fill="none" stroke="#d7d6d2" stroke-width="1" opacity="0.45"/>
+<path d="M494 174l40 -88h23l-40 88Z" fill="#202934"/>
+<path d="M549 174l40 -88h23l-40 88Z" fill="#202934"/>
+<path d="M604 174l40 -88h23l-40 88Z" fill="#202934"/>
+<path d="M659 174l40 -88h23l-40 88Z" fill="#202934"/>
+<use href="#screw" x="480" y="80"/>
+<use href="#screw" x="480" y="174"/>
+<use href="#screw" x="719" y="80"/>
+<use href="#screw" x="719" y="174"/>
+<path d="M401 432L602 304L798 432" fill="none" stroke="#798692" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M567 194H633V240C666 273 709 281 701 340C690 430 502 446 493 296Q494 269 508 293C550 393 665 325 584 283L567 270Z" fill="url(#metal)" stroke="#18191d" stroke-width="5"/>
+<rect x="204" y="433" width="800" height="174" rx="16" fill="#080b10" filter="url(#shadow)" opacity=".8"/>
+<rect x="200" y="424" width="800" height="174" rx="16" fill="#10141b" stroke="#10141b" stroke-width="3"/>
+<rect x="200" y="418" width="800" height="174" rx="16" fill="url(#face)" stroke="url(#rim)" stroke-width="4"/>
+<path d="M216 420L984 420" fill="none" stroke="#d7d6d2" stroke-width="1" opacity="0.45"/>
+<g transform="translate(600 503) rotate(0) scale(0.82)">
+<path d="M-33 -60V60M-33 30C-33 -8 35 10 35 -37" fill="none" stroke="#f5bd7b" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="-33" cy="-60" r="16" fill="#202934" stroke="#f5bd7b" stroke-width="9"/>
+<circle cx="-33" cy="60" r="16" fill="#202934" stroke="#f5bd7b" stroke-width="9"/>
+<circle cx="35" cy="-37" r="16" fill="#202934" stroke="#f5bd7b" stroke-width="9"/>
+</g>
+<rect x="238" y="465" width="292" height="78" rx="12" fill="#10141b" stroke="#798692" stroke-width="1"/>
+<text x="384" y="515" font-family="monospace" font-size="32" font-weight="600" fill="#d7d6d2" text-anchor="middle">pre-commit</text>
+<circle cx="262" cy="504" r="11" fill="#10141b" stroke="#798692" stroke-width="1"/>
+<circle cx="262" cy="504" r="28" fill="url(#glow)" opacity="0.5"/>
+<circle cx="262" cy="504" r="7" fill="#83d9c1"/>
+<circle cx="261" cy="502" r="3.5" fill="#fff" opacity="0.56"/>
+<rect x="668" y="465" width="292" height="78" rx="12" fill="#10141b" stroke="#798692" stroke-width="1"/>
+<text x="814" y="515" font-family="monospace" font-size="32" font-weight="600" fill="#d7d6d2" text-anchor="middle">pre-push</text>
+<circle cx="692" cy="504" r="11" fill="#10141b" stroke="#798692" stroke-width="1"/>
+<circle cx="692" cy="504" r="28" fill="url(#glow)" opacity="0.5"/>
+<circle cx="692" cy="504" r="7" fill="#83d9c1"/>
+<circle cx="691" cy="502" r="3.5" fill="#fff" opacity="0.56"/>
+<rect x="0" y="0" width="1200" height="675" fill="url(#vignette)"/>
+<rect x="0" y="0" width="1200" height="675" fill="url(#dots)" opacity="0.17"/>
 </svg>

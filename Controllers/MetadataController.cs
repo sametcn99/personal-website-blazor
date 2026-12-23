@@ -447,37 +447,37 @@ public class MetadataController : ControllerBase
             description = "Software Developer passionate about creating compelling and user-friendly software experiences.",
             start_url = "/",
             display = "standalone",
-            background_color = "#000000ff",
-            theme_color = "#000000ff",
+            background_color = SiteThemeSvg.Background + "ff",
+            theme_color = SiteThemeSvg.Background + "ff",
             orientation = "portrait-primary",
             scope = "/",
             lang = "en",
             categories = new[] { "education", "productivity", "developer" },
             icons = new[]
             {
-                new { src = "/favicon.svg?v=icons-v2", sizes = "any", type = "image/svg+xml", purpose = "any" },
-                new { src = "/favicon-16x16.png?v=icons-v2", sizes = "16x16", type = "image/png", purpose = "any" },
-                new { src = "/favicon-32x32.png?v=icons-v2", sizes = "32x32", type = "image/png", purpose = "any" },
-                new { src = "/android-chrome-192x192.png?v=icons-v2", sizes = "192x192", type = "image/png", purpose = "any" },
-                new { src = "/android-chrome-512x512.png?v=icons-v2", sizes = "512x512", type = "image/png", purpose = "any" },
-                new { src = "/apple-touch-icon.png?v=icons-v2", sizes = "180x180", type = "image/png", purpose = "any" },
+                new { src = "/favicon.svg?v=icons-v3", sizes = "any", type = "image/svg+xml", purpose = "any" },
+                new { src = "/favicon-16x16.png?v=icons-v3", sizes = "16x16", type = "image/png", purpose = "any" },
+                new { src = "/favicon-32x32.png?v=icons-v3", sizes = "32x32", type = "image/png", purpose = "any" },
+                new { src = "/android-chrome-192x192.png?v=icons-v3", sizes = "192x192", type = "image/png", purpose = "any" },
+                new { src = "/android-chrome-512x512.png?v=icons-v3", sizes = "512x512", type = "image/png", purpose = "any" },
+                new { src = "/apple-touch-icon.png?v=icons-v3", sizes = "180x180", type = "image/png", purpose = "any" },
             },
             shortcuts = new object[]
             {
                 new
                 {
                     name = "Blog", short_name = "Blog", description = "View blog posts", url = "/blog",
-                    icons = new[] { new { src = "/android-chrome-192x192.png?v=icons-v2", sizes = "192x192", type = "image/png" } },
+                    icons = new[] { new { src = "/android-chrome-192x192.png?v=icons-v3", sizes = "192x192", type = "image/png" } },
                 },
                 new
                 {
                     name = "Gists", short_name = "Gists", description = "View coding gists and tutorials", url = "/gist",
-                    icons = new[] { new { src = "/android-chrome-192x192.png?v=icons-v2", sizes = "192x192", type = "image/png" } },
+                    icons = new[] { new { src = "/android-chrome-192x192.png?v=icons-v3", sizes = "192x192", type = "image/png" } },
                 },
                 new
                 {
                     name = "CV", short_name = "CV", description = "View curriculum vitae", url = "/cv",
-                    icons = new[] { new { src = "/android-chrome-192x192.png?v=icons-v2", sizes = "192x192", type = "image/png" } },
+                    icons = new[] { new { src = "/android-chrome-192x192.png?v=icons-v3", sizes = "192x192", type = "image/png" } },
                 },
             },
             prefer_related_applications = false,

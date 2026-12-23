@@ -1,28 +1,88 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-hidden="true">
-<title>Running Scripts in Linux</title>
-<!-- semantic content asset: gists/running-scripts-in-linux -->
-<rect x="0" y="0" width="1200" height="675" rx="0" fill="#000000" opacity="1"/>
-<rect x="48" y="48" width="1104" height="579" rx="14" fill="#0a0a0a" stroke="#1f1f1f" stroke-width="2" opacity="1"/>
-<rect x="48" y="48" width="1104" height="6" rx="3" fill="#7d7d7d" opacity="1"/>
-<line x1="96" y1="76" x2="96" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="192" y1="76" x2="192" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="288" y1="76" x2="288" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="384" y1="76" x2="384" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="480" y1="76" x2="480" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="576" y1="76" x2="576" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="672" y1="76" x2="672" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="768" y1="76" x2="768" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="864" y1="76" x2="864" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="960" y1="76" x2="960" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="1056" y1="76" x2="1056" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="120" x2="1128" y2="120" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="192" x2="1128" y2="192" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="264" x2="1128" y2="264" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="336" x2="1128" y2="336" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="408" x2="1128" y2="408" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="480" x2="1128" y2="480" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="552" x2="1128" y2="552" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="120" x2="1128" y2="120" stroke="#1f1f1f" stroke-width="2" opacity="0.75" stroke-linecap="round"/>
-<g opacity="1"><rect x="170" y="170" width="620" height="350" rx="10" fill="#000000" stroke="#ededed" stroke-width="4" opacity="1"/><rect x="170" y="170" width="620" height="52" rx="10" fill="#0a0a0a" stroke="#1f1f1f" stroke-width="3" opacity="1"/><path d="M228 300L274 338L228 376" fill="none" stroke="#ededed" stroke-width="8" opacity="0.9" stroke-linecap="round" stroke-linejoin="round" /><line x1="310" y1="376" x2="520" y2="376" stroke="#8f8f8f" stroke-width="7" opacity="0.8" stroke-linecap="round"/><path d="M866 222V468M788 345H944" fill="none" stroke="#7d7d7d" stroke-width="5" opacity="0.7" stroke-linecap="round" stroke-linejoin="round" /><circle cx="866" cy="345" r="58" fill="#0a0a0a" stroke="#7d7d7d" stroke-width="5" opacity="0.9"/><path d="M840 345L860 366L896 320" fill="none" stroke="#8f8f8f" stroke-width="6" opacity="0.9" stroke-linecap="round" stroke-linejoin="round" /><rect x="866" y="246" width="48" height="30" rx="5" fill="#000000" stroke="#1f1f1f" stroke-width="3" opacity="1"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc" xml:lang="en">
+<title id="title">Running Scripts in Linux</title>
+<desc id="desc">An illustrated penguin stands beside a Linux shell that gives a script permission to run.</desc>
+<defs>
+<linearGradient id="metal" x2=".8" y2="1"><stop offset="0.000" stop-color="#f0eee3"/><stop offset="0.200" stop-color="#8996a0"/><stop offset="0.400" stop-color="#596470"/><stop offset="0.600" stop-color="#aeb8bf"/><stop offset="0.800" stop-color="#505966"/><stop offset="1.000" stop-color="#222a35"/></linearGradient>
+<linearGradient id="rim" x2=".8" y2="1"><stop offset="0.000" stop-color="#becdd8"/><stop offset="0.333" stop-color="#516172"/><stop offset="0.667" stop-color="#2d3641"/><stop offset="1.000" stop-color="#161b23"/></linearGradient>
+<linearGradient id="face" x2=".8" y2="1"><stop offset="0.000" stop-color="#48525e"/><stop offset="0.333" stop-color="#343b46"/><stop offset="0.667" stop-color="#242a33"/><stop offset="1.000" stop-color="#1c2129"/></linearGradient>
+<linearGradient id="black" x2="0" y2="1"><stop offset="0.000" stop-color="#13161a"/><stop offset="0.500" stop-color="#2c3138"/><stop offset="1.000" stop-color="#14181e"/></linearGradient>
+<radialGradient id="vignette"><stop offset="0.000" stop-color="#12141a" stop-opacity="0.00"/><stop offset="0.500" stop-color="#12141a" stop-opacity="0.00"/><stop offset="1.000" stop-color="#101218" stop-opacity="0.40"/></radialGradient>
+<radialGradient id="shade"><stop offset="0.000" stop-color="#080a0e" stop-opacity="0.81"/><stop offset="0.500" stop-color="#0c0e13" stop-opacity="0.40"/><stop offset="1.000" stop-color="#0c0e13" stop-opacity="0.00"/></radialGradient>
+<pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".72" fill="#03070c"/></pattern>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" stroke="#8191a8" stroke-width="1.4" fill="none" stroke-opacity=".19"/><path d="M20 0V40M0 20H40" stroke="#8191a8" stroke-opacity=".075"/></pattern>
+<filter id="shadow" x="-45%" y="-50%" width="200%" height="215%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="10"/></filter>
+<linearGradient id="paper" x2=".8" y2="1"><stop offset="0.000" stop-color="#efe9d8"/><stop offset="0.333" stop-color="#cec9bf"/><stop offset="0.667" stop-color="#b6b5ae"/><stop offset="1.000" stop-color="#93999a"/></linearGradient>
+<linearGradient id="gold" x2="0" y2="1"><stop offset="0.000" stop-color="#ffdeaa"/><stop offset="0.500" stop-color="#d4a675"/><stop offset="1.000" stop-color="#966347"/></linearGradient>
+<linearGradient id="glass" x2=".8" y2="1"><stop offset="0.000" stop-color="#0c161f"/><stop offset="0.500" stop-color="#172b3f"/><stop offset="1.000" stop-color="#263e54"/></linearGradient>
+</defs>
+<rect x="0" y="0" width="1200" height="675" fill="url(#glass)"/>
+<rect x="0" y="0" width="1200" height="675" fill="url(#grid)"/>
+<path d="M74 80h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M74 240h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M74 400h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M74 560h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M234 80h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M234 240h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M234 400h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M234 560h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M394 80h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M394 240h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M394 400h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M394 560h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M554 80h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M554 240h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M554 400h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M554 560h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M714 80h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M714 240h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M714 400h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M714 560h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M874 80h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M874 240h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M874 400h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M874 560h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1034 80h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1034 240h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1034 400h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1034 560h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="rotate(-4 745 310)">
+<rect x="353" y="106" width="766" height="437" rx="24" fill="#080b10" filter="url(#shadow)" opacity=".8"/>
+<rect x="349" y="97" width="766" height="437" rx="24" fill="#10141b" stroke="#10141b" stroke-width="3"/>
+<rect x="349" y="91" width="766" height="437" rx="24" fill="url(#face)" stroke="url(#rim)" stroke-width="4"/>
+<path d="M373 93L1091 93" fill="none" stroke="#d7d6d2" stroke-width="1" opacity="0.45"/>
+<rect x="372" y="158" width="719" height="345" rx="5" fill="#10141b"/>
+<circle cx="392" cy="125" r="9" fill="#e79371"/>
+<circle cx="428" cy="125" r="9" fill="#f5bd7b"/>
+<circle cx="464" cy="125" r="9" fill="#83d9c1"/>
+<text x="538" y="240" font-family="monospace" font-size="41" font-weight="600" fill="#d7d6d2" text-anchor="start">$ chmod +x run.sh</text>
+<text x="538" y="312" font-family="monospace" font-size="41" font-weight="600" fill="#91c4ff" text-anchor="start">$ ./run.sh</text>
+<text x="538" y="384" font-family="monospace" font-size="41" font-weight="600" fill="#83d9c1" text-anchor="start">  done</text>
+<text x="538" y="456" font-family="monospace" font-size="41" font-weight="600" fill="#c2c1bd" text-anchor="start">$ ▎</text>
+</g>
+<ellipse cx="313" cy="603" rx="264" ry="52" fill="url(#shade)"/>
+<g transform="rotate(-28 306 407)">
+<ellipse cx="147" cy="407" rx="57" ry="153" fill="url(#black)" stroke="#798692" stroke-width="2"/>
+</g>
+<g transform="rotate(28 306 407)">
+<ellipse cx="465" cy="407" rx="57" ry="153" fill="url(#black)" stroke="#798692" stroke-width="2"/>
+</g>
+<ellipse cx="309" cy="398" rx="165" ry="210" fill="url(#black)" stroke="#798692" stroke-width="2"/>
+<ellipse cx="309" cy="225" rx="128" ry="138" fill="url(#black)"/>
+<ellipse cx="318" cy="419" rx="131" ry="165" fill="url(#paper)"/>
+<ellipse cx="287" cy="209" rx="32" ry="52" fill="url(#paper)"/>
+<ellipse cx="303" cy="220" rx="13" ry="22" fill="#18191d"/>
+<circle cx="308" cy="213" r="5" fill="#ede8d9"/>
+<g transform="rotate(-18 201 555)">
+<ellipse cx="201" cy="555" rx="99" ry="58" fill="url(#gold)" stroke="#18191d" stroke-width="4"/>
+</g>
+<ellipse cx="361" cy="209" rx="32" ry="52" fill="url(#paper)"/>
+<ellipse cx="367" cy="220" rx="13" ry="22" fill="#18191d"/>
+<circle cx="372" cy="213" r="5" fill="#ede8d9"/>
+<g transform="rotate(18 421 555)">
+<ellipse cx="421" cy="555" rx="99" ry="58" fill="url(#gold)" stroke="#18191d" stroke-width="4"/>
+</g>
+<path d="M243 263Q315 198 409 261Q342 340 243 263Z" fill="url(#gold)" stroke="#202934" stroke-width="4"/>
+<path d="M260 263Q332 286 391 261" fill="none" stroke="#815032" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="0" y="0" width="1200" height="675" fill="url(#vignette)"/>
+<rect x="0" y="0" width="1200" height="675" fill="url(#dots)" opacity="0.17"/>
 </svg>

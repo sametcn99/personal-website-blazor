@@ -1,0 +1,14 @@
+@inject IStringLocalizer<SharedResources> Localizer
+
+@if (!string.IsNullOrWhiteSpace(Tag))
+{
+    <a class="pill pill-active active-tag" href="@ClearUrl"
+       aria-label="@string.Format(Localizer["List_ClearTagFormat"], Tag)">
+        #@Tag <span aria-hidden="true">×</span>
+    </a>
+}
+
+@code {
+    [Parameter] public string? Tag { get; set; }
+    [Parameter, EditorRequired] public string ClearUrl { get; set; } = string.Empty;
+}

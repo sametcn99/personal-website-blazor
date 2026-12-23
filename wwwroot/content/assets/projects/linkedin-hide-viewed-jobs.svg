@@ -1,28 +1,95 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-hidden="true">
-<title>LinkedIn Hide Viewed Jobs</title>
-<!-- semantic content asset: projects/linkedin-hide-viewed-jobs -->
-<rect x="0" y="0" width="1200" height="675" rx="0" fill="#000000" opacity="1"/>
-<rect x="48" y="48" width="1104" height="579" rx="14" fill="#0a0a0a" stroke="#1f1f1f" stroke-width="2" opacity="1"/>
-<rect x="48" y="48" width="1104" height="6" rx="3" fill="#8f8f8f" opacity="1"/>
-<line x1="96" y1="76" x2="96" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="192" y1="76" x2="192" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="288" y1="76" x2="288" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="384" y1="76" x2="384" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="480" y1="76" x2="480" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="576" y1="76" x2="576" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="672" y1="76" x2="672" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="768" y1="76" x2="768" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="864" y1="76" x2="864" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="960" y1="76" x2="960" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="1056" y1="76" x2="1056" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="120" x2="1128" y2="120" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="192" x2="1128" y2="192" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="264" x2="1128" y2="264" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="336" x2="1128" y2="336" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="408" x2="1128" y2="408" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="480" x2="1128" y2="480" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="552" x2="1128" y2="552" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="120" x2="1128" y2="120" stroke="#1f1f1f" stroke-width="2" opacity="0.75" stroke-linecap="round"/>
-<g opacity="1"><rect x="150" y="170" width="690" height="360" rx="14" fill="#000000" stroke="#7d7d7d" stroke-width="4" opacity="1"/><rect x="150" y="170" width="690" height="54" rx="14" fill="#0a0a0a" stroke="#1f1f1f" stroke-width="3" opacity="1"/><rect x="202" y="260" width="270" height="72" rx="8" fill="#0a0a0a" stroke="#ededed" stroke-width="3" opacity="1"/><rect x="202" y="354" width="270" height="72" rx="8" fill="#0a0a0a" stroke="#1f1f1f" stroke-width="3" opacity="1"/><path d="M570 250C650 200 750 200 820 250C750 300 650 300 570 250Z" fill="none" stroke="#ededed" stroke-width="5" opacity="0.9" stroke-linecap="round" stroke-linejoin="round" /><circle cx="695" cy="250" r="27" fill="#0a0a0a" stroke="#ededed" stroke-width="5" opacity="0.9"/><path d="M570 390C650 340 750 340 820 390C750 440 650 440 570 390Z" fill="none" stroke="#ff565f" stroke-width="5" opacity="0.9" stroke-linecap="round" stroke-linejoin="round" /><line x1="570" y1="320" x2="820" y2="320" stroke="#ff565f" stroke-width="8" opacity="0.8" stroke-linecap="round"/><rect x="910" y="226" width="120" height="60" rx="10" fill="#0a0a0a" stroke="#8f8f8f" stroke-width="4" opacity="1"/><line x1="940" y1="256" x2="1000" y2="256" stroke="#8f8f8f" stroke-width="5" opacity="0.8" stroke-linecap="round"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc" xml:lang="en">
+<title id="title">LinkedIn Hide Viewed Jobs</title>
+<desc id="desc">A stack of job listings slips behind a filter with a crossed-out eye for previously viewed jobs.</desc>
+<defs>
+<linearGradient id="metal" x2=".8" y2="1"><stop offset="0.000" stop-color="#f0eee3"/><stop offset="0.200" stop-color="#8996a0"/><stop offset="0.400" stop-color="#596470"/><stop offset="0.600" stop-color="#aeb8bf"/><stop offset="0.800" stop-color="#505966"/><stop offset="1.000" stop-color="#222a35"/></linearGradient>
+<linearGradient id="rim" x2=".8" y2="1"><stop offset="0.000" stop-color="#becdd8"/><stop offset="0.333" stop-color="#516172"/><stop offset="0.667" stop-color="#2d3641"/><stop offset="1.000" stop-color="#161b23"/></linearGradient>
+<linearGradient id="face" x2=".8" y2="1"><stop offset="0.000" stop-color="#48525e"/><stop offset="0.333" stop-color="#343b46"/><stop offset="0.667" stop-color="#242a33"/><stop offset="1.000" stop-color="#1c2129"/></linearGradient>
+<linearGradient id="ice" x2=".8" y2="1"><stop offset="0.000" stop-color="#e1f0fc"/><stop offset="0.500" stop-color="#91c4ff"/><stop offset="1.000" stop-color="#5c8fc8"/></linearGradient>
+<radialGradient id="vignette"><stop offset="0.000" stop-color="#12141a" stop-opacity="0.00"/><stop offset="0.500" stop-color="#12141a" stop-opacity="0.00"/><stop offset="1.000" stop-color="#101218" stop-opacity="0.40"/></radialGradient>
+<pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".72" fill="#03070c"/></pattern>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" stroke="#8191a8" stroke-width="1.4" fill="none" stroke-opacity=".19"/><path d="M20 0V40M0 20H40" stroke="#8191a8" stroke-opacity=".075"/></pattern>
+<filter id="shadow" x="-45%" y="-50%" width="200%" height="215%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="10"/></filter>
+<g id="screw"><circle r="9" fill="#101219" stroke="#57616b"/><circle r="6.5" fill="url(#metal)"/><path d="M-4 3L4 -3" stroke="#14161d" stroke-width="2.5"/></g>
+<linearGradient id="paper" x2=".8" y2="1"><stop offset="0.000" stop-color="#efe9d8"/><stop offset="0.333" stop-color="#cec9bf"/><stop offset="0.667" stop-color="#b6b5ae"/><stop offset="1.000" stop-color="#93999a"/></linearGradient>
+<linearGradient id="cobalt" x2=".8" y2="1"><stop offset="0.000" stop-color="#8eb7e5"/><stop offset="0.333" stop-color="#456e9d"/><stop offset="0.667" stop-color="#2a465f"/><stop offset="1.000" stop-color="#172736"/></linearGradient>
+<linearGradient id="glass" x2=".8" y2="1"><stop offset="0.000" stop-color="#0c161f"/><stop offset="0.500" stop-color="#172b3f"/><stop offset="1.000" stop-color="#263e54"/></linearGradient>
+</defs>
+<rect x="0" y="0" width="1200" height="675" fill="url(#glass)"/>
+<rect x="0" y="0" width="1200" height="675" fill="url(#grid)"/>
+<path d="M74 80h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M74 240h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M74 400h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M74 560h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M234 80h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M234 240h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M234 400h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M234 560h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M394 80h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M394 240h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M394 400h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M394 560h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M554 80h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M554 240h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M554 400h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M554 560h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M714 80h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M714 240h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M714 400h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M714 560h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M874 80h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M874 240h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M874 400h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M874 560h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1034 80h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1034 240h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1034 400h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1034 560h12m-6 -6v12" fill="none" stroke="#798692" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="rotate(-9 533 316)">
+<rect x="146" y="110" width="575" height="198" rx="16" fill="#080b10" filter="url(#shadow)" opacity=".8"/>
+<rect x="142" y="101" width="575" height="198" rx="16" fill="#10141b" stroke="#10141b" stroke-width="3"/>
+<rect x="142" y="95" width="575" height="198" rx="16" fill="url(#face)" stroke="url(#rim)" stroke-width="4"/>
+<path d="M158 97L701 97" fill="none" stroke="#d7d6d2" stroke-width="1" opacity="0.45"/>
+<text x="197" y="172" font-family="monospace" font-size="40" font-weight="600" fill="#c2c1bd" text-anchor="start">Applied</text>
+<rect x="197" y="203" width="221.2" height="7" rx="2" fill="#798692" opacity="0.74"/>
+<rect x="197" y="225" width="272.55" height="7" rx="2" fill="#798692" opacity="0.74"/>
+<rect x="197" y="247" width="197.5" height="7" rx="2" fill="#798692" opacity="0.74"/>
+</g>
+<g transform="rotate(-1 533 316)">
+<rect x="231" y="236" width="575" height="198" rx="16" fill="#080b10" filter="url(#shadow)" opacity=".8"/>
+<rect x="227" y="227" width="575" height="198" rx="16" fill="#10141b" stroke="#10141b" stroke-width="3"/>
+<rect x="227" y="221" width="575" height="198" rx="16" fill="url(#glass)" stroke="url(#rim)" stroke-width="4"/>
+<path d="M243 223L786 223" fill="none" stroke="#d7d6d2" stroke-width="1" opacity="0.45"/>
+<text x="282" y="298" font-family="monospace" font-size="40" font-weight="600" fill="#c2c1bd" text-anchor="start">Viewed</text>
+<rect x="282" y="329" width="272.55" height="7" rx="2" fill="#798692" opacity="0.74"/>
+<rect x="282" y="351" width="233.05" height="7" rx="2" fill="#798692" opacity="0.74"/>
+<rect x="282" y="373" width="272.55" height="7" rx="2" fill="#798692" opacity="0.74"/>
+</g>
+<g transform="rotate(7 533 316)">
+<rect x="316" y="362" width="575" height="198" rx="16" fill="#080b10" filter="url(#shadow)" opacity=".8"/>
+<rect x="312" y="353" width="575" height="198" rx="16" fill="#10141b" stroke="#10141b" stroke-width="3"/>
+<rect x="312" y="347" width="575" height="198" rx="16" fill="url(#paper)" stroke="url(#rim)" stroke-width="4"/>
+<path d="M328 349L871 349" fill="none" stroke="#d7d6d2" stroke-width="1" opacity="0.45"/>
+<text x="367" y="424" font-family="monospace" font-size="40" font-weight="600" fill="#202934" text-anchor="start">New jobs</text>
+<rect x="367" y="455" width="252.8" height="7" rx="2" fill="#798692" opacity="0.74"/>
+<rect x="367" y="477" width="240.95" height="7" rx="2" fill="#798692" opacity="0.74"/>
+<rect x="367" y="499" width="197.5" height="7" rx="2" fill="#798692" opacity="0.74"/>
+</g>
+<g transform="rotate(7 909 348)">
+<rect x="746" y="160" width="343" height="375" rx="28" fill="#080b10" filter="url(#shadow)" opacity=".8"/>
+<rect x="742" y="151" width="343" height="375" rx="28" fill="#10141b" stroke="#10141b" stroke-width="3"/>
+<rect x="742" y="145" width="343" height="375" rx="28" fill="url(#cobalt)" stroke="url(#rim)" stroke-width="4"/>
+<path d="M770 147L1057 147" fill="none" stroke="#d7d6d2" stroke-width="1" opacity="0.45"/>
+<use href="#screw" x="773" y="176"/>
+<use href="#screw" x="773" y="483"/>
+<use href="#screw" x="1052" y="176"/>
+<use href="#screw" x="1052" y="483"/>
+<path d="M779 332Q912 160 1048 332Q912 504 779 332Z" fill="url(#paper)"/>
+<circle cx="914" cy="331" r="68" fill="#202934"/>
+<circle cx="914" cy="331" r="36" fill="url(#ice)"/>
+<path d="M810 224L1012 446" fill="none" stroke="#202934" stroke-width="35" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M810 224L1012 446" fill="none" stroke="#e79371" stroke-width="19" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<rect x="0" y="0" width="1200" height="675" fill="url(#vignette)"/>
+<rect x="0" y="0" width="1200" height="675" fill="url(#dots)" opacity="0.17"/>
 </svg>

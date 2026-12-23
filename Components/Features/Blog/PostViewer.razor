@@ -188,7 +188,7 @@ else
     }
 
     private string GetContentAssetUrl() =>
-        $"/content/assets/{FsSection}/{Slug}.svg";
+        "/" + Assets[$"content/assets/{FsSection}/{Slug}.svg"];
 
     private string GetOpenGraphLocale() =>
         string.Equals(Post?.Language, "tr", StringComparison.OrdinalIgnoreCase) ? "tr_TR" : "en_US";

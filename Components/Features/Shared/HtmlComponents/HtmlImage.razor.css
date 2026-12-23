@@ -56,7 +56,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at top, rgba(255, 255, 255, 0.05), transparent 45%), #000;
+  background: radial-gradient(circle at top, rgba(255, 255, 255, 0.05), transparent 45%), var(--color-background);
   -moz-user-select: none;
   -webkit-user-select: none;
   -ms-user-select: none;

@@ -132,9 +132,9 @@
   .toc-rail-item.is-active .toc-rail-line,
   .toc-rail-item:hover .toc-rail-line,
   .toc-rail-item:focus-visible .toc-rail-line {
-    background: var(--color-primary-strong);
+    background: var(--color-navigation);
     opacity: 1;
-    box-shadow: 0 2px 9px rgba(255, 255, 255, 0.3);
+    box-shadow: 0 2px 9px color-mix(in srgb, var(--color-navigation) 30%, transparent);
     transform: scaleX(1);
   }
 
@@ -147,7 +147,7 @@
     padding: 0.38rem 0.58rem;
     border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: var(--radius-sm);
-    background: rgba(10, 10, 10, 0.97);
+    background: var(--color-surface);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
     color: var(--color-text-primary);
     font-size: 0.76rem;
@@ -174,7 +174,7 @@
 
   .toc-rail-item:focus-visible {
     border-radius: 999px;
-    outline: 2px solid rgba(255, 255, 255, 0.72);
+    outline: 2px solid var(--color-navigation);
     outline-offset: 3px;
   }
 }

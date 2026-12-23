@@ -30,6 +30,7 @@ public sealed class AgentSearchController(
         ("/skills", "Skills and expertise", "Technical skills with project examples."),
         ("/timeline", "Career timeline", "Work experience and education."),
         ("/cv", "CV and contact details", "Özgeçmiş, iletişim, telefon, certifications and education."),
+        ("/contact", "Write Me", "Contact Samet Can Cıncık by email, direct message or repository issue. İletişim."),
         ("/link", "Links and public accounts", "Contact channels and social profiles."),
         ("/repo", "GitHub repositories", "Directory of public repositories."),
         ("/readme", "GitHub profile README", "Background and current interests."),

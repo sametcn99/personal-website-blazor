@@ -207,16 +207,69 @@
 }
 
 .content-list-card-link:hover,
-.content-list-card-link:focus-visible {
+.content-list-card-link:focus-within {
   background: var(--color-surface-muted);
 }
 
 .content-list-card-link:focus-visible {
-  outline: 2px solid var(--color-primary-strong);
+  outline: 2px solid var(--color-navigation);
   outline-offset: -2px;
 }
 
+/* Stretch the title link over the card, leaving tags as independent links. */
+.content-item-link,
+.content-tag {
+  text-decoration: none;
+}
+
+.content-item-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.content-item-link:focus-visible::after {
+  outline: 2px solid var(--color-navigation);
+  outline-offset: -2px;
+}
+
+.content-tag {
+  position: relative;
+  text-underline-offset: 0.18em;
+  transition: color 160ms ease;
+}
+
+.content-tag:is(:hover, :focus-visible) {
+  color: var(--color-navigation);
+  text-decoration: underline;
+}
+
+.content-list-tags > .content-tag {
+  z-index: 1;
+}
+
+.active-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  align-self: flex-start;
+  gap: 0.55rem;
+  overflow-wrap: anywhere;
+}
+
+.active-tag span {
+  font-size: 1.1rem;
+}
+
+.content-index-empty .content-tag {
+  color: var(--color-navigation);
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
 .content-list-card {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: 5.5rem minmax(0, 1fr) auto;
   gap: 1.15rem;
@@ -313,7 +366,7 @@
   margin-top: 0.65rem;
 }
 
-.content-list-tags > span {
+.content-list-tags > :is(span, a) {
   display: inline-flex;
   max-width: 100%;
   min-height: 1.45rem;
@@ -336,7 +389,7 @@
     color 160ms ease;
 }
 
-.content-list-tags > .content-type-label {
+.content-list-tags > .content-type-label:not(:hover, :focus-visible) {
   border-color: var(--color-divider-strong);
   background: var(--color-surface-elevated);
   color: var(--color-text-primary);

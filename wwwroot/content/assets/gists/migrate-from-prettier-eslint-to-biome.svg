@@ -1,28 +1,107 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-hidden="true">
-<title>Migrate from prettier-eslint to Biome</title>
-<!-- semantic content asset: gists/migrate-from-prettier-eslint-to-biome -->
-<rect x="0" y="0" width="1200" height="675" rx="0" fill="#000000" opacity="1"/>
-<rect x="48" y="48" width="1104" height="579" rx="14" fill="#0a0a0a" stroke="#1f1f1f" stroke-width="2" opacity="1"/>
-<rect x="48" y="48" width="1104" height="6" rx="3" fill="#7d7d7d" opacity="1"/>
-<line x1="96" y1="76" x2="96" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="192" y1="76" x2="192" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="288" y1="76" x2="288" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="384" y1="76" x2="384" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="480" y1="76" x2="480" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="576" y1="76" x2="576" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="672" y1="76" x2="672" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="768" y1="76" x2="768" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="864" y1="76" x2="864" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="960" y1="76" x2="960" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="1056" y1="76" x2="1056" y2="603" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="120" x2="1128" y2="120" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="192" x2="1128" y2="192" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="264" x2="1128" y2="264" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="336" x2="1128" y2="336" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="408" x2="1128" y2="408" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="480" x2="1128" y2="480" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="552" x2="1128" y2="552" stroke="#ededed" stroke-width="1" opacity="0.035" stroke-linecap="round"/>
-<line x1="72" y1="120" x2="1128" y2="120" stroke="#1f1f1f" stroke-width="2" opacity="0.75" stroke-linecap="round"/>
-<g opacity="1"><circle cx="380" cy="330" r="150" fill="#0a0a0a" stroke="#878787" stroke-width="7" opacity="0.9"/><path d="M280 350C300 260 390 220 470 270C540 316 526 420 430 442C350 460 282 426 280 350Z" fill="none" stroke="#ededed" stroke-width="5" opacity="0.9" stroke-linecap="round" stroke-linejoin="round" /><path d="M336 348C354 306 394 286 430 306C462 324 458 370 424 386C386 404 346 388 336 348Z" fill="none" stroke="#8f8f8f" stroke-width="5" opacity="0.9" stroke-linecap="round" stroke-linejoin="round" /><rect x="700" y="218" width="250" height="234" rx="10" fill="#000000" stroke="#1f1f1f" stroke-width="4" opacity="1"/><line x1="738" y1="270" x2="894" y2="270" stroke="#a1a1a1" stroke-width="5" opacity="0.8" stroke-linecap="round"/><line x1="738" y1="316" x2="862" y2="316" stroke="#a1a1a1" stroke-width="5" opacity="0.7" stroke-linecap="round"/><line x1="738" y1="362" x2="914" y2="362" stroke="#a1a1a1" stroke-width="5" opacity="0.5" stroke-linecap="round"/><path d="M676 492H980" fill="none" stroke="#ffffff" stroke-width="5" opacity="0.9" stroke-linecap="round" stroke-linejoin="round" /><circle cx="676" cy="492" r="8" fill="#ffffff" opacity="0.9"/><circle cx="980" cy="492" r="8" fill="#8f8f8f" opacity="0.9"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc" xml:lang="en">
+<title id="title">Migrate from prettier-eslint to Biome</title>
+<desc id="desc">Two worn lint and formatting plates feed a single blue Biome press with checked code below.</desc>
+<defs>
+<linearGradient id="metal" x2=".8" y2="1"><stop offset="0.000" stop-color="#f0eee3"/><stop offset="0.200" stop-color="#8996a0"/><stop offset="0.400" stop-color="#596470"/><stop offset="0.600" stop-color="#aeb8bf"/><stop offset="0.800" stop-color="#505966"/><stop offset="1.000" stop-color="#222a35"/></linearGradient>
+<linearGradient id="rim" x2=".8" y2="1"><stop offset="0.000" stop-color="#becdd8"/><stop offset="0.333" stop-color="#516172"/><stop offset="0.667" stop-color="#2d3641"/><stop offset="1.000" stop-color="#161b23"/></linearGradient>
+<linearGradient id="face" x2=".8" y2="1"><stop offset="0.000" stop-color="#48525e"/><stop offset="0.333" stop-color="#343b46"/><stop offset="0.667" stop-color="#242a33"/><stop offset="1.000" stop-color="#1c2129"/></linearGradient>
+<linearGradient id="black" x2="0" y2="1"><stop offset="0.000" stop-color="#13161a"/><stop offset="0.500" stop-color="#2c3138"/><stop offset="1.000" stop-color="#14181e"/></linearGradient>
+<radialGradient id="vignette"><stop offset="0.000" stop-color="#12141a" stop-opacity="0.00"/><stop offset="0.500" stop-color="#12141a" stop-opacity="0.00"/><stop offset="1.000" stop-color="#101218" stop-opacity="0.40"/></radialGradient>
+<radialGradient id="glow"><stop offset="0.000" stop-color="#afd7ff" stop-opacity="0.57"/><stop offset="0.500" stop-color="#91c4ff" stop-opacity="0.19"/><stop offset="1.000" stop-color="#91c4ff" stop-opacity="0.00"/></radialGradient>
+<pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".72" fill="#03070c"/></pattern>
+<filter id="shadow" x="-45%" y="-50%" width="200%" height="215%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="10"/></filter>
+<g id="screw"><circle r="9" fill="#101219" stroke="#57616b"/><circle r="6.5" fill="url(#metal)"/><path d="M-4 3L4 -3" stroke="#14161d" stroke-width="2.5"/></g>
+<linearGradient id="paper" x2=".8" y2="1"><stop offset="0.000" stop-color="#efe9d8"/><stop offset="0.333" stop-color="#cec9bf"/><stop offset="0.667" stop-color="#b6b5ae"/><stop offset="1.000" stop-color="#93999a"/></linearGradient>
+<linearGradient id="cobalt" x2=".8" y2="1"><stop offset="0.000" stop-color="#8eb7e5"/><stop offset="0.333" stop-color="#456e9d"/><stop offset="0.667" stop-color="#2a465f"/><stop offset="1.000" stop-color="#172736"/></linearGradient>
+<linearGradient id="sea" x2=".8" y2="1"><stop offset="0.000" stop-color="#92c8c1"/><stop offset="0.500" stop-color="#487e82"/><stop offset="1.000" stop-color="#284c58"/></linearGradient>
+<pattern id="mesh" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="6" cy="7" r="4.3" fill="#69767e"/><circle cx="6" cy="6" r="4.4" fill="#10141a"/></pattern>
+</defs>
+<rect x="0" y="0" width="1200" height="675" fill="url(#black)"/>
+<rect x="0" y="0" width="1200" height="675" fill="url(#mesh)" opacity="0.65"/>
+<ellipse cx="540" cy="300" rx="770" ry="560" fill="url(#glow)" opacity="0.28"/>
+<g transform="rotate(-3 592 371)">
+<rect x="114" y="109" width="437" height="114" rx="16" fill="#080b10" filter="url(#shadow)" opacity=".8"/>
+<rect x="110" y="100" width="437" height="114" rx="16" fill="#10141b" stroke="#10141b" stroke-width="3"/>
+<rect x="110" y="94" width="437" height="114" rx="16" fill="url(#face)" stroke="url(#rim)" stroke-width="4"/>
+<path d="M126 96L531 96" fill="none" stroke="#d7d6d2" stroke-width="1" opacity="0.45"/>
+<use href="#screw" x="132" y="111"/>
+<use href="#screw" x="132" y="189"/>
+<use href="#screw" x="527" y="111"/>
+<use href="#screw" x="527" y="189"/>
+<text x="328" y="159" font-family="monospace" font-size="41" font-weight="600" fill="#d7d6d2" text-anchor="middle">Prettier</text>
+</g>
+<g transform="rotate(3 592 371)">
+<rect x="640" y="109" width="437" height="114" rx="16" fill="#080b10" filter="url(#shadow)" opacity=".8"/>
+<rect x="636" y="100" width="437" height="114" rx="16" fill="#10141b" stroke="#10141b" stroke-width="3"/>
+<rect x="636" y="94" width="437" height="114" rx="16" fill="url(#face)" stroke="url(#rim)" stroke-width="4"/>
+<path d="M652 96L1057 96" fill="none" stroke="#d7d6d2" stroke-width="1" opacity="0.45"/>
+<use href="#screw" x="658" y="111"/>
+<use href="#screw" x="658" y="189"/>
+<use href="#screw" x="1053" y="111"/>
+<use href="#screw" x="1053" y="189"/>
+<text x="854" y="159" font-family="monospace" font-size="41" font-weight="600" fill="#d7d6d2" text-anchor="middle">ESLint</text>
+</g>
+<rect x="225" y="204" width="85" height="380" rx="8" fill="url(#metal)"/>
+<rect x="242" y="208" width="21" height="350" fill="#10141b"/>
+<rect x="890" y="204" width="85" height="380" rx="8" fill="url(#metal)"/>
+<rect x="907" y="208" width="21" height="350" fill="#10141b"/>
+<rect x="115" y="562" width="981" height="71" rx="16" fill="#080b10" filter="url(#shadow)" opacity=".8"/>
+<rect x="111" y="553" width="981" height="71" rx="16" fill="#10141b" stroke="#10141b" stroke-width="3"/>
+<rect x="111" y="547" width="981" height="71" rx="16" fill="url(#face)" stroke="url(#rim)" stroke-width="4"/>
+<path d="M127 549L1076 549" fill="none" stroke="#d7d6d2" stroke-width="1" opacity="0.45"/>
+<circle cx="156" cy="580" r="24" fill="url(#metal)"/>
+<circle cx="156" cy="580" r="12" fill="url(#black)"/>
+<circle cx="220" cy="580" r="24" fill="url(#metal)"/>
+<circle cx="220" cy="580" r="12" fill="url(#black)"/>
+<circle cx="284" cy="580" r="24" fill="url(#metal)"/>
+<circle cx="284" cy="580" r="12" fill="url(#black)"/>
+<circle cx="348" cy="580" r="24" fill="url(#metal)"/>
+<circle cx="348" cy="580" r="12" fill="url(#black)"/>
+<circle cx="412" cy="580" r="24" fill="url(#metal)"/>
+<circle cx="412" cy="580" r="12" fill="url(#black)"/>
+<circle cx="476" cy="580" r="24" fill="url(#metal)"/>
+<circle cx="476" cy="580" r="12" fill="url(#black)"/>
+<circle cx="540" cy="580" r="24" fill="url(#metal)"/>
+<circle cx="540" cy="580" r="12" fill="url(#black)"/>
+<circle cx="604" cy="580" r="24" fill="url(#metal)"/>
+<circle cx="604" cy="580" r="12" fill="url(#black)"/>
+<circle cx="668" cy="580" r="24" fill="url(#metal)"/>
+<circle cx="668" cy="580" r="12" fill="url(#black)"/>
+<circle cx="732" cy="580" r="24" fill="url(#metal)"/>
+<circle cx="732" cy="580" r="12" fill="url(#black)"/>
+<circle cx="796" cy="580" r="24" fill="url(#metal)"/>
+<circle cx="796" cy="580" r="12" fill="url(#black)"/>
+<circle cx="860" cy="580" r="24" fill="url(#metal)"/>
+<circle cx="860" cy="580" r="12" fill="url(#black)"/>
+<circle cx="924" cy="580" r="24" fill="url(#metal)"/>
+<circle cx="924" cy="580" r="12" fill="url(#black)"/>
+<circle cx="988" cy="580" r="24" fill="url(#metal)"/>
+<circle cx="988" cy="580" r="12" fill="url(#black)"/>
+<circle cx="1052" cy="580" r="24" fill="url(#metal)"/>
+<circle cx="1052" cy="580" r="12" fill="url(#black)"/>
+<rect x="352" y="382" width="496" height="221" rx="5" fill="#080b10" filter="url(#shadow)" opacity=".8"/>
+<rect x="348" y="373" width="496" height="221" rx="5" fill="#10141b" stroke="#10141b" stroke-width="3"/>
+<rect x="348" y="367" width="496" height="221" rx="5" fill="url(#paper)" stroke="url(#rim)" stroke-width="4"/>
+<path d="M353 369L839 369" fill="none" stroke="#d7d6d2" stroke-width="1" opacity="0.45"/>
+<rect x="391" y="459" width="194.3" height="9" rx="2" fill="#293f57" opacity="0.74"/>
+<rect x="391" y="481" width="275.5" height="9" rx="2" fill="#293f57" opacity="0.74"/>
+<rect x="391" y="503" width="255.2" height="9" rx="2" fill="#293f57" opacity="0.74"/>
+<rect x="391" y="525" width="211.7" height="9" rx="2" fill="#293f57" opacity="0.74"/>
+<rect x="391" y="547" width="176.9" height="9" rx="2" fill="#293f57" opacity="0.74"/>
+<circle cx="752" cy="509" r="43" fill="url(#sea)"/>
+<g transform="translate(752 509) rotate(0) scale(1.5)">
+<path d="M-14 0l10 11 22 -25" fill="none" stroke="#ede8d9" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<rect x="182" y="219" width="844" height="203" rx="16" fill="#080b10" filter="url(#shadow)" opacity=".8"/>
+<rect x="178" y="210" width="844" height="203" rx="16" fill="#10141b" stroke="#10141b" stroke-width="3"/>
+<rect x="178" y="204" width="844" height="203" rx="16" fill="url(#cobalt)" stroke="url(#rim)" stroke-width="4"/>
+<path d="M194 206L1006 206" fill="none" stroke="#d7d6d2" stroke-width="1" opacity="0.45"/>
+<use href="#screw" x="206" y="227"/>
+<use href="#screw" x="206" y="377"/>
+<use href="#screw" x="991" y="227"/>
+<use href="#screw" x="991" y="377"/>
+<path d="M399 349L455 251 512 349H482L455 303 430 349Z" fill="#c9e4ff"/>
+<text x="668" y="332" font-family="monospace" font-size="67" font-weight="600" fill="#ede8d9" text-anchor="middle">Biome</text>
+<rect x="0" y="0" width="1200" height="675" fill="url(#vignette)"/>
+<rect x="0" y="0" width="1200" height="675" fill="url(#dots)" opacity="0.17"/>
 </svg>

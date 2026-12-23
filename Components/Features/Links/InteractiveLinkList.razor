@@ -1,167 +1,200 @@
 @inject ISocialLinkProvider SocialLinks
 @inject IStringLocalizer<SharedResources> Localizer
+@inject IJSRuntime JS
 
 @{
-    var visibleLinks = FilteredLinks.ToList();
+    var matches = SocialLinks.Links.Where(MatchesSearch).ToList();
+    var visible = matches.Where(link => _category == null || link.Category == _category);
+    var ordered = _sort switch
+    {
+        "asc" => visible.OrderBy(Label),
+        "desc" => visible.OrderByDescending(Label),
+        _ => visible.OrderBy(link => SocialLinks.GetCategoryOrder(link.Category))
+    };
+    var groups = ordered.GroupBy(link => _sort == "category" ? link.Category : "").ToList();
 }
 
-<div class="page-container content-list-page">
-    <div class="content-index-layout">
-        <aside class="content-index-sidebar">
-            <BackToHome />
+<div class="page-container profiles">
+    <BackToHome />
 
-            <header class="content-index-header">
-                <h1>@Localizer["Page_Links_Title"]</h1>
-                <p>@Localizer["Page_Links_Description"]</p>
-                <div class="content-index-tally" aria-label="@string.Format(Localizer["List_EntriesAriaLabelFormat"], SocialLinks.Links.Count)">
-                    <strong>@SocialLinks.Links.Count.ToString("00")</strong>
-                    <span>@Localizer["List_RecordsLabel"]</span>
-                </div>
-            </header>
+    <header class="profiles-header">
+        <h1>@Localizer["Links_Heading"]</h1>
+        <div class="input-shell">
+            <AppIcon Name="search" />
+            <input type="search" class="input-native" @bind="_search" @bind:event="oninput"
+                   placeholder="@Localizer["Links_SearchPlaceholder"]"
+                   aria-label="@Localizer["Links_SearchPlaceholder"]"
+                   data-umami-event="links-search-input-click" />
+        </div>
+    </header>
 
-            <div class="content-list-controls">
-                <div class="input-shell">
-                    <AppIcon Name="search" />
-                    <input class="input-native"
-                           @bind="_search"
-                           @bind:event="oninput"
-                           placeholder="@Localizer["Links_SearchPlaceholder"]"
-                           data-umami-event="links-search-input-click" />
-                </div>
-                <div class="content-index-selects">
-                    <CustomSelect Value="@_selectedCategory" ValueChanged="value => _selectedCategory = value"
-                                  Options="@(new[] { new CustomSelectOption("", Localizer["Links_AllCategories"]) }.Concat(_categories.Select(category => new CustomSelectOption(category, category))).ToArray())"
-                                  data-umami-event="links-category-select" />
-                    <CustomSelect Value="@_sort" ValueChanged="value => _sort = value"
-                                  Options="@(new[] { new CustomSelectOption("category", Localizer["Sort_Category"]), new CustomSelectOption("asc", Localizer["Sort_AtoZ"]), new CustomSelectOption("desc", Localizer["Sort_ZtoA"]) })"
-                                  data-umami-event="links-sort-select" />
-                </div>
-            </div>
-
-            @if (!string.IsNullOrWhiteSpace(_search) || !string.IsNullOrWhiteSpace(_selectedCategory))
+    <div class="profiles-tools">
+        <div class="profiles-filters" role="group" aria-label="@Localizer["Links_AllCategories"]">
+            <button type="button" aria-pressed="@Pressed(null)" @onclick="() => _category = null"
+                    data-umami-event="links-category-select">
+                @Localizer["Links_All"] <span>@matches.Count</span>
+            </button>
+            @foreach (var category in _categories)
             {
-                <p class="text-caption text-muted content-list-result-row">
-                    @string.Format(Localizer["List_ResultsFoundFormat"], visibleLinks.Count)
-                </p>
+                <button type="button" aria-pressed="@Pressed(category)" @onclick="() => _category = category"
+                        data-umami-event="links-category-select">
+                    @CategoryName(category) <span>@matches.Count(link => link.Category == category)</span>
+                </button>
             }
-        </aside>
-
-        <main class="content-index-main">
-            @if (visibleLinks.Count == 0)
-            {
-                <div class="content-index-empty">
-                    <p>@(!string.IsNullOrWhiteSpace(_search) ? string.Format(Localizer["Links_NoResultsFoundForFormat"], _search) : (string)Localizer["Links_NoResultsFound"])</p>
-                </div>
-            }
-            else
-            {
-                <div class="content-index-list">
-                    @for (var index = 0; index < visibleLinks.Count; index++)
-                    {
-                        var link = visibleLinks[index];
-                        var slug = link.Type[0];
-                        var aliases = link.Type.Length > 1 ? string.Join(", ", link.Type.Skip(1)) : null;
-                        <a class="content-list-card-link" href="@($"/link/{slug}")" data-umami-event='@UmamiEvent.Click("links-list", link.Label)'>
-                            <article class="content-list-card content-list-card-no-art">
-                                <div class="content-list-card-main">
-                                    <div class="content-list-title-row content-list-title-row-with-icon">
-                                        <span class="content-list-number">@((index + 1).ToString("00"))</span>
-                                        <span class="content-list-item-icon" style="color: @(link.IconColor ?? "var(--color-primary-strong)")" aria-hidden="true">
-                                            <AppIcon Name="@GetIconName(link)" />
-                                        </span>
-                                        <h2>@link.Label</h2>
-                                    </div>
-                                    <p class="content-list-summary">/link/@slug</p>
-                                    <div class="content-list-tags" aria-label="@Localizer["Links_DetailsAriaLabel"]">
-                                        <span class="content-type-label">@link.Category</span>
-                                        @if (link.External)
-                                        {
-                                            <span>@Localizer["Links_External"]</span>
-                                        }
-                                        @if (aliases is not null)
-                                        {
-                                            <span>@string.Format(Localizer["Links_AliasesFormat"], aliases)</span>
-                                        }
-                                    </div>
-                                </div>
-                                <div class="content-list-card-date">@link.Category</div>
-                            </article>
-                        </a>
-                    }
-                </div>
-            }
-        </main>
+        </div>
+        <label class="profiles-sort">
+            <select aria-label="@Localizer["Links_Sort"]" @bind="_sort" data-umami-event="links-sort-select">
+                <option value="category">@Localizer["Links_ByCategory"]</option>
+                <option value="asc">@Localizer["Sort_AtoZ"]</option>
+                <option value="desc">@Localizer["Sort_ZtoA"]</option>
+            </select>
+            <AppIcon Name="chevron-down" />
+        </label>
     </div>
+
+    @if (groups.Count == 0)
+    {
+        <div class="profiles-empty">
+            <p role="status">@string.Format(Localizer["Links_NoResultsFoundForFormat"], _search.Trim())</p>
+            <button type="button" class="button button-outline" @onclick="ResetFilters">@Localizer["Links_Reset"]</button>
+        </div>
+    }
+    else
+    {
+        <div class="profiles-directory @(groups.Count == 1 ? "single-group" : null)">
+            @foreach (var group in groups)
+            {
+                <section>
+                    <h2>@CategoryName(group.Key == "" ? _category : group.Key)</h2>
+                    <ul>
+                        @foreach (var link in group)
+                        {
+                            var path = $"/link/{link.Type[0]}";
+                            var name = Label(link);
+                            var copyLabel = string.Format(Localizer["Links_Copy"], name);
+                            <li @key="link">
+                                <a href="@path" data-umami-event='@UmamiEvent.Click("links-list", link.Label)'
+                                   title="@LinkTitle(link, path)">
+                                    <AppIcon Name="@Icon(link)" Class="profile-symbol" />
+                                    <span class="profile-name">@name</span>
+                                    <span class="profile-handle">@Handle(link)</span>
+                                    <span class="profile-arrow" aria-hidden="true">@(link.External ? "↗" : "→")</span>
+                                </a>
+                                <button type="button" class="copy-link" aria-label="@copyLabel"
+                                        title="@($"{copyLabel} · {path}")" @onclick="() => CopyAsync(path, name)">
+                                    <AppIcon Name="@(_copied == path ? "check" : "copy")" />
+                                </button>
+                            </li>
+                        }
+                    </ul>
+                </section>
+            }
+        </div>
+    }
+    <div role="status" class="profiles-notice">@_notice</div>
 </div>
 
 @code {
-    private string _search = string.Empty;
-    private string? _selectedCategory;
+    private string _search = "";
+    private string? _category;
     private string _sort = "category";
-    private List<string> _categories = [];
+    private string[] _categories = [];
+    private string? _copied;
+    private string? _notice;
+    private int _copyVersion;
 
-    protected override void OnInitialized()
+    protected override void OnInitialized() =>
+        _categories = SocialLinks.Links.Select(link => link.Category)
+            .Distinct().OrderBy(SocialLinks.GetCategoryOrder).ToArray();
+
+    private string Pressed(string? category) => _category == category ? "true" : "false";
+
+    private void ResetFilters()
     {
-        _categories = SocialLinks.Links
-            .Select(l => l.Category)
-            .Distinct()
-            .OrderBy(c => SocialLinks.GetCategoryOrder(c))
-            .ToList();
+        _category = null;
+        _search = "";
     }
 
-    private static string GetIconName(SocialMediaLink link) =>
-        link.Type.FirstOrDefault()?.ToLowerInvariant() switch
-        {
-            "linkedin" => "linkedin",
-            "github" => "github",
-            "codeberg" => "code",
-            "repositories" => "code",
-            "vscode-extensions" => "terminal",
-            "npm" => "package",
-            "leetcode" => "code",
-            "telegram" => "send",
-            "mail" => "mail",
-            "cv" => "file-text",
-            "readme" => "file-text",
-            "support" => "heart",
-            "whatsapp" => "message-circle",
-            "youtube" => "play-circle",
-            "youtubemusic" => "music",
-            "letterboxd" => "film",
-            _ => "link",
-        };
-
-    private IEnumerable<SocialMediaLink> FilteredLinks
+    private string CategoryName(string? category) => category switch
     {
-        get
+        "Professional Networks" => Localizer["Links_Career"],
+        "Development Platforms" => Localizer["Links_Development"],
+        "Contact" => Localizer["Links_Contact"],
+        "Social Media" => Localizer["Links_Media"],
+        null => Localizer["Page_Links_Title"],
+        _ => category,
+    };
+
+    private static string Channel(SocialMediaLink link) => link.Type[0].ToLowerInvariant();
+
+    private string Label(SocialMediaLink link) => Channel(link) switch
+    {
+        "cv" => Localizer["Footer_Cv"],
+        "repositories" => Localizer["Footer_Repositories"],
+        "readme" => Localizer["Footer_GitHubReadme"],
+        "support" => Localizer["Footer_Support"],
+        "contact" => Localizer["Nav_WriteMe"],
+        "mail" => Localizer["Links_Email"],
+        "vscode-extensions" => Localizer["Links_Extensions"],
+        "npm" => "npm",
+        _ => link.Label,
+    };
+
+    private string Handle(SocialMediaLink link)
+    {
+        if (Channel(link) == "whatsapp")
+            return Localizer["Contact_Chat"];
+        if (link.Link.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase))
+            return link.Link["mailto:".Length..];
+        if (!link.External)
+            return link.Link;
+
+        var uri = new Uri(link.Link.TrimEnd('/'));
+        return "@" + Uri.UnescapeDataString(uri.Segments.Last()).TrimStart('@', '~');
+    }
+
+    private string LinkTitle(SocialMediaLink link, string path) => link.Type.Length == 1
+        ? path : path + " · " + string.Format(Localizer["Links_AliasesFormat"], string.Join(", ", link.Type.Skip(1)));
+
+    private static string Icon(SocialMediaLink link) => Channel(link) switch
+    {
+        "repositories" => "code",
+        "vscode-extensions" => "vscode",
+        "contact" => "message-circle",
+        "cv" => "file-text",
+        "readme" => "book",
+        "support" => "heart",
+        "youtubemusic" => "music",
+        _ => Channel(link),
+    };
+
+    private bool MatchesSearch(SocialMediaLink link)
+    {
+        var query = _search.Trim();
+        if (query.Length == 0) return true;
+        bool Matches(string text) => text.Contains(query, StringComparison.OrdinalIgnoreCase);
+        return Matches(Label(link)) || Matches(link.Label) || Matches(link.Category)
+            || Matches(CategoryName(link.Category)) || Matches(Handle(link)) || Matches(link.Link)
+            || link.Type.Any(Matches) || (query.StartsWith('/') && link.Type.Any(type => Matches($"/link/{type}")));
+    }
+
+    private async Task CopyAsync(string path, string name)
+    {
+        var version = ++_copyVersion;
+        var copied = false;
+        try
         {
-            IEnumerable<SocialMediaLink> links = SocialLinks.Links;
-
-            if (!string.IsNullOrWhiteSpace(_search))
-            {
-                var q = _search.ToLowerInvariant();
-                links = links.Where(l =>
-                    l.Label.Contains(q, StringComparison.OrdinalIgnoreCase)
-                    || l.Category.Contains(q, StringComparison.OrdinalIgnoreCase)
-                    || l.Link.Contains(q, StringComparison.OrdinalIgnoreCase)
-                    || l.Type.Any(t => t.Contains(q, StringComparison.OrdinalIgnoreCase)));
-            }
-
-            if (!string.IsNullOrWhiteSpace(_selectedCategory))
-            {
-                links = links.Where(l => l.Category == _selectedCategory);
-            }
-
-            links = _sort switch
-            {
-                "asc" => links.OrderBy(l => l.Label),
-                "desc" => links.OrderByDescending(l => l.Label),
-                _ => links
-                    .OrderBy(l => SocialLinks.GetCategoryOrder(l.Category))
-                    .ThenBy(l => l.Label),
-            };
-
-            return links.ToList();
+            await using var dom = await JS.InvokeAsync<IJSObjectReference>("import", $"/{Assets["dist/js/dom.min.js"].TrimStart('/')}");
+            copied = await dom.InvokeAsync<string>("copyToClipboard", ProfileUrls.SiteOrigin + path) == "copied";
         }
+        catch (JSException) { }
+
+        if (version != _copyVersion) return;
+        _copied = copied ? path : null;
+        _notice = copied ? string.Format(Localizer["Links_Copied"], name) : Localizer["Links_CopyFailed"];
+        StateHasChanged();
+        await Task.Delay(2200);
+        if (version == _copyVersion)
+            _notice = _copied = null;
     }
 }

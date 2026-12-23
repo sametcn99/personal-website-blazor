@@ -3,7 +3,7 @@
   padding: 1rem 1.1rem;
   overflow-x: auto;
   border-radius: var(--radius-md);
-  background: #0a0a0a;
+  background: var(--color-surface);
   box-shadow: 0 14px 35px rgba(0, 0, 0, 0.25);
 }
 
@@ -12,7 +12,7 @@
 }
 
 /* CDN syntax themes (highlight.js / Prism) set their own darker background on
-   the code element; neutralize it so the block keeps the Geist surface. */
+   the code element; neutralize it so the block keeps the site surface. */
 .html-pre-block pre code,
 .html-pre-block pre code.hljs,
 .html-pre-block pre code[class*="language-"] {

@@ -4,7 +4,7 @@
   padding: 1rem;
   overflow: auto;
   white-space: pre;
-  background: #0a0a0a;
+  background: var(--color-surface);
   color: var(--color-text-primary);
   font: 0.875rem/1.5 ui-monospace, monospace;
 }
@@ -17,7 +17,7 @@
 .monaco-code-container {
   position: relative;
   overflow: hidden;
-  background: #0a0a0a;
+  background: var(--color-surface);
 }
 
 .code-component-container:not(:fullscreen) .exit-fullscreen,
@@ -32,7 +32,7 @@
   margin: 0;
   border: 0;
   border-radius: 0;
-  background: #0a0a0a;
+  background: var(--color-surface);
 }
 
 .code-component-container:fullscreen .monaco-code-container,

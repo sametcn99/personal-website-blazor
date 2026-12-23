@@ -62,6 +62,17 @@
   <data name="Nav_Writing" xml:space="preserve"><value>Yazılar</value></data>
   <data name="Nav_Gists" xml:space="preserve"><value>Gist'ler</value></data>
   <data name="Nav_Projects" xml:space="preserve"><value>Projeler</value></data>
+  <data name="Nav_WriteMe" xml:space="preserve"><value>Bana Yaz</value></data>
+  <data name="Contact_Description" xml:space="preserve"><value>Samet Can Cıncık’a e-posta, Telegram, WhatsApp veya LinkedIn üzerinden ulaşabilir, projeleri için GitHub veya Codeberg’i kullanabilirsin.</value></data>
+  <data name="Contact_Intro" xml:space="preserve"><value>Bir projeden bahsetmek, bir şey sormak ya da sadece sohbet etmek istersen bana yazabilirsin.</value></data>
+  <data name="Contact_Copy" xml:space="preserve"><value>E-posta adresini kopyala</value></data>
+  <data name="Contact_Copied" xml:space="preserve"><value>E-posta adresi kopyalandı</value></data>
+  <data name="Contact_CopyFailed" xml:space="preserve"><value>Adresi seçip elle kopyalayabilirsin.</value></data>
+  <data name="Contact_Direct" xml:space="preserve"><value>Doğrudan mesaj</value></data>
+  <data name="Contact_Chat" xml:space="preserve"><value>Sohbeti aç</value></data>
+  <data name="Contact_Projects" xml:space="preserve"><value>Açık kaynak</value></data>
+  <data name="Contact_ProjectHint" xml:space="preserve"><value>Hata bildirimleri ve özellik önerileri için ilgili projede bir issue açabilirsin.</value></data>
+  <data name="Contact_Profiles" xml:space="preserve"><value>Tüm profillerim</value></data>
   <data name="Nav_About" xml:space="preserve"><value>Hakkımda</value></data>
   <data name="Nav_Search" xml:space="preserve"><value>Ara</value></data>
   <data name="Nav_SearchArchiveAriaLabel" xml:space="preserve"><value>Arşivde ara</value></data>
@@ -155,16 +166,10 @@ Start at the entry page and follow a link that adds context to the question. The
   <data name="NotFound_Description" xml:space="preserve"><value>Aradığınız sayfa mevcut değil veya taşınmış olabilir.</value></data>
   <data name="NotFound_ReturnHome" xml:space="preserve"><value>Anasayfaya Dön</value></data>
 
-  <data name="Home_Heading" xml:space="preserve"><value>Yazılım üretiyor,&lt;br /&gt;notlar tutuyorum.</value></data>
-  <data name="Home_IntroGreeting" xml:space="preserve"><value>Ben</value></data>
-  <data name="Home_Intro" xml:space="preserve"><value>Burada geliştirdiğim yazılımlardan denemeler, pratik referanslar, düşünceler ve notlar yayınlıyorum.</value></data>
-  <data name="Home_ReadLatest" xml:space="preserve"><value>En son içeriği oku</value></data>
-  <data name="Home_BrowseAll" xml:space="preserve"><value>Tüm içeriğe göz at</value></data>
+  <data name="Home_LatestArticle" xml:space="preserve"><value>Son yazı</value></data>
+  <data name="Home_ReadArticle" xml:space="preserve"><value>Yazıyı oku</value></data>
   <data name="Home_ArchiveContentsLabel" xml:space="preserve"><value>Arşiv içeriği</value></data>
   <data name="Home_AllContent" xml:space="preserve"><value>Tüm içerik</value></data>
-  <data name="Home_BlogPosts" xml:space="preserve"><value>Blog yazıları</value></data>
-  <data name="Home_TechnicalGists" xml:space="preserve"><value>Teknik gist'ler</value></data>
-  <data name="Home_BuiltProjects" xml:space="preserve"><value>Geliştirilen projeler</value></data>
   <data name="Home_SearchLauncherTitle" xml:space="preserve"><value>Arşivde ara</value></data>
   <data name="Home_SearchLauncherSubtitle" xml:space="preserve"><value>Yazılar, gist'ler, projeler, depolar ve bağlantılar tek bir dizinde.</value></data>
   <data name="Home_OpenSearch" xml:space="preserve"><value>Aramayı aç</value></data>
@@ -191,6 +196,8 @@ Start at the entry page and follow a link that adds context to the question. The
   <data name="List_ResultsFoundFormat" xml:space="preserve"><value>{0} sonuç bulundu</value></data>
   <data name="List_NoPostsFound" xml:space="preserve"><value>Yazı bulunamadı.</value></data>
   <data name="List_NoPostsFoundForFormat" xml:space="preserve"><value>"{0}" için yazı bulunamadı.</value></data>
+  <data name="List_ClearTagFormat" xml:space="preserve"><value>#{0} filtresini kaldır</value></data>
+  <data name="List_ViewAllTaggedFormat" xml:space="preserve"><value>#{0} etiketli tüm içerikleri gör</value></data>
   <data name="List_TagsAriaLabel" xml:space="preserve"><value>Etiketler</value></data>
   <data name="Sort_Date" xml:space="preserve"><value>Tarih</value></data>
   <data name="Sort_Title" xml:space="preserve"><value>Başlık</value></data>
@@ -236,6 +243,20 @@ Start at the entry page and follow a link that adds context to the question. The
 
   <data name="Page_Links_Title" xml:space="preserve"><value>Bağlantılar</value></data>
   <data name="Page_Links_Description" xml:space="preserve"><value>Profillerime, platformlara ve diğer kaynaklara kısa yollar.</value></data>
+  <data name="Links_Heading" xml:space="preserve"><value>Profillerim</value></data>
+  <data name="Links_All" xml:space="preserve"><value>Tümü</value></data>
+  <data name="Links_Sort" xml:space="preserve"><value>Bağlantıları sırala</value></data>
+  <data name="Links_ByCategory" xml:space="preserve"><value>Kategoriye göre</value></data>
+  <data name="Links_Career" xml:space="preserve"><value>Kariyer</value></data>
+  <data name="Links_Development" xml:space="preserve"><value>Geliştirme</value></data>
+  <data name="Links_Contact" xml:space="preserve"><value>İletişim</value></data>
+  <data name="Links_Media" xml:space="preserve"><value>Medya</value></data>
+  <data name="Links_Extensions" xml:space="preserve"><value>VS Code eklentileri</value></data>
+  <data name="Links_Email" xml:space="preserve"><value>E-posta</value></data>
+  <data name="Links_Copy" xml:space="preserve"><value>{0} kısa bağlantısını kopyala</value></data>
+  <data name="Links_Copied" xml:space="preserve"><value>{0} kısa bağlantısı kopyalandı.</value></data>
+  <data name="Links_CopyFailed" xml:space="preserve"><value>Bağlantı kopyalanamadı.</value></data>
+  <data name="Links_Reset" xml:space="preserve"><value>Filtreleri temizle</value></data>
   <data name="Links_SearchPlaceholder" xml:space="preserve"><value>Bağlantılarda ara...</value></data>
   <data name="Links_AllCategories" xml:space="preserve"><value>Tüm kategoriler</value></data>
   <data name="Sort_Category" xml:space="preserve"><value>Kategori</value></data>

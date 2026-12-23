@@ -23,7 +23,7 @@
 }
 
 .html-table ::deep td {
-  color: #cccccc;
+  color: var(--color-text-primary);
 }
 
 .html-table ::deep tbody tr:hover {

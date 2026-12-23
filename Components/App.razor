@@ -1,4 +1,5 @@
 ﻿@using System.Globalization
+@using personal_website_blazor.Services
 @using Microsoft.AspNetCore.Components.Web
 @using static Microsoft.AspNetCore.Components.Web.RenderMode
 @namespace personal_website_blazor.Components
@@ -16,7 +17,7 @@
     <meta name="agent:documentation" content="@AgentSearchDiscovery.Documentation" />
     <meta name="keywords" content="web developer, frontend developer, react, next.js, typescript, blazor, dotnet" />
     <meta name="author" content="Samet Can Cıncık" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="@SiteThemeSvg.Background" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Samet Can" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -37,11 +38,11 @@
     <link rel="stylesheet" href="@Assets["dist/css/primitives.min.css"]" />
     <link rel="stylesheet" href="@Assets["dist/css/content-list.min.css"]" />
     <link rel="stylesheet" href="@Assets["personal-website-blazor.styles.css"]" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=icons-v2" />
-    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=icons-v2" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=icons-v2" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=icons-v2" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=icons-v2" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=icons-v3" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=icons-v3" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=icons-v3" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=icons-v3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=icons-v3" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="alternate" type="application/rss+xml" title="RSS Feed" href="/rss.xml" />
     <link rel="alternate" type="application/feed+json" title="JSON Feed" href="/feed.json" />
@@ -57,9 +58,9 @@
 <body>
     <!--
     THESIS: A working field notebook for software writing, not a developer-card portfolio.
-    OWN-WORLD: Pure black ground, white ink, gray scales, measured rules, and open ledger rows — the Geist monochrome language.
-    STORY: Readers meet Samet, enter the latest writing, search the archive, then inspect notes and built work.
-    FIRST VIEWPORT: A wide introduction faces a compact archive ledger; search begins the next measured band below.
+    OWN-WORLD: Graphite ground, soft gray text, blue navigation, measured rules and open ledger rows.
+    STORY: Readers open the latest article, browse the archive, then inspect notes and built work.
+    FIRST VIEWPORT: The latest article and cover lead into a compact archive and search row.
     FORM: Field engineer notebook, first-ranked grounded direction, seed eb823604.
     FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
     -->

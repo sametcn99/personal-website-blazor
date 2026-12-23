@@ -21,6 +21,7 @@
             </header>
 
             <div class="content-list-controls">
+                <ActiveTag Tag="@TagFilter" ClearUrl="/project" />
                 <div class="input-shell">
                     <AppIcon Name="search" />
                     <input class="input-native"
@@ -60,7 +61,7 @@
                 }
             </div>
 
-            @if (!string.IsNullOrWhiteSpace(_searchQuery) && !IsLoading)
+            @if ((!string.IsNullOrWhiteSpace(_searchQuery) || !string.IsNullOrWhiteSpace(TagFilter)) && !IsLoading)
             {
                 <p class="text-caption text-muted content-list-result-row">
                     @string.Format(Localizer["List_ResultsFoundFormat"], visiblePosts.Count)
@@ -82,6 +83,12 @@
             {
                 <div class="content-index-empty">
                     <p>@(!string.IsNullOrWhiteSpace(_searchQuery) ? string.Format(Localizer["List_NoPostsFoundForFormat"], _searchQuery) : (string)Localizer["List_NoPostsFound"])</p>
+                    @if (!string.IsNullOrWhiteSpace(TagFilter))
+                    {
+                        <a class="content-tag" href="@($"/content?tag={Uri.EscapeDataString(TagFilter)}")">
+                            @string.Format(Localizer["List_ViewAllTaggedFormat"], TagFilter)
+                        </a>
+                    }
                 </div>
             }
             else
@@ -90,8 +97,8 @@
                 @for (var index = 0; index < visiblePosts.Count; index++)
                 {
                     var post = visiblePosts[index];
-                    <a class="content-list-card-link" href="@($"/{UrlPrefix}/{post.Slug}")"
-                       data-umami-event='@UmamiEvent.ClickValue(post.Title, "post")'>
+                    var labels = ContentTags.Preview(post, TagFilter, 3).ToArray();
+                    <div class="content-list-card-link">
                         <article class="content-list-card">
                             <img class="content-list-card-art"
                                  src="@GetContentAssetUrl(post)"
@@ -102,7 +109,10 @@
                             <div class="content-list-card-main">
                                 <div class="content-list-title-row">
                                     <span class="content-list-number">@((index + 1).ToString("00"))</span>
-                                    <h2>@post.Title</h2>
+                                    <h2>
+                                        <a class="content-item-link" href="@($"/{UrlPrefix}/{post.Slug}")"
+                                           data-umami-event='@UmamiEvent.ClickValue(post.Title, "post")'>@post.Title</a>
+                                    </h2>
                                     @if (ShowProjectStatus && !string.IsNullOrWhiteSpace(post.ProjectStatus))
                                     {
                                         <span class="pill content-list-status-pill">@GetStatusLabel(post.ProjectStatus)</span>
@@ -130,12 +140,12 @@
                                         }
                                     </p>
                                 }
-                                @if (GetMetadataLabels(post).Any())
+                                @if (labels.Length > 0)
                                 {
                                     <div class="content-list-tags" aria-label="@Localizer["List_TagsAriaLabel"]">
-                                        @foreach (var tag in GetMetadataLabels(post))
+                                        @foreach (var tag in labels)
                                         {
-                                            <span>#@tag</span>
+                                            <a class="content-tag" href="@ContentTags.ProjectUrl(tag)">#@tag</a>
                                         }
                                     </div>
                                 }
@@ -146,7 +156,7 @@
                             </div>
                             <time class="content-list-card-date">@GetDateLabel(post)</time>
                         </article>
-                    </a>
+                    </div>
                 }
                 </div>
             }
@@ -160,6 +170,7 @@
     [Parameter] public List<PostModel> Posts { get; set; } = new();
     [Parameter] public string UrlPrefix { get; set; } = "blog";
     [Parameter] public bool IsLoading { get; set; }
+    [Parameter] public string? TagFilter { get; set; }
     [Parameter] public bool ShowProjectStatus { get; set; }
     [Parameter] public Dictionary<string, ProjectMetrics?>? Metrics { get; set; }
 
@@ -183,6 +194,11 @@
     {
         var filtered = Posts.AsEnumerable();
 
+        if (!string.IsNullOrWhiteSpace(TagFilter))
+        {
+            filtered = filtered.Where(post => ContentTags.Matches(post, TagFilter));
+        }
+
         if (ShowProjectStatus && _statusFilter is not null)
         {
             filtered = filtered.Where(post =>
@@ -195,7 +211,7 @@
             filtered = filtered.Where(p =>
                 p.Title.Contains(q, StringComparison.OrdinalIgnoreCase) ||
                 p.Description.Contains(q, StringComparison.OrdinalIgnoreCase) ||
-                GetMetadataLabels(p).Any(t => t.Contains(q, StringComparison.OrdinalIgnoreCase)) ||
+                ContentTags.Labels(p).Any(t => t.Contains(q, StringComparison.OrdinalIgnoreCase)) ||
                 p.SearchableText.Contains(q, StringComparison.OrdinalIgnoreCase));
         }
 
@@ -234,16 +250,8 @@
 
     private static DateTime? GetSortDate(PostModel post) => post.UpdatedAt ?? post.PublishDate;
 
-    private static string GetContentAssetUrl(PostModel post) =>
-        $"/content/assets/{post.Section}/{post.Slug}.svg";
-
-    private static IEnumerable<string> GetMetadataLabels(PostModel post) =>
-        post.Tags
-            .Concat(post.Technologies)
-            .Concat(post.Topics)
-            .Where(value => !string.IsNullOrWhiteSpace(value))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .Take(3);
+    private string GetContentAssetUrl(PostModel post) =>
+        "/" + Assets[$"content/assets/{post.Section}/{post.Slug}.svg"];
 
     private static string GetDateLabel(PostModel post)
     {

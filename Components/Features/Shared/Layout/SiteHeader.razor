@@ -27,10 +27,11 @@
                 <NavLink href="/gist" @onclick="CloseMenu" data-umami-event="header-gists-click">@Localizer["Nav_Gists"]</NavLink>
                 <NavLink href="/project" @onclick="CloseMenu" data-umami-event="header-projects-click">@Localizer["Nav_Projects"]</NavLink>
                 <NavLink href="/readme" @onclick="CloseMenu" data-umami-event="header-about-click">@Localizer["Nav_About"]</NavLink>
+                <NavLink href="/contact" @onclick="CloseMenu" data-umami-event="header-contact-click">@Localizer["Nav_WriteMe"]</NavLink>
             </div>
             <span class="site-nav-divider" aria-hidden="true"></span>
             <div class="site-nav-utilities">
-                <button type="button" class="site-search-link" @onclick="OpenSearch" aria-label="@Localizer["Nav_SearchArchiveAriaLabel"]" data-umami-event="header-search-click">
+                <button type="button" class="site-search-link" disabled="@(_domModule is null)" @onclick="OpenSearch" aria-label="@Localizer["Nav_SearchArchiveAriaLabel"]" data-umami-event="header-search-click">
                     <AppIcon Name="search" />
                     <span>@Localizer["Nav_Search"]</span>
                 </button>
@@ -74,6 +75,7 @@
         try
         {
             _domModule = await JS.InvokeAsync<IJSObjectReference>("import", $"/{Assets["dist/js/dom.min.js"].TrimStart('/')}");
+            StateHasChanged();
         }
         catch (JSDisconnectedException)
         {

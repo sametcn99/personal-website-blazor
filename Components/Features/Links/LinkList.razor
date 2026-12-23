@@ -1,9 +1,11 @@
 @page "/link"
+@inject IStringLocalizer<SharedResources> Localizer
 
-<PageTitle>Links | Samet Can Cıncık</PageTitle>
+<PageTitle>@Localizer["Links_Heading"] | @ProfileUrls.AuthorName</PageTitle>
 
 <HeadContent>
-    <meta name="description" content="Browse all short links to my social profiles, platforms, and external resources." />
+    <meta name="description" content="@Localizer["Page_Links_Description"]" />
+    <link rel="canonical" href="@(ProfileUrls.SiteOrigin + "/link")" />
 </HeadContent>
 
 <InteractiveLinkList />

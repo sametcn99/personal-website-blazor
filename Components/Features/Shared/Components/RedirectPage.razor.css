@@ -199,7 +199,7 @@
 
 .redirect-btn-primary:focus-visible,
 .redirect-btn-secondary:focus-visible {
-  outline: 2px solid var(--color-primary-strong);
+  outline: 2px solid var(--color-navigation);
   outline-offset: 2px;
 }
 

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using HtmlAgilityPack;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -97,7 +98,7 @@ public sealed class ProfileNavigationTests : IClassFixture<WebApplicationFactory
 
         var document = await ReadHtmlAsync(response);
         var selector = path == "/"
-            ? "//section[contains(@class,'home-intro')]//p/a"
+            ? "//section[contains(@class,'home-intro')]//a[@rel='author']"
             : "//header//a[@rel='author']";
         var authorLink = document.DocumentNode.SelectSingleNode(selector);
         Assert.Equal(profilePath, authorLink.GetAttributeValue("href", ""));
@@ -106,6 +107,30 @@ public sealed class ProfileNavigationTests : IClassFixture<WebApplicationFactory
         using var schema = ReadSchema(document);
         var person = path == "/" ? schema.RootElement : schema.RootElement.GetProperty("author");
         Assert.Equal(PersonId, person.GetProperty("@id").GetString());
+    }
+
+    [Theory]
+    [InlineData("en", "Latest article", "/about")]
+    [InlineData("tr", "Son yazı", "/tr/about")]
+    public async Task HomePage_FeaturesOneArticleWithCoverAndLocalizedByline(string language, string label, string profile)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/");
+        request.Headers.AcceptLanguage.ParseAdd(language);
+        using var response = await _client.SendAsync(request);
+        response.EnsureSuccessStatusCode();
+        var root = (await ReadHtmlAsync(response)).DocumentNode;
+        var feature = root.SelectSingleNode("//section[@aria-labelledby='home-title']");
+        Assert.Contains(label, HtmlEntity.DeEntitize(feature.InnerText));
+        Assert.Equal(profile, feature.SelectSingleNode(".//a[@rel='author']").GetAttributeValue("href", ""));
+        var href = feature.SelectSingleNode(".//h1/a").GetAttributeValue("href", "");
+        Assert.StartsWith("/blog/", href);
+        var cover = feature.SelectSingleNode($".//a[@href='{href}']/img");
+        var coverUrl = cover.GetAttributeValue("src", "");
+        Assert.Matches($@"^/content/assets/posts/{Regex.Escape(href.Split('/').Last())}\.[a-z0-9]+\.svg$", coverUrl);
+        using var image = await _client.GetAsync(coverUrl);
+        Assert.Equal("image/svg+xml", image.Content.Headers.ContentType?.MediaType);
+        Assert.Null(root.SelectSingleNode($"//section[@aria-labelledby='recent-writing-title']//a[@href='{href}']"));
+        Assert.NotNull(root.SelectSingleNode("//nav[@id='search']//button"));
     }
 
     [Fact]

@@ -28,6 +28,7 @@
             </header>
 
             <div class="content-list-controls">
+                <ActiveTag Tag="@TagFilter" ClearUrl="/content" />
                 <div class="input-shell">
                     <AppIcon Name="search" />
                     <input class="input-native"
@@ -51,7 +52,7 @@
                 </div>
             </div>
 
-            @if ((!string.IsNullOrWhiteSpace(_searchQuery) || _typeFilter != "all") && !_isLoading)
+            @if ((!string.IsNullOrWhiteSpace(_searchQuery) || _typeFilter != "all" || !string.IsNullOrWhiteSpace(TagFilter)) && !_isLoading)
             {
                 <p class="text-caption text-muted content-list-result-row">
                     @string.Format(Localizer["List_ResultsFoundFormat"], visibleEntries.Count)
@@ -81,8 +82,7 @@
                     @for (var index = 0; index < visibleEntries.Count; index++)
                     {
                         var entry = visibleEntries[index];
-                        <a class="content-list-card-link" href="@entry.Href"
-                           data-umami-event='@UmamiEvent.ClickValue(entry.Post.Title, "all-content")'>
+                        <div class="content-list-card-link">
                             <article class="content-list-card">
                                 <img class="content-list-card-art"
                                      src="@GetContentAssetUrl(entry.Post)"
@@ -93,20 +93,23 @@
                                 <div class="content-list-card-main">
                                     <div class="content-list-title-row">
                                         <span class="content-list-number">@((index + 1).ToString("00"))</span>
-                                        <h2>@entry.Post.Title</h2>
+                                        <h2>
+                                            <a class="content-item-link" href="@entry.Href"
+                                               data-umami-event='@UmamiEvent.ClickValue(entry.Post.Title, "all-content")'>@entry.Post.Title</a>
+                                        </h2>
                                     </div>
                                     <p class="content-list-summary">@entry.Post.Description</p>
                                     <div class="content-list-tags" aria-label="@Localizer["AllContent_TagsAriaLabel"]">
-                                        <span class="content-type-label">#@entry.Label</span>
-                                        @foreach (var tag in GetMetadataLabels(entry.Post).Take(2))
+                                        <a class="content-type-label content-tag" href="@entry.IndexUrl">#@entry.Label</a>
+                                        @foreach (var tag in ContentTags.Preview(entry.Post, TagFilter, 2))
                                         {
-                                            <span>#@tag</span>
+                                            <a class="content-tag" href="@ContentTags.ProjectUrl(tag)">#@tag</a>
                                         }
                                     </div>
                                 </div>
                                 <time class="content-list-card-date">@GetDateLabel(entry.Post)</time>
                             </article>
-                        </a>
+                        </div>
                     }
                 </div>
             }
@@ -115,6 +118,8 @@
 </div>
 
 @code {
+    [SupplyParameterFromQuery(Name = "tag")] private string? TagFilter { get; set; }
+
     private List<ContentEntry> _entries = [];
     private string _searchQuery = string.Empty;
     private string _typeFilter = "all";
@@ -128,6 +133,11 @@
         {
             IEnumerable<ContentEntry> entries = _entries;
 
+            if (!string.IsNullOrWhiteSpace(TagFilter))
+            {
+                entries = entries.Where(entry => ContentTags.Matches(entry.Post, TagFilter));
+            }
+
             if (_typeFilter != "all")
             {
                 entries = entries.Where(entry => entry.Type == _typeFilter);
@@ -139,7 +149,7 @@
                 entries = entries.Where(entry =>
                     entry.Post.Title.Contains(query, StringComparison.OrdinalIgnoreCase) ||
                     entry.Post.Description.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                    GetMetadataLabels(entry.Post).Any(tag => tag.Contains(query, StringComparison.OrdinalIgnoreCase)));
+                    ContentTags.Labels(entry.Post).Any(tag => tag.Contains(query, StringComparison.OrdinalIgnoreCase)));
             }
 
             entries = _sortBy switch
@@ -181,20 +191,14 @@
             Post = post,
             Type = type,
             Label = label,
+            IndexUrl = $"/{routePrefix}",
             Href = $"/{routePrefix}/{post.Slug}",
         });
 
     private static DateTime? GetEffectiveDate(PostModel post) => post.UpdatedAt ?? post.PublishDate;
 
-    private static string GetContentAssetUrl(PostModel post) =>
-        $"/content/assets/{post.Section}/{post.Slug}.svg";
-
-    private static IEnumerable<string> GetMetadataLabels(PostModel post) =>
-        post.Tags
-            .Concat(post.Technologies)
-            .Concat(post.Topics)
-            .Where(value => !string.IsNullOrWhiteSpace(value))
-            .Distinct(StringComparer.OrdinalIgnoreCase);
+    private string GetContentAssetUrl(PostModel post) =>
+        "/" + Assets[$"content/assets/{post.Section}/{post.Slug}.svg"];
 
     private static string GetDateLabel(PostModel post) =>
         GetEffectiveDate(post)?.ToString("yyyy-MM-dd") ?? string.Empty;
@@ -204,6 +208,7 @@
         public PostModel Post { get; set; } = new();
         public string Type { get; set; } = string.Empty;
         public string Label { get; set; } = string.Empty;
+        public string IndexUrl { get; set; } = string.Empty;
         public string Href { get; set; } = string.Empty;
     }
 }

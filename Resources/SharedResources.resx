@@ -62,6 +62,17 @@
   <data name="Nav_Writing" xml:space="preserve"><value>Writing</value></data>
   <data name="Nav_Gists" xml:space="preserve"><value>Gists</value></data>
   <data name="Nav_Projects" xml:space="preserve"><value>Projects</value></data>
+  <data name="Nav_WriteMe" xml:space="preserve"><value>Write Me</value></data>
+  <data name="Contact_Description" xml:space="preserve"><value>Contact Samet Can Cıncık by email, Telegram, WhatsApp or LinkedIn, or discuss a project on GitHub or Codeberg.</value></data>
+  <data name="Contact_Intro" xml:space="preserve"><value>Feel free to reach out about a project, ask a question, or just chat.</value></data>
+  <data name="Contact_Copy" xml:space="preserve"><value>Copy email address</value></data>
+  <data name="Contact_Copied" xml:space="preserve"><value>Email address copied</value></data>
+  <data name="Contact_CopyFailed" xml:space="preserve"><value>Select the address to copy it manually.</value></data>
+  <data name="Contact_Direct" xml:space="preserve"><value>Direct messages</value></data>
+  <data name="Contact_Chat" xml:space="preserve"><value>Open chat</value></data>
+  <data name="Contact_Projects" xml:space="preserve"><value>Open source</value></data>
+  <data name="Contact_ProjectHint" xml:space="preserve"><value>For a bug report or feature request, open an issue in the relevant repository.</value></data>
+  <data name="Contact_Profiles" xml:space="preserve"><value>All my profiles</value></data>
   <data name="Nav_About" xml:space="preserve"><value>About</value></data>
   <data name="Nav_Search" xml:space="preserve"><value>Search</value></data>
   <data name="Nav_SearchArchiveAriaLabel" xml:space="preserve"><value>Search the archive</value></data>
@@ -155,16 +166,10 @@ Start at the entry page and follow a link that adds context to the question. The
   <data name="NotFound_Description" xml:space="preserve"><value>The page you are looking for does not exist or may have been moved.</value></data>
   <data name="NotFound_ReturnHome" xml:space="preserve"><value>Return to Home Page</value></data>
 
-  <data name="Home_Heading" xml:space="preserve"><value>Building software,&lt;br /&gt;keeping notes.</value></data>
-  <data name="Home_IntroGreeting" xml:space="preserve"><value>I’m</value></data>
-  <data name="Home_Intro" xml:space="preserve"><value>This is where I publish essays, practical references, thoughts and records from the software I build.</value></data>
-  <data name="Home_ReadLatest" xml:space="preserve"><value>Read the latest content</value></data>
-  <data name="Home_BrowseAll" xml:space="preserve"><value>Browse all content</value></data>
+  <data name="Home_LatestArticle" xml:space="preserve"><value>Latest article</value></data>
+  <data name="Home_ReadArticle" xml:space="preserve"><value>Read article</value></data>
   <data name="Home_ArchiveContentsLabel" xml:space="preserve"><value>Archive contents</value></data>
   <data name="Home_AllContent" xml:space="preserve"><value>All content</value></data>
-  <data name="Home_BlogPosts" xml:space="preserve"><value>Blog posts</value></data>
-  <data name="Home_TechnicalGists" xml:space="preserve"><value>Technical gists</value></data>
-  <data name="Home_BuiltProjects" xml:space="preserve"><value>Built projects</value></data>
   <data name="Home_SearchLauncherTitle" xml:space="preserve"><value>Search the archive</value></data>
   <data name="Home_SearchLauncherSubtitle" xml:space="preserve"><value>Posts, gists, projects, repositories, and links in one index.</value></data>
   <data name="Home_OpenSearch" xml:space="preserve"><value>Open search</value></data>
@@ -191,6 +196,8 @@ Start at the entry page and follow a link that adds context to the question. The
   <data name="List_ResultsFoundFormat" xml:space="preserve"><value>{0} results found</value></data>
   <data name="List_NoPostsFound" xml:space="preserve"><value>No posts found.</value></data>
   <data name="List_NoPostsFoundForFormat" xml:space="preserve"><value>No posts found for "{0}".</value></data>
+  <data name="List_ClearTagFormat" xml:space="preserve"><value>Remove the #{0} filter</value></data>
+  <data name="List_ViewAllTaggedFormat" xml:space="preserve"><value>View all content tagged #{0}</value></data>
   <data name="List_TagsAriaLabel" xml:space="preserve"><value>Tags</value></data>
   <data name="Sort_Date" xml:space="preserve"><value>Date</value></data>
   <data name="Sort_Title" xml:space="preserve"><value>Title</value></data>
@@ -236,6 +243,20 @@ Start at the entry page and follow a link that adds context to the question. The
 
   <data name="Page_Links_Title" xml:space="preserve"><value>Links</value></data>
   <data name="Page_Links_Description" xml:space="preserve"><value>Short routes to my profiles, platforms, and other resources.</value></data>
+  <data name="Links_Heading" xml:space="preserve"><value>My profiles</value></data>
+  <data name="Links_All" xml:space="preserve"><value>All</value></data>
+  <data name="Links_Sort" xml:space="preserve"><value>Sort links</value></data>
+  <data name="Links_ByCategory" xml:space="preserve"><value>By category</value></data>
+  <data name="Links_Career" xml:space="preserve"><value>Professional</value></data>
+  <data name="Links_Development" xml:space="preserve"><value>Development</value></data>
+  <data name="Links_Contact" xml:space="preserve"><value>Contact</value></data>
+  <data name="Links_Media" xml:space="preserve"><value>Media</value></data>
+  <data name="Links_Extensions" xml:space="preserve"><value>VS Code extensions</value></data>
+  <data name="Links_Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Links_Copy" xml:space="preserve"><value>Copy short link for {0}</value></data>
+  <data name="Links_Copied" xml:space="preserve"><value>Copied the short link for {0}.</value></data>
+  <data name="Links_CopyFailed" xml:space="preserve"><value>Could not copy the link.</value></data>
+  <data name="Links_Reset" xml:space="preserve"><value>Clear filters</value></data>
   <data name="Links_SearchPlaceholder" xml:space="preserve"><value>Search links...</value></data>
   <data name="Links_AllCategories" xml:space="preserve"><value>All categories</value></data>
   <data name="Sort_Category" xml:space="preserve"><value>Category</value></data>

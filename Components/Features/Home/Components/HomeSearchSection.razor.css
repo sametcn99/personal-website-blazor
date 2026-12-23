@@ -61,11 +61,15 @@
   color: var(--color-text-primary);
   font: inherit;
   font-size: 0.95rem;
-  caret-color: var(--color-primary-strong);
+  caret-color: var(--color-navigation);
 }
 
 .search-command-input::placeholder {
-  color: #7d7d7d;
+  color: var(--color-text-secondary);
+}
+
+.search-command-input-row:focus-within {
+  border-bottom-color: var(--color-navigation);
 }
 
 .search-command-input:focus {
@@ -132,7 +136,7 @@
 
 .search-result-entry:hover .search-result-title,
 .search-result-entry.is-active .search-result-title {
-  color: var(--color-primary-strong);
+  color: var(--color-navigation);
 }
 
 .search-result-main {

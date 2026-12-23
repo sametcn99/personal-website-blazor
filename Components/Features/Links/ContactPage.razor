@@ -1,0 +1,100 @@
+@page "/contact"
+@inject ISocialLinkProvider SocialLinks
+@inject IStringLocalizer<SharedResources> Localizer
+@inject IJSRuntime JS
+
+<PageTitle>@Localizer["Nav_WriteMe"] | @ProfileUrls.AuthorName</PageTitle>
+
+<HeadContent>
+    <meta name="description" content="@Localizer["Contact_Description"]" />
+    <link rel="canonical" href="@(ProfileUrls.SiteOrigin + "/contact")" />
+</HeadContent>
+
+@{
+    var email = SocialLinks.ContactLinks.Single(link => link.Link.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase));
+    var address = email.Link["mailto:".Length..];
+}
+
+<div class="page-container contact-page">
+    <BackToHome />
+    <div class="contact-layout">
+        <header class="contact-intro">
+            <h1>@Localizer["Nav_WriteMe"]</h1>
+            <p>@Localizer["Contact_Intro"]</p>
+            <div class="contact-email">
+                <a href="@email.Link" data-umami-event="contact-email-click">
+                    <AppIcon Name="mail" />
+                    <span>@address</span>
+                </a>
+                <button type="button" class="icon-button" @onclick="() => CopyEmailAsync(address)"
+                        title="@Localizer["Contact_Copy"]" aria-label="@Localizer["Contact_Copy"]"
+                        data-umami-event="contact-copy-email-click">
+                    <AppIcon Name="@(_copyStatus == "Contact_Copied" ? "check" : "copy")" />
+                </button>
+            </div>
+            <div role="status" class="copy-status">@(_copyStatus is null ? "" : Localizer[_copyStatus].Value)</div>
+        </header>
+
+        <div class="contact-options">
+            @foreach (var group in SocialLinks.ContactLinks.Where(link => link != email).GroupBy(IsProject))
+            {
+                var heading = group.Key ? "Contact_Projects" : "Contact_Direct";
+                <section aria-labelledby="@heading">
+                    <h2 id="@heading">@Localizer[heading]</h2>
+                    @if (group.Key)
+                    {
+                        <p>@Localizer["Contact_ProjectHint"]</p>
+                    }
+                    <ul>
+                        @foreach (var link in group)
+                        {
+                            var channel = link.Type[0].ToLowerInvariant();
+                            var handle = channel == "whatsapp" ? Localizer["Contact_Chat"].Value
+                                : "@" + new Uri(link.Link.TrimEnd('/')).Segments.Last();
+                            <li>
+                                <a href="@link.Link" target="_blank" rel="noopener noreferrer"
+                                   data-umami-event="@($"contact-{channel}-click")">
+                                    <AppIcon Name="@GetIconName(channel)" Class="contact-icon" />
+                                    <span class="contact-name">@link.Label</span>
+                                    <span class="contact-handle">@handle</span>
+                                    <AppIcon Name="external-link" Class="contact-arrow" />
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </section>
+            }
+            <a class="contact-profiles" href="/link" data-umami-event="contact-profiles-click">
+                @Localizer["Contact_Profiles"] <span aria-hidden="true">→</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string? _copyStatus;
+
+    private static bool IsProject(SocialMediaLink link) => link.Type[0] is "github" or "codeberg";
+
+    private static string GetIconName(string channel) => channel switch
+    {
+        "telegram" => "send",
+        "whatsapp" => "message-circle",
+        "codeberg" => "code",
+        _ => channel,
+    };
+
+    private async Task CopyEmailAsync(string address)
+    {
+        try
+        {
+            await using var dom = await JS.InvokeAsync<IJSObjectReference>("import", $"/{Assets["dist/js/dom.min.js"].TrimStart('/')}");
+            var result = await dom.InvokeAsync<string>("copyToClipboard", address);
+            _copyStatus = result == "copied" ? "Contact_Copied" : "Contact_CopyFailed";
+        }
+        catch (JSException)
+        {
+            _copyStatus = "Contact_CopyFailed";
+        }
+    }
+}

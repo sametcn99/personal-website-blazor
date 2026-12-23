@@ -45,7 +45,7 @@
                         <div class="tag-list text-caption text-muted">
                             @foreach (var tag in Post.Tags)
                             {
-                                <span>#@tag</span>
+                                <a class="content-tag" href="@ContentTags.ProjectUrl(tag)">#@tag</a>
                             }
                         </div>
                     }

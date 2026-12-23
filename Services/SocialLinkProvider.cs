@@ -5,6 +5,15 @@ namespace personal_website_blazor.Services;
 
 public sealed class SocialLinkProvider : ISocialLinkProvider
 {
+    public IReadOnlyList<SocialMediaLink> ContactLinks { get; }
+
+    public SocialLinkProvider()
+    {
+        string[] channels = ["mail", "telegram", "whatsapp", "linkedin", "github", "codeberg"];
+        ContactLinks = channels.Select(channel => Links.Single(link =>
+            link.Type.Contains(channel, StringComparer.OrdinalIgnoreCase))).ToArray();
+    }
+
     public IReadOnlyList<SocialMediaLink> Links { get; } =
     [
         new()
@@ -107,6 +116,13 @@ public sealed class SocialLinkProvider : ISocialLinkProvider
         },
         new()
         {
+            Type = ["contact", "write-me", "iletişim", "bana yaz"],
+            Link = "/contact",
+            Label = "Write Me",
+            Category = "Contact",
+        },
+        new()
+        {
             Type = ["support", "sponsor", "donate"],
             Link = "/support",
             Label = "Support Me",
@@ -117,7 +133,7 @@ public sealed class SocialLinkProvider : ISocialLinkProvider
         new(){
           Type = ["Whatsapp", "wa", "wp"],
           Link= "https://wa.me/905303790565",
-          Label = "Whatsapp",
+          Label = "WhatsApp",
           External = true,
           Category = "Contact",
           IconColor = "#25D366",

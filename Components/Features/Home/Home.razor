@@ -18,80 +18,54 @@
 </HeadContent>
 
 <div class="page-container home-shell">
-    <section class="home-intro" aria-labelledby="home-title">
-        <div class="home-intro-copy">
-            <h1 id="home-title">@((MarkupString)Localizer["Home_Heading"].Value)</h1>
-            <p>
-                @Localizer["Home_IntroGreeting"]
-                <a href="@ProfileUrls.ForLanguage(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)" target="_top">@(ProfileUrls.AuthorName)</a>.
-                @Localizer["Home_Intro"]
-            </p>
-            <div class="home-actions">
-                @if (LatestContent is not null)
-                {
-                    <a class="home-action-primary" href="@LatestContent.Href" data-umami-event="home-latest-click">
-                        <span>@Localizer["Home_ReadLatest"]</span>
-                        <AppIcon Name="chevron-right" Class="home-action-arrow" />
-                    </a>
-                }
-                <a class="home-action-secondary" href="/content" data-umami-event="home-archive-click">
-                    <span>@Localizer["Home_BrowseAll"]</span>
+    @if (_blogPosts.FirstOrDefault() is { } featured)
+    {
+        <section class="home-intro" aria-labelledby="home-title">
+            <div class="feature-copy">
+                <p class="feature-meta">
+                    <span>@Localizer["Home_LatestArticle"]</span>
+                    <time datetime="@(featured.UpdatedAt ?? featured.PublishedAt)">@GetShortDate(featured)</time>
+                    <a href="@ProfileUrls.ForLanguage(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)"
+                       rel="author" target="_top">@ProfileUrls.AuthorName</a>
+                </p>
+                <h1 id="home-title" lang="@featured.Language">
+                    <a href="@featured.Href" data-umami-event="home-latest-click">@featured.Title</a>
+                </h1>
+                <p class="feature-summary" lang="@featured.Language">@featured.Summary</p>
+                <a class="feature-read" href="@featured.Href" data-umami-event="home-latest-click">
+                    @Localizer["Home_ReadArticle"]
+                    <span aria-hidden="true">→</span>
                 </a>
             </div>
-        </div>
-
-        @{
-            var totalContentCount = _blogTotal + _gistTotal + _projectTotal;
-        }
-        <aside class="archive-ledger" aria-label="@Localizer["Home_ArchiveContentsLabel"]">
-            <a class="archive-ledger-summary" href="/content" data-umami-event="home-ledger-all-click">
-                <span class="archive-ledger-head">
-                    <span class="archive-ledger-title">@Localizer["Home_ArchiveContentsLabel"]</span>
-                    <AppIcon Name="chevron-right" Class="archive-ledger-arrow" />
-                </span>
-                <span class="archive-ledger-total">
-                    <strong>@totalContentCount.ToString("00")</strong>
-                    <span>@Localizer["Home_AllContent"]</span>
-                </span>
+            <a class="feature-cover" href="@featured.Href" aria-label="@featured.Title"
+               data-umami-event="home-latest-click">
+                <img src="@GetContentAssetUrl(featured)" alt="" width="1200" height="675" fetchpriority="high" />
             </a>
+        </section>
+    }
+    else if (!_isLoading)
+    {
+        <h1 class="text-page-title">@Localizer["Home_AllContent"]</h1>
+    }
 
-            <div class="archive-ledger-rows">
-                <a class="archive-ledger-row" href="/blog" data-umami-event="home-ledger-blog-click">
-                    <span class="archive-ledger-row-label">@Localizer["Home_BlogPosts"]</span>
-                    <span class="archive-ledger-row-meta">
-                        <strong>@_blogTotal.ToString("00")</strong>
-                        <AppIcon Name="chevron-right" Class="archive-ledger-arrow" />
-                    </span>
-                </a>
-                <a class="archive-ledger-row" href="/gist" data-umami-event="home-ledger-gist-click">
-                    <span class="archive-ledger-row-label">@Localizer["Home_TechnicalGists"]</span>
-                    <span class="archive-ledger-row-meta">
-                        <strong>@_gistTotal.ToString("00")</strong>
-                        <AppIcon Name="chevron-right" Class="archive-ledger-arrow" />
-                    </span>
-                </a>
-                <a class="archive-ledger-row" href="/project" data-umami-event="home-ledger-project-click">
-                    <span class="archive-ledger-row-label">@Localizer["Home_BuiltProjects"]</span>
-                    <span class="archive-ledger-row-meta">
-                        <strong>@_projectTotal.ToString("00")</strong>
-                        <AppIcon Name="chevron-right" Class="archive-ledger-arrow" />
-                    </span>
-                </a>
-            </div>
-        </aside>
-    </section>
-
-    <section id="search" class="home-search-launcher" aria-labelledby="home-search-launcher-title">
-        <button type="button" @onclick="OpenSearchAsync" data-umami-event="home-search-open-click">
-            <span class="home-search-launcher-lead">
-                <AppIcon Name="search" Class="home-search-launcher-icon" />
-                <span class="home-search-launcher-copy">
-                    <strong id="home-search-launcher-title">@Localizer["Home_SearchLauncherTitle"]</strong>
-                    <small>@Localizer["Home_SearchLauncherSubtitle"]</small>
-                </span>
-            </span>
+    <nav id="search" class="home-archive" aria-label="@Localizer["Home_ArchiveContentsLabel"]">
+        <a href="/content" data-umami-event="home-ledger-all-click">
+            @Localizer["Home_AllContent"] <span>@(_blogTotal + _gistTotal + _projectTotal)</span>
+        </a>
+        <a href="/blog" data-umami-event="home-ledger-blog-click">
+            @Localizer["Nav_Writing"] <span>@_blogTotal</span>
+        </a>
+        <a href="/gist" data-umami-event="home-ledger-gist-click">
+            @Localizer["Nav_Gists"] <span>@_gistTotal</span>
+        </a>
+        <a href="/project" data-umami-event="home-ledger-project-click">
+            @Localizer["Nav_Projects"] <span>@_projectTotal</span>
+        </a>
+        <button type="button" disabled="@(_domModule is null)" @onclick="OpenSearchAsync" data-umami-event="home-search-open-click">
+            <AppIcon Name="search" />
+            @Localizer["Home_SearchLauncherTitle"]
         </button>
-    </section>
+    </nav>
 
     @if (_profile is not null && _profile.Expertise.Length > 0)
     {
@@ -163,7 +137,7 @@
                     </a>
                 </div>
                 <div class="writing-folio-list">
-                    @foreach (var post in MoreBlogPosts)
+                    @foreach (var post in _blogPosts.Skip(1))
                     {
                         <a class="writing-folio-entry" href="@post.Href">
                             <img class="writing-folio-art"
@@ -284,14 +258,7 @@
     private PersistingComponentStateSubscription? _persistSubscription;
     private IJSObjectReference? _domModule;
 
-    private ContentMetadata? LatestContent => new[] { _blogPosts.FirstOrDefault(), _gistPosts.FirstOrDefault(),
-_projectPosts.FirstOrDefault() }
-        .Where(post => post is not null)
-        .OrderByDescending(post => GetEffectiveDate(post!))
-        .FirstOrDefault();
-    private IEnumerable<ContentMetadata> MoreBlogPosts => _blogPosts.Take(5);
-
-    private static string GetContentAssetUrl(ContentMetadata post)
+    private string GetContentAssetUrl(ContentMetadata post)
     {
         var parts = post.Href.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries);
         var section = parts.FirstOrDefault() switch
@@ -302,7 +269,7 @@ _projectPosts.FirstOrDefault() }
             _ => "projects",
         };
         var slug = parts.LastOrDefault() ?? string.Empty;
-        return $"/content/assets/{section}/{slug}.svg";
+        return "/" + Assets[$"content/assets/{section}/{slug}.svg"];
     }
 
     protected override void OnInitialized()
@@ -346,7 +313,7 @@ _projectPosts.FirstOrDefault() }
         _evidenceProjectTitles = projects.Where(project => evidenceSlugs.Contains(project.Slug))
             .ToDictionary(project => project.Slug, project => project.Title, StringComparer.OrdinalIgnoreCase);
 
-        _blogPosts = blogs.OrderByDescending(GetEffectiveDate).Take(5).Select(ToMeta("blog")).ToList();
+        _blogPosts = blogs.OrderByDescending(GetEffectiveDate).Take(6).Select(ToMeta("blog")).ToList();
         _gistPosts = gists.OrderByDescending(GetEffectiveDate).Take(5).Select(ToMeta("gist")).ToList();
         _projectPosts = projects.OrderByDescending(GetEffectiveDate).Take(MaxHomeProjects).Select(ToMeta("project")).ToList();
         _isLoading = false;
@@ -385,13 +352,11 @@ _projectPosts.FirstOrDefault() }
     private static string GetShortDate(ContentMetadata post)
     {
         var value = !string.IsNullOrWhiteSpace(post.UpdatedAt) ? post.UpdatedAt : post.PublishedAt;
-        return DateTime.TryParse(value, out var date) ? date.ToString("MMM dd, yyyy") : value ?? string.Empty;
-    }
+        if (!DateTime.TryParse(value, out var date))
+            return value ?? string.Empty;
 
-    private static DateTime GetEffectiveDate(ContentMetadata post)
-    {
-        var value = !string.IsNullOrWhiteSpace(post.UpdatedAt) ? post.UpdatedAt : post.PublishedAt;
-        return DateTime.TryParse(value, out var date) ? date : DateTime.MinValue;
+        var culture = CultureInfo.CurrentUICulture;
+        return date.ToString(culture.TwoLetterISOLanguageName == "tr" ? "d MMM yyyy" : "MMM d, yyyy", culture);
     }
 
     private Task PersistStateAsync()
@@ -419,6 +384,7 @@ _projectPosts.FirstOrDefault() }
         try
         {
             _domModule = await JS.InvokeAsync<IJSObjectReference>("import", $"/{Assets["dist/js/dom.min.js"].TrimStart('/')}");
+            StateHasChanged();
         }
         catch (JSDisconnectedException)
         {

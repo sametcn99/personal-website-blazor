@@ -16,9 +16,12 @@
                  UrlPrefix="project"
                  IsLoading="_loading"
                  ShowProjectStatus="true"
+                 TagFilter="@TagFilter"
                  Metrics="_metrics" />
 
 @code {
+    [SupplyParameterFromQuery(Name = "tag")] private string? TagFilter { get; set; }
+
     private List<PostModel> _posts = new();
     private Dictionary<string, ProjectMetrics?>? _metrics;
     private bool _loading = true;

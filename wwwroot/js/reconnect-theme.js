@@ -2,10 +2,10 @@
 // edilir; sayfa CSS'i oraya işlemez ve varsayılan tema (beyaz kutu, mavi
 // butonlar, mavi dalga halkaları) site tasarımından kopar. Bu modul,
 // #components-reconnect-modal host'u body'ye eklendiğinde shadow root'a
-// Geist monokrom tema override'ı enjekte eder.
+// sitenin tema değişkenlerini enjekte eder.
 const DIALOG_HOST_ID = "components-reconnect-modal"
 
-const GEIST_RECONNECT_CSS = `
+const RECONNECT_CSS = `
   .components-reconnect-overlay::before {
     background-color: rgba(0, 0, 0, 0.82);
     backdrop-filter: blur(5px);
@@ -14,17 +14,17 @@ const GEIST_RECONNECT_CSS = `
   .components-reconnect-dialog {
     width: min(22rem, calc(100vw - 2rem));
     padding: 1.7rem 1.8rem;
-    border: 1px solid #2e2e2e;
+    border: 1px solid var(--color-divider-strong);
     border-radius: 12px;
-    background-color: #0a0a0a;
+    background-color: var(--color-surface);
     box-shadow: 0 30px 90px rgba(0, 0, 0, 0.5);
-    color: #ededed;
+    color: var(--color-text-primary);
     font-family: "Familjen Grotesk", "Segoe UI", sans-serif;
     animation: components-reconnect-fadeInOpacity 0.25s ease-out both;
   }
 
   .components-reconnect-overlay p {
-    color: #ededed;
+    color: var(--color-text-primary);
     font-size: 0.95rem;
     line-height: 1.55;
   }
@@ -34,8 +34,8 @@ const GEIST_RECONNECT_CSS = `
     padding: 0 1.2rem;
     border: 1px solid transparent;
     border-radius: 6px;
-    background-color: #ededed;
-    color: #000000;
+    background-color: var(--color-primary);
+    color: var(--color-background);
     font-family: inherit;
     font-size: 0.85rem;
     font-weight: 600;
@@ -43,19 +43,19 @@ const GEIST_RECONNECT_CSS = `
   }
 
   .components-reconnect-overlay button:hover {
-    background-color: #ffffff;
+    background-color: var(--color-primary-strong);
   }
 
   .components-reconnect-overlay button:active {
-    background-color: #ededed;
+    background-color: var(--color-primary);
   }
 
   .components-reconnect-overlay button:focus-visible {
-    outline: 2px solid #ffffff;
+    outline: 2px solid var(--color-navigation);
     outline-offset: 2px;
   }
 
-  /* Mavi genişleyen dalga halkalari -> tek Geist spinner halkasi */
+  /* Mavi genişleyen dalga halkalari -> tek dönen halka */
   .components-rejoining-animation {
     width: 44px;
     height: 44px;
@@ -67,7 +67,7 @@ const GEIST_RECONNECT_CSS = `
     width: 100%;
     height: 100%;
     border: 3px solid rgba(255, 255, 255, 0.16);
-    border-top-color: #ffffff;
+    border-top-color: var(--color-primary-strong);
     animation: geist-reconnect-spin 0.85s linear infinite;
   }
 
@@ -98,7 +98,7 @@ const styleReconnectHost = (host) => {
   }
 
   const style = document.createElement("style")
-  style.textContent = GEIST_RECONNECT_CSS
+  style.textContent = RECONNECT_CSS
   host.shadowRoot.appendChild(style)
   host.dataset.geistThemed = "true"
 }
