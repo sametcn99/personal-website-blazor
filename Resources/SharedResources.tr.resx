@@ -251,6 +251,7 @@ Start at the entry page and follow a link that adds context to the question. The
   <data name="Links_Development" xml:space="preserve"><value>Geliştirme</value></data>
   <data name="Links_Contact" xml:space="preserve"><value>İletişim</value></data>
   <data name="Links_Media" xml:space="preserve"><value>Medya</value></data>
+  <data name="Links_MediaNote" xml:space="preserve"><value>I don't scroll.</value></data>
   <data name="Links_Extensions" xml:space="preserve"><value>VS Code eklentileri</value></data>
   <data name="Links_Email" xml:space="preserve"><value>E-posta</value></data>
   <data name="Links_Copy" xml:space="preserve"><value>{0} kısa bağlantısını kopyala</value></data>

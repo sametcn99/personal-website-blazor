@@ -21,6 +21,9 @@ public sealed class ProfileLinkTests(WebApplicationFactory<Program> factory) : I
         var directory = doc.DocumentNode.SelectSingleNode("//main//div[contains(@class,'profiles')]");
         Assert.Equal(heading, HtmlEntity.DeEntitize(directory.SelectSingleNode(".//h1").InnerText));
         Assert.Contains(directory.SelectNodes(".//h2"), h => HtmlEntity.DeEntitize(h.InnerText) == group);
+        var note = Assert.Single(directory.SelectNodes(".//section/p[@class='profiles-media-note']"));
+        Assert.Equal(culture == "en" ? "Media" : "Medya", note.ParentNode.SelectSingleNode("h2").InnerText);
+        Assert.Equal("I don't scroll.", HtmlEntity.DeEntitize(note.InnerText));
 
         var links = factory.Services.GetRequiredService<ISocialLinkProvider>().Links;
         var rows = directory.SelectNodes(".//li");

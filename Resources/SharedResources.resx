@@ -251,6 +251,7 @@ Start at the entry page and follow a link that adds context to the question. The
   <data name="Links_Development" xml:space="preserve"><value>Development</value></data>
   <data name="Links_Contact" xml:space="preserve"><value>Contact</value></data>
   <data name="Links_Media" xml:space="preserve"><value>Media</value></data>
+  <data name="Links_MediaNote" xml:space="preserve"><value>I don't scroll.</value></data>
   <data name="Links_Extensions" xml:space="preserve"><value>VS Code extensions</value></data>
   <data name="Links_Email" xml:space="preserve"><value>Email</value></data>
   <data name="Links_Copy" xml:space="preserve"><value>Copy short link for {0}</value></data>

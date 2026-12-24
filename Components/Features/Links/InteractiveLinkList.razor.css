@@ -129,6 +129,12 @@
   font-weight: 600;
 }
 
+.profiles-media-note {
+  margin: 0 0 0.65rem;
+  color: var(--color-text-secondary);
+  font-size: 0.95rem;
+}
+
 .profiles-directory ul {
   list-style: none;
   padding: 0;

@@ -64,8 +64,13 @@
         <div class="profiles-directory @(groups.Count == 1 ? "single-group" : null)">
             @foreach (var group in groups)
             {
+                var groupCategory = group.Key == "" ? _category : group.Key;
                 <section>
-                    <h2>@CategoryName(group.Key == "" ? _category : group.Key)</h2>
+                    <h2>@CategoryName(groupCategory)</h2>
+                    @if (groupCategory == "Social Media")
+                    {
+                        <p class="profiles-media-note" lang="en">@Localizer["Links_MediaNote"]</p>
+                    }
                     <ul>
                         @foreach (var link in group)
                         {
