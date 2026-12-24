@@ -163,6 +163,22 @@ public sealed class SocialLinkProvider : ISocialLinkProvider
             External = true,
             Category = "Social Media",
             IconColor = "#14181c",
+        },
+        new()
+        {
+            Type = ["backloggd"],
+            Link = "https://backloggd.com/u/sametc001/",
+            Label = "Backloggd",
+            External = true,
+            Category = "Social Media",
+        },
+        new()
+        {
+            Type = ["steam"],
+            Link = "https://steamcommunity.com/id/sametc001/",
+            Label = "Steam",
+            External = true,
+            Category = "Social Media",
         }
     ];
 
