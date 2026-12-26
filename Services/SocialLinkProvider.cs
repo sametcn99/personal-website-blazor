@@ -166,6 +166,14 @@ public sealed class SocialLinkProvider : ISocialLinkProvider
         },
         new()
         {
+            Type = ["serializd"],
+            Link = "https://serializd.com/user/sametc001/",
+            Label = "Serializd",
+            External = true,
+            Category = "Social Media",
+        },
+        new()
+        {
             Type = ["backloggd"],
             Link = "https://backloggd.com/u/sametc001/",
             Label = "Backloggd",
