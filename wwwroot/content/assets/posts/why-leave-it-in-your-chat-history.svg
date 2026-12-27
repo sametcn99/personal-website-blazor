@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc" xml:lang="en">
+  <title id="title">Why Leave It in Your Chat History?</title>
+  <desc id="desc">A vintage publishing machine turns the conversation on its glowing blue screen into a blog post on perforated paper.</desc>
+  <defs>
+    <radialGradient id="desk" cx=".4" cy=".3" r=".76">
+      <stop stop-color="#526172"/><stop offset="1" stop-color="#151a22"/>
+    </radialGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M36 0H0V36" fill="none" stroke="#9aadbf" opacity=".24"/>
+    </pattern>
+    <linearGradient id="steel" x2=".9" y2=".52">
+      <stop stop-color="#e2e3da"/><stop offset=".13" stop-color="#778697"/>
+      <stop offset=".31" stop-color="#495360"/><stop offset=".5" stop-color="#a7b4bf"/>
+      <stop offset=".7" stop-color="#57606c"/><stop offset="1" stop-color="#232a35"/>
+    </linearGradient>
+    <linearGradient id="body" x2=".3" y2="1">
+      <stop stop-color="#536171"/><stop offset=".4" stop-color="#35404e"/>
+      <stop offset="1" stop-color="#212832"/>
+    </linearGradient>
+    <linearGradient id="bevel" x2=".12" y2="1">
+      <stop stop-color="#070b10"/><stop offset=".32" stop-color="#11161c"/>
+      <stop offset=".78" stop-color="#2c3440"/><stop offset="1" stop-color="#697687"/>
+    </linearGradient>
+    <radialGradient id="glass" r=".69">
+      <stop stop-color="#294969"/><stop offset=".62" stop-color="#152c44"/>
+      <stop offset=".92" stop-color="#0b1825"/><stop offset="1" stop-color="#050c15"/>
+    </radialGradient>
+    <linearGradient id="reflection" x2=".6" y2=".95">
+      <stop stop-color="#daefff" stop-opacity=".32"/><stop offset=".35" stop-color="#abc6e5" stop-opacity=".04"/>
+      <stop offset="1" stop-color="#8dc5ff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="paper" x2="0" y2="1">
+      <stop stop-color="#a4a397"/><stop offset=".055" stop-color="#dedbca"/>
+      <stop offset=".29" stop-color="#f3f1e2"/><stop offset=".7" stop-color="#d5d2c3"/>
+      <stop offset=".89" stop-color="#f0ecdc"/><stop offset="1" stop-color="#898b86"/>
+    </linearGradient>
+    <linearGradient id="roller" x2="0" y2="1">
+      <stop stop-color="#11151b"/><stop offset=".36" stop-color="#516072"/>
+      <stop offset=".51" stop-color="#272d36"/><stop offset="1" stop-color="#090c11"/>
+    </linearGradient>
+    <linearGradient id="key" x2="0" y2="1">
+      <stop stop-color="#667382"/><stop offset=".23" stop-color="#444e5c"/><stop offset="1" stop-color="#252c36"/>
+    </linearGradient>
+    <linearGradient id="blue" x2="0" y2="1">
+      <stop stop-color="#e1eff9"/><stop offset=".18" stop-color="#b7dafe"/><stop offset="1" stop-color="#709ed0"/>
+    </linearGradient>
+    <pattern id="scan" width="6" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 1H6" stroke="#030812" stroke-opacity=".31" stroke-width="1.7"/>
+    </pattern>
+    <pattern id="vents" width="13" height="42" patternUnits="userSpaceOnUse">
+      <rect x="1" y="3" width="7" height="36" rx="3.5" fill="#0d1118" stroke="#5c6979"/>
+      <path d="M3 6V36" stroke="#05090e" stroke-width="2"/>
+    </pattern>
+    <pattern id="holes" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="13" cy="13" r="6" fill="#27303c" stroke="#fffcf0" stroke-width="1.3"/>
+      <path d="M7 13a6 6 0 0 1 12 0" fill="none" stroke="#10141a" stroke-width="1.4"/>
+    </pattern>
+    <filter id="blur" x="-40%" y="-60%" width="180%" height="220%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <g id="screw">
+      <circle r="10" fill="#13171e" stroke="#637080"/>
+      <circle r="7" fill="url(#steel)"/>
+      <path d="M-4 4L4 -4M-4 -4L4 4" stroke="#1b2129" stroke-width="2.5"/>
+    </g>
+    <g id="button">
+      <rect width="64" height="59" rx="8" y="3" fill="#060a10" stroke="#525e6e" stroke-width="2"/>
+      <rect width="56" height="53" rx="6" x="4" y="3" fill="url(#steel)"/>
+      <rect width="52" height="44" rx="5" x="6" y="2" fill="url(#key)" stroke="#94a0ab"/>
+    </g>
+    <path id="tube" d="M185 165Q343 153 500 165Q534 168 538 203Q548 311 538 421Q535 454 503 457Q345 470 184 457Q152 454 149 422Q139 311 149 202Q152 169 185 165Z"/>
+    <g id="chat" stroke="#b5dafa" stroke-width="4" stroke-linejoin="round">
+      <path d="M205 264V209Q205 200 214 200H390Q399 200 399 209V238Q399 247 390 247H227Z" fill="#203c56"/>
+      <path d="M225 218H378M225 231H320" stroke-linecap="round"/>
+      <path d="M481 334V281Q481 272 472 272H284Q275 272 275 281V310Q275 319 284 319H460Z" fill="#a6d2ff"/>
+      <path d="M296 289H458M296 302H402" stroke="#274664" stroke-linecap="round"/>
+      <path d="M205 408V353Q205 344 214 344H365Q374 344 374 353V382Q374 391 365 391H227Z" fill="#203c56"/>
+      <path d="M225 362H352M225 375H288" stroke-linecap="round"/>
+      <path d="M414 396L427 409L456 377" fill="none" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="435" cy="393" r="34" fill="none" stroke-width="3"/>
+    </g>
+  </defs>
+
+  <!-- Drawing board and cast-metal housing -->
+  <path fill="url(#desk)" d="M0 0H1200V675H0Z"/>
+  <path fill="url(#grid)" d="M0 0H1200V675H0Z"/>
+  <rect x="67" y="114" width="1080" height="525" rx="48" fill="#06080c" filter="url(#blur)"/>
+  <rect x="55" y="82" width="1090" height="540" rx="43" fill="#10151d" stroke="#060a10" stroke-width="6"/>
+  <rect x="55" y="75" width="1090" height="530" rx="43" fill="url(#steel)" stroke="#8e9aa7" stroke-width="2"/>
+  <rect x="63" y="83" width="1074" height="514" rx="36" fill="url(#body)" stroke="#181e26" stroke-width="3"/>
+  <path d="M614 85V596" stroke="#10141a" stroke-width="5"/>
+  <path d="M617 85V596" stroke="#8c9dab" opacity=".5"/>
+  <use href="#screw" x="96" y="115"/><use href="#screw" x="96" y="565"/>
+  <use href="#screw" x="1104" y="115"/><use href="#screw" x="1104" y="565"/>
+
+  <!-- Cathode-ray display -->
+  <rect x="105" y="116" width="475" height="377" rx="57" fill="#11171f" stroke="#8492a0" stroke-width="2"/>
+  <rect x="109" y="120" width="467" height="369" rx="53" fill="url(#bevel)" stroke="#080c11" stroke-width="3"/>
+  <use href="#tube" fill="url(#glass)" stroke="#070b12" stroke-width="12"/>
+  <use href="#chat" filter="url(#blur)" opacity=".75"/>
+  <use href="#chat"/>
+  <use href="#tube" fill="url(#scan)"/>
+  <use href="#tube" fill="url(#reflection)" stroke="#a5c5da" stroke-opacity=".32" stroke-width="2"/>
+  <path d="M154 301Q154 197 174 182Q192 165 387 166" fill="none" stroke="#d0e4fa" stroke-width="4" opacity=".19"/>
+  <g transform="translate(145 521)">
+    <rect width="182" height="42" fill="url(#vents)"/>
+  </g>
+  <use href="#button" x="360" y="515"/><use href="#button" x="434" y="515"/><use href="#button" x="508" y="515"/>
+  <path d="M378 539L389 531V547ZM392 539L403 531V547ZM457 531H461V547H457ZM470 531H474V547H470Z" fill="#dfdfd9"/>
+  <path d="M532 529L551 539L532 549Z" fill="#a9d5ff"/>
+
+  <!-- Paper feed -->
+  <rect x="648" y="127" width="454" height="323" rx="21" fill="url(#bevel)" stroke="#727d89" stroke-width="2"/>
+  <rect x="656" y="135" width="438" height="303" rx="15" fill="url(#roller)" stroke="#0c1118" stroke-width="4"/>
+  <path d="M666 150V422M1084 150V422" stroke="#7c8795" stroke-width="4"/>
+  <path d="M655 206H1095M655 338H1095" stroke="#131922" stroke-width="4"/>
+  <rect x="658" y="373" width="434" height="62" rx="10" fill="url(#roller)" stroke="#080c12" stroke-width="3"/>
+  <path d="M686 419Q703 305 688 175Q681 97 693 34H1057Q1045 97 1052 175Q1067 305 1050 419Z" fill="#030711" filter="url(#blur)" transform="translate(11 7)"/>
+  <path d="M686 419Q703 305 688 175Q681 97 693 34H1057Q1045 97 1052 175Q1067 305 1050 419Z" fill="url(#paper)" stroke="#d5d4ca" stroke-width="2"/>
+  <path d="M717 418Q734 305 719 175Q712 97 724 35M1019 418Q1036 305 1021 175Q1014 97 1026 35" fill="none" stroke="#85847c" stroke-width="1.5" stroke-dasharray="4 5"/>
+  <g transform="translate(691 45)">
+    <rect width="26" height="364" fill="url(#holes)"/>
+    <rect width="26" height="364" fill="url(#holes)" transform="translate(332 0)"/>
+  </g>
+  <g fill="#202f3d" font-family="monospace">
+    <g transform="translate(760 88)" fill="none" stroke="#314962" stroke-width="2.6">
+      <circle r="19"/><ellipse rx="9" ry="19"/><path d="M-19 0H19M-16 -10H16M-16 10H16"/>
+    </g>
+    <text x="794" y="95" letter-spacing="3" font-size="19" font-weight="bold">BLOG POST</text>
+    <path d="M742 119H998" stroke="#58616a" stroke-width="2"/>
+    <text x="741" y="161" font-weight="bold" font-size="32" letter-spacing="-1">What worked</text>
+    <path d="M745 187H994M745 201H976M745 215H988M745 229H907" stroke="#646763" stroke-width="5"/>
+    <path d="M746 262H844M746 276H831M746 290H849M746 304H821M746 318H840M746 332H810M746 359H989M746 373H948M746 387H982" stroke="#646763" stroke-width="5"/>
+    <g fill="none" stroke="#3e607d">
+      <path d="M869 255H998V336H869Z" stroke-width="2"/>
+      <path d="M896 298H931V276H957M931 298V316H957" stroke-width="3"/>
+      <circle cx="892" cy="298" r="7" fill="#3e607d"/>
+      <circle cx="963" cy="276" r="7" stroke-width="3"/>
+      <circle cx="963" cy="316" r="13" fill="#3e607d"/>
+      <path d="M956 316L961 321L970 310" stroke="#f1eee3" stroke-width="3"/>
+    </g>
+  </g>
+  <rect x="657" y="408" width="437" height="34" rx="7" fill="url(#steel)" stroke="#11151b" stroke-width="3"/>
+  <rect x="664" y="415" width="422" height="21" rx="4" fill="url(#roller)"/>
+  <use href="#screw" x="685" y="425"/><use href="#screw" x="1065" y="425"/>
+
+  <!-- Publish key and indicator -->
+  <rect x="674" y="480" width="393" height="92" rx="14" fill="#12171f" stroke="#586675" stroke-width="2"/>
+  <circle cx="724" cy="525" r="19" fill="url(#steel)"/>
+  <circle cx="724" cy="525" r="15" fill="#090d15"/>
+  <circle cx="724" cy="525" r="12" fill="#75baff" filter="url(#blur)"/>
+  <circle cx="724" cy="525" r="9" fill="url(#blue)"/>
+  <rect x="764" y="490" width="290" height="73" rx="9" fill="#070a10"/>
+  <rect x="771" y="495" width="276" height="64" rx="8" fill="#466589"/>
+  <rect x="773" y="492" width="272" height="57" rx="7" fill="url(#blue)" stroke="#cdedff" stroke-width="2"/>
+  <text x="805" y="530" fill="#182d43" font-family="monospace" font-weight="bold" font-size="28" letter-spacing="4">PUBLISH</text>
+  <path d="M975 521H1010M995 507L1010 521L995 535" fill="none" stroke="#182d43" stroke-width="5" stroke-linejoin="round"/>
+</svg>
