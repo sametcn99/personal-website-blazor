@@ -109,6 +109,8 @@ public sealed class ActivityTests(WebApplicationFactory<Program> factory) : ICla
         public int Calls;
         public HttpStatusCode? Failure;
         public bool IncludeLists;
+        public string Life = "";
+        public HttpStatusCode? LifeFailure;
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
         {
@@ -135,6 +137,12 @@ public sealed class ActivityTests(WebApplicationFactory<Program> factory) : ICla
                 return Reply(new { sharedTree = new { children } });
             }
             Assert.Equal("/api/documents.info", request.RequestUri.AbsolutePath);
+            if (body.GetProperty("shareId").GetString() == ActivityService.LifeShare)
+            {
+                Assert.False(body.TryGetProperty("id", out _));
+                if (LifeFailure is { } status) return new HttpResponseMessage(status);
+                return Reply(new { document = new { text = Life } });
+            }
             var text = body.TryGetProperty("id", out var id) ? id.GetString() switch
             {
                 "films" => Film,
@@ -307,8 +315,8 @@ public sealed class ActivityTests(WebApplicationFactory<Program> factory) : ICla
                 Assert.Equal(3, items.Select(i => i.Element("guid")!.Value).Distinct().Count());
                 Assert.DoesNotContain("serializd-1", feed);
                 Assert.Empty(XDocument.Parse(await client.GetStringAsync("/rss/games.xml")).Descendants("item"));
-                Assert.Equal(7, handler.Calls);
-                Assert.Equal(4, path.GetFiles("*.json").Length);
+                Assert.Equal(8, handler.Calls);
+                Assert.Equal(5, path.GetFiles("*.json").Length);
             }
 
             await using var offline = Site(path.FullName, new PublicOutline { Failure = HttpStatusCode.ServiceUnavailable });
@@ -319,6 +327,125 @@ public sealed class ActivityTests(WebApplicationFactory<Program> factory) : ICla
             using var unavailable = revoked.CreateClient();
             Assert.Equal(HttpStatusCode.ServiceUnavailable, (await unavailable.GetAsync("/rss/films.xml")).StatusCode);
             Assert.Empty(path.GetFiles("*.json"));
+        }
+        finally { path.Delete(true); }
+    }
+
+    [Fact]
+    public void LifeNotesUseLocalDatesAndKeepStableLinksWhenEdited()
+    {
+        const string notes = """
+            Untagged introduction.
+
+            ## 2026-12-28
+
+            A & B
+
+            A second paragraph.
+
+            29.12.2026 08:15
+            Morning walk
+
+            ## 2026-12-29 20:00
+
+            Evening walk
+
+            ## 2026-02-30
+
+            Invalid date
+
+            ## 2026-12-30
+            """;
+        var entries = LifeUpdateParser.Parse(notes);
+        Assert.Equal(["Evening walk", "Morning walk", "A & B"], entries.Select(e => e.Title).ToArray());
+        Assert.Equal("A second paragraph.", entries.Last().Description);
+        Assert.Equal(new TimeOnly(8, 15), entries[1].LocalTime);
+        Assert.Equal("life-202612292000", entries[0].Id);
+        Assert.Equal("life-20261228", entries.Last().Id);
+        Assert.Equal(entries.First().Id, LifeUpdateParser.Parse(notes.Replace("Evening walk", "A night out")).First().Id);
+        Assert.Empty(LifeUpdateParser.Parse("\n\n"));
+        Assert.Empty(LifeUpdateParser.Parse("## 2026-12-29 25:30\n\nInvalid time"));
+        Assert.Empty(LifeUpdateParser.Parse("Not a dated note."));
+        var hardBreak = Assert.Single(LifeUpdateParser.Parse("29.12.2026<br>İlk not"));
+        Assert.Equal("İlk not", hardBreak.Title);
+    }
+
+    [Fact]
+    public async Task LifeAppearsInTheTimelineAndBothFeedsWithoutMediaLookups()
+    {
+        var path = Directory.CreateTempSubdirectory();
+        try
+        {
+            var handler = new PublicOutline { Life = """
+                ## 2026-12-29 09:30
+
+                First day & a new beginning.
+
+                A longer note with **emphasis** and [a label](https://example.com/unlisted).
+
+                <script>alert(42)</script>
+
+                ## 2026-12-28
+                A second update.
+                """ };
+            await using var app = Site(path.FullName, handler);
+            using var client = app.CreateClient();
+            var page = await client.GetStringAsync("/activity?category=life");
+            Assert.Contains("First day &amp; a new beginning.", page);
+            Assert.Contains("A longer note with emphasis and a label.", page);
+            Assert.Contains("09:30", page);
+            Assert.DoesNotContain("alert(42)", page);
+            Assert.DoesNotContain("example.com/unlisted", page);
+            Assert.DoesNotContain("Season 1", page);
+            Assert.Contains("/rss/life.xml", page);
+            Assert.Contains("First day &amp; a new beginning.", await client.GetStringAsync("/activity"));
+            Assert.Contains("/rss/life.xml", await client.GetStringAsync("/rss"));
+
+            var life = XDocument.Parse(await client.GetStringAsync("/rss/life.xml")).Descendants("item").ToArray();
+            Assert.Equal(2, life.Length);
+            Assert.Equal("First day & a new beginning.", life[0].Element("title")!.Value);
+            Assert.Contains("A longer note", life[0].Element("description")!.Value);
+            var link = new Uri(life[0].Element("link")!.Value);
+            Assert.Equal("?category=life", link.Query);
+            Assert.Contains($"id=\"{link.Fragment[1..]}\"", page);
+            var combined = XDocument.Parse(await client.GetStringAsync("/rss/activity.xml")).Descendants("item").ToArray();
+            Assert.Equal(5, combined.Length);
+            Assert.Equal(life[0].Element("guid")!.Value, combined[0].Element("guid")!.Value);
+            Assert.DoesNotContain("First day", await client.GetStringAsync("/rss/films.xml"));
+        }
+        finally { path.Delete(true); }
+    }
+
+    [Fact]
+    public async Task ClearingOrUnsharingLifeRemovesOldNotesWithoutBreakingTheDiaries()
+    {
+        var path = Directory.CreateTempSubdirectory();
+        try
+        {
+            foreach (var handler in new[] {
+                new PublicOutline { Life = "2026-12-29 — Test note" },
+                new PublicOutline(),
+                new PublicOutline { Life = "2026-12-29 — Test note" },
+                new PublicOutline { LifeFailure = HttpStatusCode.Forbidden }
+            })
+            {
+                await using var app = Site(path.FullName, handler);
+                using var client = app.CreateClient();
+                var body = await client.GetStringAsync("/activity?category=life");
+                Assert.Equal(handler.Life.Length > 0, body.Contains("Test note"));
+                var feed = await client.GetAsync("/rss/life.xml");
+                if (handler.LifeFailure != null)
+                {
+                    Assert.Equal(HttpStatusCode.ServiceUnavailable, feed.StatusCode);
+                    Assert.False(File.Exists(Path.Combine(path.FullName, ActivityService.LifeShare + ".json")));
+                }
+                else if (handler.Life.Length == 0)
+                {
+                    Assert.Empty(XDocument.Parse(await feed.Content.ReadAsStringAsync()).Descendants("item"));
+                    Assert.Contains("No life updates yet.", body);
+                }
+                Assert.Contains("Season 1", await client.GetStringAsync("/rss/activity.xml"));
+            }
         }
         finally { path.Delete(true); }
     }

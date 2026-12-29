@@ -10,7 +10,7 @@ namespace personal_website_blazor.Services;
 
 public sealed record DiaryEntry(string Id, DateOnly Date, string Category, string Action, string Title,
     string? Rating, string? Url, string Description, string? ImdbId = null, string? Director = null,
-    string? PlatformUrl = null)
+    string? PlatformUrl = null, TimeOnly? LocalTime = null)
 {
     // Url remains the original RSS destination, independent of the links shown in the UI.
     public IEnumerable<(string Label, string Href)> SourceLinks()

@@ -18,7 +18,7 @@ h1 { font-size: clamp(3rem, 6vw, 4.65rem); line-height: 1.04; margin: 0; letter-
 .views a[aria-current] { border-bottom-color: currentColor; }
 .views span { font: .75rem/1 var(--font-measure); }
 .tools { gap: 1rem; border-bottom: 1px solid var(--color-divider); }
-.filters { gap: clamp(1rem, 3vw, 2.35rem); }
+.filters { gap: clamp(.65rem, 2.4vw, 2rem); }
 button { background: none; color: var(--color-text-secondary); border: 0; padding: 0; cursor: pointer; }
 .filters button { display: inline-flex; align-items: center; gap: .5rem; height: 4rem; font-weight: 500; position: relative; }
 .filters button[aria-pressed=true], .filters button:hover { color: var(--color-navigation); }
@@ -48,9 +48,25 @@ aside h2 { margin-bottom: 1rem; }
 .announcer { position: absolute; clip-path: inset(50%); height: 1px; width: 1px; overflow: hidden; }
 .empty { padding: 2rem 0; }
 .empty button { display: block; margin-top: 1rem; text-decoration: underline; }
+.life-empty, .life-note { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 1.25rem; }
+.life-empty ::deep svg { width: 2rem; height: 2rem; margin: .1rem auto; color: var(--color-navigation); }
+.life-empty h2 { font-size: 1.25rem; }
+.life-empty p { margin: .35rem 0; color: var(--color-text-secondary); }
+.life-note { padding-block: 1.35rem; border-bottom: 1px solid var(--color-divider); scroll-margin-top: 5rem; }
+.life-note:target { background: var(--color-surface); }
+.life-note time { text-align: center; font: 1.15rem/1.4 var(--font-measure); color: var(--color-primary-strong); }
+.life-note time span { display: block; font-size: .73rem; color: var(--color-text-secondary); }
+.life-note small { display: flex; align-items: center; gap: .45rem; color: var(--color-navigation); font-size: .88rem; }
+.life-note small ::deep svg { width: 1rem; height: 1rem; }
+.life-note p { max-width: 62ch; margin: .55rem 0 0; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.65; }
+@media (max-width: 600px) {
+  .life-empty, .life-note { grid-template-columns: 1.8rem minmax(0, 1fr); gap: .75rem; }
+  .life-note time { font-size: 1rem; }
+  .life-note time span { font-size: .62rem; }
+}
 @media (max-width: 960px) {
   .columns { gap: 2rem; }
-  .filters { gap: 1rem; }
+  .filters { gap: .75rem; }
   .intro { padding-block: 1rem 2rem; }
 }
 @media (max-width: 800px) {
@@ -78,7 +94,13 @@ aside h2 { margin-bottom: 1rem; }
   .filters button { font-size: .87rem; }
 }
 @media (max-width: 400px) { .views span { display: none; } }
-@media (max-width: 380px) { .filters span { display: none; } }
+@media (max-width: 460px), (min-width: 801px) and (max-width: 900px) {
+  .filters span { display: none; }
+}
+@media (max-width: 350px) {
+  .filters { flex-wrap: wrap; }
+  .filters button { font-size: .8rem; }
+}
 @media print { .tools, .shortcuts, aside, .intro img { display: none; } .columns { display: block; } }
 
 .about, .about a, .how-toggle { display: flex; align-items: center; }

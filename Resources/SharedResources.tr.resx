@@ -269,7 +269,7 @@ Start at the entry page and follow a link that adds context to the question. The
 
   <data name="Diary_All" xml:space="preserve"><value>Tümü</value></data>
   <data name="Diary_Years" xml:space="preserve"><value>Tüm yıllar</value></data>
-  <data name="Diary_Search" xml:space="preserve"><value>Başlık ara</value></data>
+  <data name="Diary_Search" xml:space="preserve"><value>Başlık ve not ara</value></data>
   <data name="Diary_Filter" xml:space="preserve"><value>Kategoriye göre filtrele</value></data>
   <data name="Diary_Year" xml:space="preserve"><value>Yıla göre filtrele</value></data>
   <data name="Diary_Reset" xml:space="preserve"><value>Filtreleri temizle</value></data>
@@ -310,8 +310,12 @@ Start at the entry page and follow a link that adds context to the question. The
   <data name="Diary_activity" xml:space="preserve"><value>Etkinlikler</value></data>
   <data name="Diary_Now" xml:space="preserve"><value>Şu an</value></data>
   <data name="Diary_NowIntro" xml:space="preserve"><value>Şu sıralar üzerinde çalıştıklarım ve ilgimi çekenler.</value></data>
-  <data name="Diary_Intro" xml:space="preserve"><value>İzlediğim filmlerin, dizilerin ve oynadığım oyunların günlüğü.</value></data>
+  <data name="Diary_Intro" xml:space="preserve"><value>Hayatımdan notlar, izlediğim filmler ve diziler, oynadığım oyunlar.</value></data>
   <data name="Diary_Archives" xml:space="preserve"><value>Akışlar ve arşivler</value></data>
+  <data name="Diary_life" xml:space="preserve"><value>Hayat</value></data>
+  <data name="Diary_LifeUpdates" xml:space="preserve"><value>Hayatımdan notlar</value></data>
+  <data name="Diary_LifeEmpty" xml:space="preserve"><value>Henüz bir not paylaşmadım.</value></data>
+  <data name="Diary_LifeFeed" xml:space="preserve"><value>Hayat RSS akışı</value></data>
   <data name="Diary_films" xml:space="preserve"><value>Filmler</value></data>
   <data name="Diary_series" xml:space="preserve"><value>Diziler</value></data>
   <data name="Diary_games" xml:space="preserve"><value>Oyunlar</value></data>
@@ -324,7 +328,7 @@ Start at the entry page and follow a link that adds context to the question. The
   <data name="Diary_Unavailable" xml:space="preserve"><value>Güncel kayıtlara ulaşılamıyor. Lütfen biraz sonra tekrar dene.</value></data>
   <data name="Diary_Empty" xml:space="preserve"><value>Henüz tarihli kayıt yok.</value></data>
   <data name="Rss_Title" xml:space="preserve"><value>RSS akışı</value></data>
-  <data name="Rss_Intro" xml:space="preserve"><value>Yazılarımı ve projelerimi RSS veya JSON Feed ile takip edebilir, film, dizi ve oyun günlüklerime abone olabilirsin.</value></data>
+  <data name="Rss_Intro" xml:space="preserve"><value>Yazılarımı ve projelerimi RSS veya JSON Feed ile takip edebilir, hayatımdan notlara ve film, dizi, oyun günlüklerime abone olabilirsin.</value></data>
   <data name="Rss_Addresses" xml:space="preserve"><value>Akış adresleri</value></data>
   <data name="Rss_CopyAddress" xml:space="preserve"><value>{0} adresini kopyala</value></data>
   <data name="Rss_Copy" xml:space="preserve"><value>Kopyala</value></data>

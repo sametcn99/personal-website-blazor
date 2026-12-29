@@ -3,6 +3,7 @@
 @using personal_website_blazor.Services
 @inject IJSRuntime JS
 @inject ActivityService Activity
+@inject NavigationManager Navigation
 @inject ISocialLinkProvider Profiles
 @inject IStringLocalizer<SharedResources> L
 
@@ -11,6 +12,7 @@
     <link rel="canonical" href="@(ProfileUrls.SiteOrigin + "/activity")" />
     <meta name="description" content="@L["Diary_Intro"]" />
     <link rel="alternate" type="application/rss+xml" title="@L["Diary_activity"]" href="/rss/activity.xml" />
+    <link rel="alternate" type="application/rss+xml" title="@L["Diary_LifeUpdates"]" href="/rss/life.xml" />
 </HeadContent>
 
 <div class="page-container diary">
@@ -25,7 +27,9 @@
                 }
             </nav>
             <div class="about">
-                <a href="/rss/activity.xml"><AppIcon Name="rss" /> @L["Diary_Subscribe"]</a>
+                <a href="@(IsLife ? "/rss/life.xml" : "/rss/activity.xml")">
+                    <AppIcon Name="rss" /> @L[IsLife ? "Diary_LifeFeed" : "Diary_Subscribe"]
+                </a>
                 @if (HasNow && View == "timeline")
                 {
                     <button class="mobile-now" type="button" aria-controls="current" aria-expanded="@(_showNow ? "true" : "false")"
@@ -84,8 +88,8 @@
             <div class="filters" role="group" aria-label="@L["Diary_Filter"]">
                 @foreach (var category in Categories)
                 {
-                    <button type="button" aria-pressed="@(_category == category ? "true" : "false")"
-                            @onclick="() => _category = category">
+                    <button type="button" aria-pressed="@(Category == category ? "true" : "false")"
+                            @onclick="() => ChooseCategory(category)">
                         @L["Diary_" + category]
                         <span>@_entries.Count(e => category == "All" || e.Category == category)</span>
                     </button>
@@ -116,7 +120,17 @@
                 @if (matches.Length == 0)
                 {
                     <div class="empty">
-                        @if (_category == "games" && !_entries.Any(e => e.Category == "games"))
+                        @if (IsLife && !_entries.Any(e => e.Category == "life"))
+                        {
+                            <div class="life-empty">
+                                <AppIcon Name="book" />
+                                <div>
+                                    <h2>@L["Diary_LifeUpdates"]</h2>
+                                    <p>@L[_lifeAvailable ? "Diary_LifeEmpty" : "Diary_Unavailable"]</p>
+                                </div>
+                            </div>
+                        }
+                        else if (Category == "games" && !_entries.Any(e => e.Category == "games"))
                         {
                             <p>@L["Diary_GamesEmpty"]</p>
                             <a href="https://backloggd.com/u/sametc001/games/" target="_blank" rel="noopener noreferrer">@L["Lists_Open", "Backloggd"] ↗</a>
@@ -140,7 +154,33 @@
                         <ul>
                             @foreach (var entry in month)
                             {
-                                <DiaryRow Entry="entry" @key="entry.Id" />
+                                @if (entry.Category == "life")
+                                {
+                                    <li class="life-note" id="@("entry-" + entry.Id)" @key="entry.Id">
+                                        <time datetime="@entry.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">
+                                            @entry.Date.ToString("dd")
+                                            <span>@entry.Date.ToString("ddd", CultureInfo.CurrentUICulture)</span>
+                                        </time>
+                                        <div>
+                                            <small>
+                                                <AppIcon Name="book" /> @L["Diary_life"]
+                                                @if (entry.LocalTime is { } time)
+                                                {
+                                                    <span>· @time.ToString("HH:mm", CultureInfo.InvariantCulture)</span>
+                                                }
+                                            </small>
+                                            <p dir="auto">@entry.Title</p>
+                                            @if (entry.Description.Length > 0)
+                                            {
+                                                <p dir="auto">@entry.Description</p>
+                                            }
+                                        </div>
+                                    </li>
+                                }
+                                else
+                                {
+                                    <DiaryRow Entry="entry" @key="entry.Id" />
+                                }
                             }
                         </ul>
                     </section>
@@ -164,9 +204,12 @@
         <p>@L["Diary_DetailsSource"]</p>
     </div>;
 
-    private static readonly string[] Categories = ["All", "films", "series", "games"];
+    private static readonly string[] Categories = ["All", "films", "series", "games", "life"];
     private DiaryEntry[]? _entries;
-    private string _category = "All";
+    [SupplyParameterFromQuery(Name = "category")] private string? SelectedCategory { get; set; }
+    private string Category => Categories.Contains(SelectedCategory) ? SelectedCategory! : "All";
+    private bool IsLife => View == "timeline" && Category == "life";
+    private bool _lifeAvailable;
     private string _query = "";
     private int _year;
     private string? _now;
@@ -184,14 +227,23 @@
     private bool _showNow;
 
     private bool Matches(DiaryEntry entry) =>
-        (_category == "All" || entry.Category == _category) && (_year == 0 || entry.Date.Year == _year)
-        && entry.Title.Contains(_query.Trim(), StringComparison.OrdinalIgnoreCase);
+        (Category == "All" || entry.Category == Category) && (_year == 0 || entry.Date.Year == _year)
+        && (entry.Title.Contains(_query.Trim(), StringComparison.OrdinalIgnoreCase)
+            || entry.Category == "life" && entry.Description.Contains(_query.Trim(), StringComparison.OrdinalIgnoreCase));
 
-    private void Reset() => (_query, _year, _category) = ("", 0, "All");
+    private void ChooseCategory(string category) =>
+        Navigation.NavigateTo(category == "All" ? "/activity" : "/activity?category=" + category);
+
+    private void Reset()
+    {
+        (_query, _year) = ("", 0);
+        ChooseCategory("All");
+    }
 
     protected override async Task OnInitializedAsync()
     {
         _entries = await Activity.EntriesAsync();
+        _lifeAvailable = Activity.LifeAvailable;
         _now = await Activity.NowAsync();
         _lists = await Activity.ListsAsync();
     }

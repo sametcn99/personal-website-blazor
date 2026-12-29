@@ -19,6 +19,7 @@ public sealed class ActivityService(IHttpClientFactory clients, IConfiguration c
         new("series", "480b4b78-e8bd-4062-bc02-224b7e9797fb", "Viewing Diary"),
         new("games", "d24a7dc8-4812-4d4e-b2a2-21da6930ee20", "Playing Diary")
     ];
+    public const string LifeShare = "73b5679f-5443-45fe-9a3f-789201988c28";
     private const string NowShare = "5de96804-6c64-45f6-82e0-c95aca05e63a";
     private readonly string _directory = config["Activity:CachePath"]
         ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "sametcc.me", "activity");
@@ -28,12 +29,14 @@ public sealed class ActivityService(IHttpClientFactory clients, IConfiguration c
     private volatile Dictionary<string, ArchiveList[]> _lists = new();
     private volatile string? _now;
 
+    public bool LifeAvailable => _archives.ContainsKey("life");
+
     public async Task<DiaryEntry[]?> EntriesAsync(string category = "activity")
     {
         await EnsureStartedAsync();
         var snapshot = _archives;
         if (category != "activity") return snapshot.GetValueOrDefault(category);
-        if (snapshot.Count != Sources.Length) return null;
+        if (Sources.Any(source => !snapshot.ContainsKey(source.Category))) return null;
         return snapshot.Values.SelectMany(x => x).OrderByDescending(e => e.Date).ToArray();
     }
 
@@ -69,6 +72,7 @@ public sealed class ActivityService(IHttpClientFactory clients, IConfiguration c
             if (ReadCache<ArchiveList[]>(source.ShareId + "-lists") is { } lists)
                 initialLists[source.Category] = lists;
         }
+        if (ReadCache<DiaryEntry[]>(LifeShare) is { } life) initial["life"] = life;
         _archives = initial;
         _lists = initialLists;
         _now = ReadCache<string>(NowShare);
@@ -106,6 +110,10 @@ public sealed class ActivityService(IHttpClientFactory clients, IConfiguration c
                 }
                 if (lists != null) nextLists[source.Category] = lists;
             }
+            // Life is a single document, independent of the three collection trees.
+            var updates = await RefreshAsync(LifeShare, _archives.GetValueOrDefault("life"), async () =>
+                LifeUpdateParser.Parse(await DocumentAsync(client, LifeShare, null, token)), token);
+            if (updates != null) next["life"] = updates;
             _archives = next;
             _lists = nextLists;
             _now = await RefreshAsync(NowShare, _now, () => DocumentAsync(client, NowShare, null, token), token);
