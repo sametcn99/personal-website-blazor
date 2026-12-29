@@ -6,94 +6,82 @@
     var visiblePosts = FilteredPosts;
 }
 
-<div class="page-container content-list-page">
-    <div class="content-index-layout">
-        <aside class="content-index-sidebar">
-            <BackToHome />
-
-            <header class="content-index-header">
-                <h1>@Title</h1>
-                <p>@Description</p>
-                <div class="content-index-tally" aria-label="@string.Format(Localizer["List_EntriesAriaLabelFormat"], Posts.Count)">
-                    <strong>@Posts.Count.ToString("00")</strong>
-                    <span>@Localizer["List_RecordsLabel"]</span>
-                </div>
-            </header>
-
-            <div class="content-list-controls">
-                <ActiveTag Tag="@TagFilter" ClearUrl="/project" />
-                <div class="input-shell">
-                    <AppIcon Name="search" />
-                    <input class="input-native"
-                           @bind="_searchQuery"
-                           @bind:event="oninput"
-                           @bind:after="OnSearchChanged"
-                           placeholder="@string.Format(Localizer["List_SearchPlaceholderFormat"], Title.ToLowerInvariant())"
-                           data-umami-event='@UmamiEvent.Click("content-list-search", Title)' />
-                </div>
-                <div class="content-index-selects">
-                    <CustomSelect Value="@_sortBy" ValueChanged="value => _sortBy = value"
-                                  Options="@(new[] { new CustomSelectOption("date", Localizer["Sort_Date"]), new CustomSelectOption("title", Localizer["Sort_Title"]) })"
-                                  data-umami-event='@UmamiEvent.Click("content-list-sort-by", Title)' />
-                    <CustomSelect Value="@_sortOrder" ValueChanged="value => _sortOrder = value"
-                                  Options="@(new[] { new CustomSelectOption("desc", _sortBy == "date" ? Localizer["Sort_Newest"] : Localizer["Sort_ZtoA"]), new CustomSelectOption("asc", _sortBy == "date" ? Localizer["Sort_Oldest"] : Localizer["Sort_AtoZ"]) })"
-                                  data-umami-event='@UmamiEvent.Click("content-list-sort-order", Title)' />
-                </div>
-                @if (ShowProjectStatus)
-                {
-                    <div class="content-list-status-filter" role="group" aria-label="@Localizer["List_StatusFilterAriaLabel"]">
+<IllustratedIndex Title="@Title" Intro="@Description"
+                  Illustration="@Illustration" Count="Posts.Count">
+    <Filters>
+        <div class="content-list-controls">
+            <ActiveTag Tag="@TagFilter" ClearUrl="/project" />
+            <div class="input-shell">
+                <AppIcon Name="search" />
+                <input class="input-native"
+                       @bind="_searchQuery"
+                       @bind:event="oninput"
+                       @bind:after="OnSearchChanged"
+                       placeholder="@string.Format(Localizer["List_SearchPlaceholderFormat"], Title.ToLowerInvariant())"
+                       data-umami-event='@UmamiEvent.Click("content-list-search", Title)' />
+            </div>
+            <div class="content-index-selects">
+                <CustomSelect Value="@_sortBy" ValueChanged="value => _sortBy = value"
+                              Options="@(new[] { new CustomSelectOption("date", Localizer["Sort_Date"]), new CustomSelectOption("title", Localizer["Sort_Title"]) })"
+                              data-umami-event='@UmamiEvent.Click("content-list-sort-by", Title)' />
+                <CustomSelect Value="@_sortOrder" ValueChanged="value => _sortOrder = value"
+                              Options="@(new[] { new CustomSelectOption("desc", _sortBy == "date" ? Localizer["Sort_Newest"] : Localizer["Sort_ZtoA"]), new CustomSelectOption("asc", _sortBy == "date" ? Localizer["Sort_Oldest"] : Localizer["Sort_AtoZ"]) })"
+                              data-umami-event='@UmamiEvent.Click("content-list-sort-order", Title)' />
+            </div>
+            @if (ShowProjectStatus)
+            {
+                <div class="content-list-status-filter" role="group" aria-label="@Localizer["List_StatusFilterAriaLabel"]">
+                    <button type="button"
+                            class="pill @(_statusFilter is null ? "pill-active" : string.Empty)"
+                            @onclick='() => SetStatusFilter(null)'
+                            data-umami-event='@UmamiEvent.Click("content-list-status-filter", "all")'>
+                        @Localizer["List_StatusFilterAll"]
+                    </button>
+                    @foreach (var status in ProjectStatusValues)
+                    {
                         <button type="button"
-                                class="pill @(_statusFilter is null ? "pill-active" : string.Empty)"
-                                @onclick='() => SetStatusFilter(null)'
-                                data-umami-event='@UmamiEvent.Click("content-list-status-filter", "all")'>
-                            @Localizer["List_StatusFilterAll"]
+                                class="pill @(_statusFilter == status ? "pill-active" : string.Empty)"
+                                @onclick='() => SetStatusFilter(status)'
+                                data-umami-event='@UmamiEvent.Click("content-list-status-filter", status)'>
+                            @GetStatusLabel(status)
                         </button>
-                        @foreach (var status in ProjectStatusValues)
-                        {
-                            <button type="button"
-                                    class="pill @(_statusFilter == status ? "pill-active" : string.Empty)"
-                                    @onclick='() => SetStatusFilter(status)'
-                                    data-umami-event='@UmamiEvent.Click("content-list-status-filter", status)'>
-                                @GetStatusLabel(status)
-                            </button>
-                        }
-                    </div>
+                    }
+                </div>
+            }
+        </div>
+
+        @if ((!string.IsNullOrWhiteSpace(_searchQuery) || !string.IsNullOrWhiteSpace(TagFilter)) && !IsLoading)
+        {
+            <p class="text-caption text-muted content-list-result-row">
+                @string.Format(Localizer["List_ResultsFoundFormat"], visiblePosts.Count)
+            </p>
+        }
+    </Filters>
+    <Results>
+        @if (IsLoading)
+        {
+            <div class="content-index-loading">
+                @for (int i = 0; i < 5; i++)
+                {
+                    <div class="skeleton"></div>
                 }
             </div>
-
-            @if ((!string.IsNullOrWhiteSpace(_searchQuery) || !string.IsNullOrWhiteSpace(TagFilter)) && !IsLoading)
-            {
-                <p class="text-caption text-muted content-list-result-row">
-                    @string.Format(Localizer["List_ResultsFoundFormat"], visiblePosts.Count)
-                </p>
-            }
-        </aside>
-
-        <main class="content-index-main">
-            @if (IsLoading)
-            {
-                <div class="content-index-loading">
-                    @for (int i = 0; i < 5; i++)
-                    {
-                        <div class="skeleton"></div>
-                    }
-                </div>
-            }
-            else if (visiblePosts.Count == 0)
-            {
-                <div class="content-index-empty">
-                    <p>@(!string.IsNullOrWhiteSpace(_searchQuery) ? string.Format(Localizer["List_NoPostsFoundForFormat"], _searchQuery) : (string)Localizer["List_NoPostsFound"])</p>
-                    @if (!string.IsNullOrWhiteSpace(TagFilter))
-                    {
-                        <a class="content-tag" href="@ContentTags.ArchiveUrl(TagFilter)">
-                            @string.Format(Localizer["List_ViewAllTaggedFormat"], TagFilter)
-                        </a>
-                    }
-                </div>
-            }
-            else
-            {
-                <div class="content-index-list">
+        }
+        else if (visiblePosts.Count == 0)
+        {
+            <div class="content-index-empty">
+                <p>@(!string.IsNullOrWhiteSpace(_searchQuery) ? string.Format(Localizer["List_NoPostsFoundForFormat"], _searchQuery) : (string)Localizer["List_NoPostsFound"])</p>
+                @if (!string.IsNullOrWhiteSpace(TagFilter))
+                {
+                    <a class="content-tag" href="@ContentTags.ArchiveUrl(TagFilter)">
+                        @string.Format(Localizer["List_ViewAllTaggedFormat"], TagFilter)
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="content-index-list">
                 @for (var index = 0; index < visiblePosts.Count; index++)
                 {
                     var post = visiblePosts[index];
@@ -158,14 +146,14 @@
                         </article>
                     </div>
                 }
-                </div>
-            }
-        </main>
-    </div>
-</div>
+            </div>
+        }
+    </Results>
+</IllustratedIndex>
 
 @code {
     [Parameter] public string Title { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string Illustration { get; set; } = "";
     [Parameter] public string Description { get; set; } = string.Empty;
     [Parameter] public List<PostModel> Posts { get; set; } = new();
     [Parameter] public string UrlPrefix { get; set; } = "blog";

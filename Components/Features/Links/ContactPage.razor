@@ -18,9 +18,9 @@
 <div class="page-container contact-page">
     <BackToHome />
     <div class="contact-layout">
-        <header class="contact-intro">
-            <h1>@Localizer["Nav_WriteMe"]</h1>
-            <p>@Localizer["Contact_Intro"]</p>
+        <div>
+            <IllustratedIntro Title="@Localizer["Nav_WriteMe"]" Intro="@Localizer["Contact_Intro"]"
+                              Illustration="images/letter.svg" />
             <div class="contact-email">
                 <a href="@email.Link" data-umami-event="contact-email-click">
                     <AppIcon Name="mail" />
@@ -33,7 +33,7 @@
                 </button>
             </div>
             <div role="status" class="copy-status">@(_copyStatus is null ? "" : Localizer[_copyStatus].Value)</div>
-        </header>
+        </div>
 
         <div class="contact-options">
             @foreach (var group in SocialLinks.ContactLinks.Where(link => link != email).GroupBy(IsProject))

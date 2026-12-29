@@ -1,0 +1,45 @@
+li { border-bottom: 1px solid var(--color-divider); scroll-margin-top: 5rem; }
+li:target { background: var(--color-surface); }
+button {
+  display: grid;
+  grid-template-columns: 3rem 4.4rem minmax(0, 1fr) 1.25rem;
+  gap: 1.25rem;
+  align-items: center;
+  width: 100%;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  border: none;
+  padding: 1.1rem .6rem 1.1rem 0;
+}
+time { display: grid; text-align: center; font: 1.15rem/1.4 var(--font-measure); color: var(--color-primary-strong); }
+time span { font-size: .73rem; color: var(--color-text-secondary); }
+.cover { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 2/3; border-radius: 5px; background: var(--color-surface-muted); overflow: hidden; }
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cover ::deep svg { width: 1.5rem; height: 1.5rem; }
+.title { display: grid; gap: .42rem; overflow-wrap: anywhere; }
+small, .rating { display: flex; align-items: center; gap: .5rem; font-size: .9rem; line-height: 1.4; color: var(--color-text-secondary); }
+small ::deep svg { width: .9rem; height: .9rem; }
+strong { font-weight: 550; line-height: 1.24; font-size: 1.35rem; letter-spacing: -.018em; color: var(--color-primary-strong); }
+.rating { font: .73rem/1.5 var(--font-measure); gap: .8rem; }
+.stars { width: 5.6rem; height: 1rem; background: var(--color-divider-strong); mask: url("/images/diary-star.svg") left center/20% 100% repeat-x; }
+.stars span { display: block; height: 100%; background: #efc073; }
+button:hover strong, button[aria-expanded=true] strong, button:hover ::deep .expand { color: var(--color-navigation); }
+button[aria-expanded=true] ::deep .expand { transform: rotate(180deg); }
+.details { padding: 0 1.5rem 1.3rem 9.9rem; font-size: .96rem; overflow-wrap: anywhere; }
+.details p { margin-bottom: .55rem; }
+.details b { font-weight: 550; margin-right: .4rem; }
+.facts, .links { font-size: .88rem; color: var(--color-text-secondary); }
+.links { display: flex; flex-wrap: wrap; gap: .55rem 1.2rem; margin-top: 1rem; }
+.links a { color: var(--color-navigation); text-underline-offset: .2em; }
+@media(max-width: 600px) {
+  button { grid-template-columns: 1.8rem 3.5rem minmax(0,1fr) 1rem; padding-right: 0; gap: .75rem; }
+  strong { font-size: 1.08rem; }
+  small { font-size: .77rem; gap: .3rem; }
+  time { font-size: 1rem; }
+  time span { font-size: .62rem; }
+  .stars { width: 4.7rem; height: .85rem; }
+  .rating { gap: .4rem; }
+  .details { padding: 0 .4rem 1rem 2.55rem; }
+}

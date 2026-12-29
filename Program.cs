@@ -109,6 +109,22 @@ builder.Services.Configure<Microsoft.AspNetCore.SignalR.HubOptions>(options =>
     options.HandshakeTimeout = TimeSpan.FromSeconds(30);
 });
 
+builder.Services.AddHttpClient("OutlinePublic", client =>
+{
+    client.BaseAddress = new Uri("https://outline.sametcc.me/api/");
+    client.Timeout = TimeSpan.FromSeconds(8);
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("sametcc.me/1.0");
+    client.DefaultRequestHeaders.Add("X-API-Version", "2");
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { UseCookies = false, AllowAutoRedirect = false });
+builder.Services.AddHttpClient("PublicMedia", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(4);
+    client.MaxResponseContentBufferSize = 2 * 1024 * 1024;
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("sametcc.me/1.0");
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { UseCookies = false, AllowAutoRedirect = false });
+builder.Services.AddSingleton<MediaDetailsService>();
+builder.Services.AddSingleton<ActivityService>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<ActivityService>());
 builder.Services.AddSingleton<ContentService>();
 builder.Services.AddSingleton<IContentService>(sp => sp.GetRequiredService<ContentService>());
 builder.Services.AddScoped<IRssFeedService, RssFeedService>();

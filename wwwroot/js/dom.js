@@ -15,6 +15,32 @@ export const scrollIntoViewById = (elementId) => {
   document.getElementById(elementId)?.scrollIntoView({ block: "nearest" })
 }
 
+export const initDiaryHelp = (root) => {
+  const trigger = root.querySelector(".desktop-help")
+  const tip = root.querySelector('[role="tooltip"]')
+  const dialog = root.querySelector("dialog")
+
+  const show = () => {
+    if (tip.matches(":popover-open")) return
+    tip.showPopover({ source: trigger })
+    const rect = trigger.getBoundingClientRect()
+    const above = rect.bottom + tip.offsetHeight > innerHeight && rect.top >= tip.offsetHeight
+    tip.style.top = Math.max(0, above ? rect.top - tip.offsetHeight : rect.bottom) + "px"
+    tip.style.left = Math.max(12, Math.min(rect.left - 16, innerWidth - tip.offsetWidth - 12)) + "px"
+  }
+  trigger.onpointerenter = show
+  trigger.onfocus = show
+  trigger.onclick = show
+  trigger.onblur = () => tip.hidePopover()
+  root.onpointerleave = () => {
+    if (!trigger.matches(":focus-visible")) tip.hidePopover()
+  }
+  root.querySelector(".mobile-help").onclick = () => dialog.showModal()
+  dialog.onclick = (event) => {
+    if (event.target === dialog) dialog.close()
+  }
+}
+
 export const openArchiveSearch = () => {
   const dialog = document.getElementById("archive-search-dialog")
   if (!dialog) {

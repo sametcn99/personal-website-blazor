@@ -1,0 +1,32 @@
+@page "/now"
+@using personal_website_blazor.Services
+@inject ActivityService Activity
+@inject IStringLocalizer<SharedResources> L
+
+<PageTitle>@L["Diary_Now"] | @ProfileUrls.AuthorName</PageTitle>
+<HeadContent>
+    <link rel="canonical" href="@(ProfileUrls.SiteOrigin + "/now")" />
+    <meta name="description" content="@L["Diary_NowIntro"]" />
+</HeadContent>
+
+<IllustratedPage Title="@L["Diary_Now"]" Intro="@L["Diary_NowIntro"]" Illustration="images/notebook.svg">
+    @if (_html is null && !_lists.Any(l => l.Kind == ListKind.Current && l.Items.Length > 0))
+    {
+        <p role="status">@L["Diary_Unavailable"]</p>
+    }
+    else
+    {
+        <NowContent Html="@_html" Lists="_lists" />
+    }
+    <a href="/activity">@L["Diary_activity"] →</a>
+</IllustratedPage>
+
+@code {
+    private string? _html;
+    private ArchiveList[] _lists = [];
+    protected override async Task OnInitializedAsync()
+    {
+        _html = await Activity.NowAsync();
+        _lists = await Activity.ListsAsync();
+    }
+}

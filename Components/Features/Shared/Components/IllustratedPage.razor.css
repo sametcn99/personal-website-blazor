@@ -9,29 +9,6 @@
   margin-top: clamp(2rem, 4vw, 3.5rem);
 }
 
-h1 {
-  margin: 0;
-  font-size: clamp(3rem, 5.6vw, 4.5rem);
-  letter-spacing: -0.04em;
-  font-weight: 600;
-  line-height: 1.05;
-  text-wrap: balance;
-}
-
-header p {
-  max-width: 36ch;
-  margin: 1.1rem 0 0;
-  font-size: 1.08rem;
-  text-wrap: pretty;
-}
-
-header img {
-  display: block;
-  width: min(100%, 23rem);
-  height: auto;
-  margin-top: 1.75rem;
-}
-
 .page-sections ::deep section + section {
   margin-top: 2.25rem;
 }
@@ -107,28 +84,6 @@ header img {
   .page-columns {
     grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
-  }
-
-  header {
-    display: grid;
-    grid-template-columns: 1fr 30%;
-    align-items: center;
-  }
-
-  h1 {
-    font-size: clamp(2.2rem, 9vw, 3rem);
-  }
-
-  header img {
-    grid-area: 1 / 2;
-    margin: 0;
-  }
-
-  header p {
-    grid-column: 1 / -1;
-    margin-top: 0.6rem;
-    max-width: none;
-    font-size: 1rem;
   }
 
   .page-sections ::deep :where(.interactive-card) {

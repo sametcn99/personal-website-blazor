@@ -69,10 +69,14 @@
 </IllustratedPage>
 
 @code {
-    private static readonly (string Name, string Path, string Icon, string Event)[] Feeds =
+    private (string Name, string Path, string Icon, string Event)[] Feeds =>
     [
         ("RSS 2.0", "/rss.xml", "rss", "feed-open-rss-xml-click"),
-        ("JSON Feed", "/feed.json", "code", "feed-open-feed-json-click")
+        ("JSON Feed", "/feed.json", "code", "feed-open-feed-json-click"),
+        (Localizer["Diary_activity"], "/rss/activity.xml", "rss", "feed-open-activity"),
+        (Localizer["Diary_films"], "/rss/films.xml", "rss", "feed-open-films"),
+        (Localizer["Diary_series"], "/rss/series.xml", "rss", "feed-open-series"),
+        (Localizer["Diary_games"], "/rss/games.xml", "rss", "feed-open-games")
     ];
 
     private ContentMetadata[] _latest = [];

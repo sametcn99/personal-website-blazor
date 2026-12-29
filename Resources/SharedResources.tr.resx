@@ -267,8 +267,64 @@ Start at the entry page and follow a link that adds context to the question. The
   <data name="Links_External" xml:space="preserve"><value>Harici</value></data>
   <data name="Links_AliasesFormat" xml:space="preserve"><value>Takma adlar: {0}</value></data>
 
+  <data name="Diary_All" xml:space="preserve"><value>Tümü</value></data>
+  <data name="Diary_Years" xml:space="preserve"><value>Tüm yıllar</value></data>
+  <data name="Diary_Search" xml:space="preserve"><value>Başlık ara</value></data>
+  <data name="Diary_Filter" xml:space="preserve"><value>Kategoriye göre filtrele</value></data>
+  <data name="Diary_Year" xml:space="preserve"><value>Yıla göre filtrele</value></data>
+  <data name="Diary_Reset" xml:space="preserve"><value>Filtreleri temizle</value></data>
+  <data name="Diary_NoMatch" xml:space="preserve"><value>Bu filtrelere uygun kayıt bulunamadı.</value></data>
+  <data name="Diary_Count" xml:space="preserve"><value>{0} kayıt</value></data>
+  <data name="Diary_NowLink" xml:space="preserve"><value>Şu an sayfasına git</value></data>
+  <data name="Diary_GamesEmpty" xml:space="preserve"><value>Henüz tarihli oyun kaydı yok.</value></data>
+  <data name="Diary_Rating" xml:space="preserve"><value>5 üzerinden {0}</value></data>
+  <data name="Diary_Subscribe" xml:space="preserve"><value>RSS akışı</value></data>
+  <data name="Diary_Director" xml:space="preserve"><value>Yönetmen</value></data>
+  <data name="Diary_Cast" xml:space="preserve"><value>Oyuncular</value></data>
+  <data name="Diary_Studio" xml:space="preserve"><value>Stüdyo</value></data>
+  <data name="Diary_NoDetails" xml:space="preserve"><value>Ek bilgi bulunamadı</value></data>
+  <data name="Diary_Profiles" xml:space="preserve"><value>Profillerim</value></data>
+  <data name="Diary_How" xml:space="preserve"><value>Nasıl çalışıyor?</value></data>
+  <data name="Lists_Views" xml:space="preserve"><value>Aktivite görünümleri</value></data>
+  <data name="Lists_timeline" xml:space="preserve"><value>Günlük</value></data>
+  <data name="Lists_watchlists" xml:space="preserve"><value>Sıradakiler</value></data>
+  <data name="Lists_lists" xml:space="preserve"><value>Özel listeler</value></data>
+  <data name="Lists_Choose" xml:space="preserve"><value>Liste seç</value></data>
+  <data name="Lists_NoLists" xml:space="preserve"><value>Henüz herkese açık liste yok.</value></data>
+  <data name="Lists_Unavailable" xml:space="preserve"><value>Listelere şu anda ulaşılamıyor.</value></data>
+  <data name="Lists_Empty" xml:space="preserve"><value>Bu liste şimdilik boş.</value></data>
+  <data name="Lists_films" xml:space="preserve"><value>İzleyeceğim filmler</value></data>
+  <data name="Lists_series" xml:space="preserve"><value>İzleyeceğim diziler</value></data>
+  <data name="Lists_Backlog" xml:space="preserve"><value>Oynayacağım oyunlar</value></data>
+  <data name="Lists_Wishlist" xml:space="preserve"><value>İstek listem</value></data>
+  <data name="Lists_Search" xml:space="preserve"><value>Listede ara</value></data>
+  <data name="Lists_Open" xml:space="preserve"><value>{0} üzerinde aç</value></data>
+  <data name="Lists_More" xml:space="preserve"><value>Daha fazla göster</value></data>
+  <data name="Lists_Playing" xml:space="preserve"><value>Şu an oynadıklarım</value></data>
+  <data name="Lists_Watching" xml:space="preserve"><value>Şu an izlediklerim</value></data>
+  <data name="Diary_About" xml:space="preserve"><value>Site, Outline API üzerinden günlüklerimi ve listelerimi 15 dakikada bir kontrol ediyor. RSS akışına yalnızca tarihli günlük kayıtları giriyor.</value></data>
+  <data name="Diary_DetailsSource" xml:space="preserve"><value>Bir kaydı açarak ayrıntılara ve kaynak bağlantılarına ulaşabilirsin. Puanlar bana ait.</value></data>
+  <data name="Diary_Type_films" xml:space="preserve"><value>Film</value></data>
+  <data name="Diary_Type_series" xml:space="preserve"><value>Dizi</value></data>
+  <data name="Diary_Type_games" xml:space="preserve"><value>Oyun</value></data>
+  <data name="Diary_activity" xml:space="preserve"><value>Etkinlikler</value></data>
+  <data name="Diary_Now" xml:space="preserve"><value>Şu an</value></data>
+  <data name="Diary_NowIntro" xml:space="preserve"><value>Şu sıralar üzerinde çalıştıklarım ve ilgimi çekenler.</value></data>
+  <data name="Diary_Intro" xml:space="preserve"><value>İzlediğim filmlerin, dizilerin ve oynadığım oyunların günlüğü.</value></data>
+  <data name="Diary_Archives" xml:space="preserve"><value>Akışlar ve arşivler</value></data>
+  <data name="Diary_films" xml:space="preserve"><value>Filmler</value></data>
+  <data name="Diary_series" xml:space="preserve"><value>Diziler</value></data>
+  <data name="Diary_games" xml:space="preserve"><value>Oyunlar</value></data>
+  <data name="Diary_Watched" xml:space="preserve"><value>İzledim</value></data>
+  <data name="Diary_Rewatched" xml:space="preserve"><value>Tekrar izledim</value></data>
+  <data name="Diary_Started" xml:space="preserve"><value>Başladım</value></data>
+  <data name="Diary_Abandoned" xml:space="preserve"><value>Bıraktım</value></data>
+  <data name="Diary_Completed" xml:space="preserve"><value>Bitirdim</value></data>
+  <data name="Diary_Replayed" xml:space="preserve"><value>Tekrar oynadım</value></data>
+  <data name="Diary_Unavailable" xml:space="preserve"><value>Güncel kayıtlara ulaşılamıyor. Lütfen biraz sonra tekrar dene.</value></data>
+  <data name="Diary_Empty" xml:space="preserve"><value>Henüz tarihli kayıt yok.</value></data>
   <data name="Rss_Title" xml:space="preserve"><value>RSS akışı</value></data>
-  <data name="Rss_Intro" xml:space="preserve"><value>Yeni yazılarımı, kod notlarımı ve projelerimi akış okuyucundan takip edebilirsin. İki formatta da aynı içerikler var.</value></data>
+  <data name="Rss_Intro" xml:space="preserve"><value>Yazılarımı ve projelerimi RSS veya JSON Feed ile takip edebilir, film, dizi ve oyun günlüklerime abone olabilirsin.</value></data>
   <data name="Rss_Addresses" xml:space="preserve"><value>Akış adresleri</value></data>
   <data name="Rss_CopyAddress" xml:space="preserve"><value>{0} adresini kopyala</value></data>
   <data name="Rss_Copy" xml:space="preserve"><value>Kopyala</value></data>

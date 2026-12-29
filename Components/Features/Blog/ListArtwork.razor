@@ -1,0 +1,31 @@
+@using personal_website_blazor.Services
+@inject MediaDetailsService Media
+
+<span class="art @(Category == "games" ? "game" : null)">
+    <AppIcon Name="@(Category switch { "games" => "gamepad", "series" => "tv", _ => "film" })" />
+    @if (!_broken && Image is { } image)
+    {
+        <img src="@image" loading="lazy" referrerpolicy="no-referrer" alt="" @onerror="() => _broken = true" />
+    }
+</span>
+@if (ShowCredits && _game != null)
+{
+    <span class="credits">@string.Join(" · ", new[] { _game.Credits, _game.Genres }.Where(s => !string.IsNullOrWhiteSpace(s)))</span>
+}
+
+@code {
+    [Parameter, EditorRequired] public ListEntry Item { get; set; } = default!;
+    [Parameter, EditorRequired] public string Category { get; set; } = "";
+    [Parameter] public bool ShowCredits { get; set; }
+    private bool _broken;
+    private MediaDetails? _game;
+    private string? Image => Category == "games" ? _game?.Image : MediaDetailsService.PosterFor(Item.ImdbId);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || Category != "games") return;
+        var title = Item.Year == null ? Item.Title : $"{Item.Title} ({Item.Year})";
+        _game = await Media.GameAsync(title, Item.Url);
+        if (_game != null) StateHasChanged();
+    }
+}

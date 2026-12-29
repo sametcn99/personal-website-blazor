@@ -1,0 +1,33 @@
+@inject IStringLocalizer<SharedResources> Localizer
+
+<div class="page-container content-list-page">
+    <BackToHome />
+    <div class="content-index-layout">
+        <aside class="content-index-sidebar">
+            <IllustratedIntro Title="@Title" Intro="@Intro" Illustration="@Illustration" />
+            <div class="content-index-tools">
+                @if (Count is { } count)
+                {
+                    <div class="content-index-tally" aria-label="@string.Format(Localizer["List_EntriesAriaLabelFormat"], count)">
+                        <strong>@count.ToString("00")</strong>
+                        <span>@Localizer["List_RecordsLabel"]</span>
+                    </div>
+                }
+                @Filters
+            </div>
+        </aside>
+
+        <div class="content-index-main">
+            @Results
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public string Intro { get; set; } = "";
+    [Parameter, EditorRequired] public string Illustration { get; set; } = "";
+    [Parameter] public int? Count { get; set; }
+    [Parameter, EditorRequired] public RenderFragment Filters { get; set; } = default!;
+    [Parameter, EditorRequired] public RenderFragment Results { get; set; } = default!;
+}

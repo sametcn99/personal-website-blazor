@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="214" viewBox="0 0 520 214" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <pattern id="shade" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M-1 1 1-1M0 5 5 0M4 6 6 4" stroke="#8998a5" opacity=".54" stroke-width=".8"/></pattern>
+    <pattern id="speaker" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".8" fill="#b7c0c8"/></pattern>
+    <pattern id="scan" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 1H3" stroke="#18191d" opacity=".2"/></pattern>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#203856"/><stop offset=".72" stop-color="#98cdfa"/><stop offset="1" stop-color="#dfdccf"/></linearGradient>
+    <radialGradient id="aura"><stop stop-color="#708fbf" stop-opacity=".28"/><stop offset="1" stop-color="#57728f" stop-opacity="0"/></radialGradient>
+    <path id="screen" d="M202 69Q204 59 215 58Q264 54 311 58Q322 59 324 69Q330 105 324 132Q323 141 313 142Q258 146 214 142Q204 141 202 132Q197 103 202 69Z"/>
+    <clipPath id="glass"><use href="#screen"/></clipPath>
+    <path id="spark" d="M0-6Q0 0-5 0Q0 0 0 6Q0 0 5 0Q0 0 0-6Z" fill="#d0e6ff" stroke="#d0e6ff"/>
+    <g id="tree" fill="#182533"><path d="M0 0-3 12-1 11-6 20-3 19-9 30-5 29-12 41H12L5 29 9 30 3 19 6 20 1 11 3 12Z"/></g>
+    <g id="hole" stroke="#acb6c0" stroke-width="1.2"><circle cy="-30" r="10.5" fill="#18191d"/><path d="M-9-25A10 10 0 0 1 8-36" stroke="#6c7785" stroke-width="2.5"/></g>
+    <g id="dial"><circle r="9" fill="#18191d"/><circle r="6" fill="url(#shade)"/><path d="M-3 3 4-4" stroke="#d4d9d9" stroke-width="2"/></g>
+  </defs>
+  <ellipse cx="274" cy="110" rx="240" ry="109" fill="url(#aura)"/>
+  <g stroke="#75808f" stroke-width=".85">
+    <path d="M21 178H490M93 184H449M65 184H81M415 189H472M105 189H376M459 173H510M7 173H98M162 194H394"/>
+    <path d="M92 95h61m-72 4h28m313-32h49m-21 5h42M39 152h47m350-56h32M114 51h32m-9-4h21" opacity=".66"/>
+  </g>
+  <use href="#spark" x="113" y="70"/><use href="#spark" x="444" y="50"/><use href="#spark" x="482" y="121"/><use href="#spark" x="284" y="17"/>
+  <path d="M160 34h.1M74 117h.1M129 87h.1M98 40h.1M465 86h.1M405 19h.1M476 56h.1M304 26h.1M219 14h.1" stroke="#92bde6" stroke-width="2.7"/>
+  <!-- Television cabinet and rabbit ears -->
+  <g stroke="#aab4bf" stroke-width="1.45">
+    <path d="M306 40 249 6m64 34 66-33" stroke-width="2"/>
+    <circle cx="249" cy="6" r="2" fill="#d5e0eb"/><circle cx="379" cy="7" r="2" fill="#d5e0eb"/>
+    <path d="M290 40Q309 17 329 40" fill="#222730"/>
+    <path d="M180 47Q180 40 189 40L235 32H391Q399 32 400 41L404 146Q405 154 398 159L369 171H185Z" fill="#262d35"/>
+    <path d="M369 45 399 36 404 152 369 169Z" fill="url(#shade)"/>
+    <path d="M191 38H366L391 32M375 51l19-6M376 55l18-6M375 59l20-6M375 63l20-6M232 36H344"/>
+    <rect x="178" y="39" width="194" height="131" rx="10" fill="#303943" stroke="#ced6db" stroke-width="2"/>
+    <rect x="184" y="45" width="151" height="111" rx="10" fill="url(#shade)"/>
+    <rect x="190" y="49" width="141" height="103" rx="12" fill="#171f29" stroke="#6b7581"/>
+    <rect x="340" y="45" width="26" height="111" rx="4" fill="#212831"/>
+    <use href="#dial" x="353" y="60"/><use href="#dial" x="353" y="83"/>
+    <rect x="344" y="97" width="18" height="42" fill="url(#speaker)" stroke="none"/>
+    <path d="M344 145h9v5h-9zM357 145h5v5h-5zM191 162h59m29 0h80M194 171v6h21v-6m125 0v6h19v-6" fill="#20262f"/>
+    <path d="M257 162h14" stroke="#9acfff" stroke-width="2.5"/>
+  </g>
+  <g clip-path="url(#glass)">
+    <use href="#screen" fill="url(#sky)"/>
+    <circle cx="282" cy="87" r="17" fill="#f2ebcc"/>
+    <path d="M206 72h30m-16 4h36m37 9h32M257 91h20" stroke="#a9cfea" stroke-width="1"/>
+    <path d="m194 106 35-22 14 11 9-6 29 21 22-15 36 17v43H194" fill="#6282a4"/>
+    <path d="m191 103 24 3 14-7 35 17 14-6 14 1 29-19 25 15v40H190" fill="#365573"/>
+    <path d="m190 115 26-4 39 13 32-4 43-15v44H190" fill="#263d55"/>
+    <path d="M202 124h126v21H202z" fill="#6488a8"/>
+    <path d="M271 126h18m-31 3h43m-34 3h19m-27 2h22m-3 3h21m-69-7h19" stroke="#bed9e5"/>
+    <path d="m191 108 56 29 23 13h-80m145-44-37 32-28 12h65" fill="#182533"/>
+    <use href="#tree" transform="translate(212 84)"/><use href="#tree" transform="translate(223 102) scale(.72)"/>
+    <use href="#tree" transform="translate(236 114) scale(.48)"/><use href="#tree" transform="translate(316 91) scale(.9)"/>
+    <use href="#tree" transform="translate(305 109) scale(.61)"/><use href="#tree" transform="translate(322 77) scale(1.4)"/>
+    <use href="#screen" fill="url(#scan)"/>
+    <path d="M202 55h27l-26 80h-8m40-80h8l-34 100h-8" fill="white" opacity=".08"/>
+  </g>
+  <use href="#screen" stroke="#d4e3ed" stroke-width="1.5"/>
+  <!-- Metal film reel and loose leader -->
+  <g transform="translate(157 125) rotate(17)" stroke="#a4b0c1" stroke-width="1.5">
+    <circle cx="-8" cy="3" r="49" fill="#272d36"/><circle cx="-6" cy="2" r="48" fill="url(#shade)"/>
+    <circle r="50" fill="#313b47" stroke="#ced5da"/><circle r="46" fill="url(#shade)"/>
+    <circle r="43" fill="#303842"/><circle r="14" fill="#232831"/>
+    <use href="#hole"/><use href="#hole" transform="rotate(60)"/><use href="#hole" transform="rotate(120)"/>
+    <use href="#hole" transform="rotate(180)"/><use href="#hole" transform="rotate(240)"/><use href="#hole" transform="rotate(300)"/>
+    <circle r="10"/><circle r="4" fill="#18191d"/>
+  </g>
+  <g transform="rotate(-6 130 176)" stroke-linecap="butt">
+    <defs><path id="film" d="M23 149C67 143 50 174 102 173S157 157 186 168S186 200 253 194" fill="none"/></defs>
+    <use href="#film" stroke="#aab4c2" stroke-width="26"/>
+    <use href="#film" stroke="#242932" stroke-width="24"/><use href="#film" stroke="#c5d1d9" stroke-width="20" stroke-dasharray="3 5"/>
+    <use href="#film" stroke="#171d24" stroke-width="13"/><use href="#film" stroke="#62778e" stroke-width="12" stroke-dasharray="17 3"/>
+  </g>
+  <!-- Wired gamepad -->
+  <path d="M391 142C394 86 466 123 456 94S388 120 386 76" stroke="#8b9aa9" stroke-width="3"/>
+  <g transform="translate(331 138) rotate(-9)" stroke="#c6d2db" stroke-width="1.55">
+    <path id="pad" d="M17 5Q21-3 38 2L47 6H81L95 2Q109-1 115 9Q130 43 128 56Q123 73 110 65L90 47H42L21 65Q4 73 1 54Q4 25 17 5Z" fill="#303945"/>
+    <use href="#pad" transform="translate(0 -6)" fill="#394553"/>
+    <path d="M17 11H42M87 9h24M12 44l11-7m81 0 12 10" stroke="#657684"/>
+    <circle cx="31" cy="22" r="18" fill="#232934"/>
+    <path d="M27 9h8v9h9v8h-9v9h-8v-9h-9v-8h9Z" fill="#18191d"/>
+    <g fill="#7da8d7"><circle cx="99" cy="11" r="5"/><circle cx="110" cy="22" r="5"/></g>
+    <circle cx="88" cy="22" r="5" fill="#18191d"/><circle cx="99" cy="33" r="5" fill="#18191d"/>
+    <path d="m55 29 6-3m6 3 6-3" stroke-width="3.5"/>
+  </g>
+</svg>

@@ -1,0 +1,11 @@
+<header>
+    <h1>@Title</h1>
+    <p>@Intro</p>
+    <img src="@Assets[Illustration]" alt="" width="400" height="275" />
+</header>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public string Intro { get; set; } = "";
+    [Parameter, EditorRequired] public string Illustration { get; set; } = "";
+}

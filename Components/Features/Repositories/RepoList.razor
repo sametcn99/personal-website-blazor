@@ -9,11 +9,7 @@
     <link rel="canonical" href="https://sametcc.me/repo" />
 </HeadContent>
 
-@if (_repos.Count > 0 && GitHubService.RepositoriesAsOf is { } asOf)
-{
-    <p class="text-caption text-muted page-container">GitHub · @asOf.UtcDateTime.ToString("yyyy-MM-dd HH:mm") UTC</p>
-}
-<InteractiveRepoList Repos="_repos" IsLoading="_loading" Error="@_error" />
+<InteractiveRepoList Repos="_repos" AsOf="GitHubService.RepositoriesAsOf" IsLoading="_loading" Error="@_error" />
 
 @code {
     private bool _loading = true;

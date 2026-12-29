@@ -267,8 +267,64 @@ Start at the entry page and follow a link that adds context to the question. The
   <data name="Links_External" xml:space="preserve"><value>External</value></data>
   <data name="Links_AliasesFormat" xml:space="preserve"><value>Aliases: {0}</value></data>
 
+  <data name="Diary_All" xml:space="preserve"><value>All</value></data>
+  <data name="Diary_Years" xml:space="preserve"><value>All years</value></data>
+  <data name="Diary_Search" xml:space="preserve"><value>Search titles</value></data>
+  <data name="Diary_Filter" xml:space="preserve"><value>Filter by category</value></data>
+  <data name="Diary_Year" xml:space="preserve"><value>Filter by year</value></data>
+  <data name="Diary_Reset" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="Diary_NoMatch" xml:space="preserve"><value>No entries match these filters.</value></data>
+  <data name="Diary_Count" xml:space="preserve"><value>{0} entries</value></data>
+  <data name="Diary_NowLink" xml:space="preserve"><value>Open Now</value></data>
+  <data name="Diary_GamesEmpty" xml:space="preserve"><value>No dated game sessions yet.</value></data>
+  <data name="Diary_Rating" xml:space="preserve"><value>{0} out of 5</value></data>
+  <data name="Diary_Subscribe" xml:space="preserve"><value>RSS feed</value></data>
+  <data name="Diary_Director" xml:space="preserve"><value>Director</value></data>
+  <data name="Diary_Cast" xml:space="preserve"><value>Cast</value></data>
+  <data name="Diary_Studio" xml:space="preserve"><value>Studio</value></data>
+  <data name="Diary_NoDetails" xml:space="preserve"><value>Additional details unavailable</value></data>
+  <data name="Diary_Profiles" xml:space="preserve"><value>My profiles</value></data>
+  <data name="Diary_How" xml:space="preserve"><value>How it works</value></data>
+  <data name="Lists_Views" xml:space="preserve"><value>Activity views</value></data>
+  <data name="Lists_timeline" xml:space="preserve"><value>Timeline</value></data>
+  <data name="Lists_watchlists" xml:space="preserve"><value>Watchlists</value></data>
+  <data name="Lists_lists" xml:space="preserve"><value>Personal lists</value></data>
+  <data name="Lists_Choose" xml:space="preserve"><value>Choose a list</value></data>
+  <data name="Lists_NoLists" xml:space="preserve"><value>No public lists yet.</value></data>
+  <data name="Lists_Unavailable" xml:space="preserve"><value>Lists are temporarily unavailable.</value></data>
+  <data name="Lists_Empty" xml:space="preserve"><value>This list is empty for now.</value></data>
+  <data name="Lists_films" xml:space="preserve"><value>Film watchlist</value></data>
+  <data name="Lists_series" xml:space="preserve"><value>TV watchlist</value></data>
+  <data name="Lists_Backlog" xml:space="preserve"><value>Backlog</value></data>
+  <data name="Lists_Wishlist" xml:space="preserve"><value>Wishlist</value></data>
+  <data name="Lists_Search" xml:space="preserve"><value>Search this list</value></data>
+  <data name="Lists_Open" xml:space="preserve"><value>View on {0}</value></data>
+  <data name="Lists_More" xml:space="preserve"><value>Show more</value></data>
+  <data name="Lists_Playing" xml:space="preserve"><value>Currently playing</value></data>
+  <data name="Lists_Watching" xml:space="preserve"><value>Currently watching</value></data>
+  <data name="Diary_About" xml:space="preserve"><value>Every 15 minutes, the site checks my public diaries and lists through the Outline API. Only dated diary entries appear in the RSS feed.</value></data>
+  <data name="Diary_DetailsSource" xml:space="preserve"><value>Open an entry for more details and links to the original sources. All ratings are mine.</value></data>
+  <data name="Diary_Type_films" xml:space="preserve"><value>Film</value></data>
+  <data name="Diary_Type_series" xml:space="preserve"><value>TV series</value></data>
+  <data name="Diary_Type_games" xml:space="preserve"><value>Game</value></data>
+  <data name="Diary_activity" xml:space="preserve"><value>Activity</value></data>
+  <data name="Diary_Now" xml:space="preserve"><value>Now</value></data>
+  <data name="Diary_NowIntro" xml:space="preserve"><value>What I’m working on and what’s been holding my attention lately.</value></data>
+  <data name="Diary_Intro" xml:space="preserve"><value>A diary of the films and shows I watch and the games I play.</value></data>
+  <data name="Diary_Archives" xml:space="preserve"><value>Feeds and archives</value></data>
+  <data name="Diary_films" xml:space="preserve"><value>Films</value></data>
+  <data name="Diary_series" xml:space="preserve"><value>TV series</value></data>
+  <data name="Diary_games" xml:space="preserve"><value>Games</value></data>
+  <data name="Diary_Watched" xml:space="preserve"><value>Watched</value></data>
+  <data name="Diary_Rewatched" xml:space="preserve"><value>Rewatched</value></data>
+  <data name="Diary_Started" xml:space="preserve"><value>Started</value></data>
+  <data name="Diary_Abandoned" xml:space="preserve"><value>Abandoned</value></data>
+  <data name="Diary_Completed" xml:space="preserve"><value>Completed</value></data>
+  <data name="Diary_Replayed" xml:space="preserve"><value>Replayed</value></data>
+  <data name="Diary_Unavailable" xml:space="preserve"><value>The latest entries are unavailable. Please try again shortly.</value></data>
+  <data name="Diary_Empty" xml:space="preserve"><value>No dated entries yet.</value></data>
   <data name="Rss_Title" xml:space="preserve"><value>RSS feeds</value></data>
-  <data name="Rss_Intro" xml:space="preserve"><value>Get my latest articles, code snippets and projects in your feed reader. Both formats carry the same updates.</value></data>
+  <data name="Rss_Intro" xml:space="preserve"><value>Follow my writing and projects via RSS or JSON Feed, or subscribe to my film, TV and game diaries.</value></data>
   <data name="Rss_Addresses" xml:space="preserve"><value>Feed addresses</value></data>
   <data name="Rss_CopyAddress" xml:space="preserve"><value>Copy the {0} address</value></data>
   <data name="Rss_Copy" xml:space="preserve"><value>Copy</value></data>

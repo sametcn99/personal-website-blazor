@@ -31,6 +31,8 @@ public class SitemapService : ISitemapService
             ("blog", "weekly", "0.9"),
             ("project", "weekly", "0.8"),
             ("gist", "monthly", "0.7"),
+            ("activity", "daily", "0.6"),
+            ("now", "weekly", "0.5"),
             ("rss.xml", "monthly", "0.4"),
             ("support", "yearly", "0.3"),
             ("readme", "weekly", "0.5"),

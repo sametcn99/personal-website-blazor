@@ -1,75 +1,32 @@
 .content-list-page {
-  padding-block: clamp(1.75rem, 3.5vw, 2.75rem) clamp(3.5rem, 6vw, 5.5rem);
+  padding-block: 2rem clamp(3rem, 7vw, 6rem);
 }
 
 .content-index-layout {
   display: grid;
-  grid-template-columns: minmax(17.5rem, 19.5rem) minmax(0, 1fr);
-  gap: clamp(1.75rem, 4vw, 3rem);
-  align-items: start;
+  grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  margin-top: clamp(2rem, 4vw, 3.5rem);
 }
 
 .content-index-sidebar {
+  --illustration-width: clamp(15rem, 37vh, 21rem);
+  --illustration-gap: 1.25rem;
+}
+
+.content-index-tools {
   position: sticky;
   top: 5.25rem;
-  padding: 1.25rem;
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-}
-
-.content-index-sidebar .back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  margin-bottom: 1rem;
-  background: transparent;
-  color: var(--color-text-secondary);
-  font-size: 0.8rem;
-  font-weight: 500;
-  text-decoration: none;
-  transition: color 160ms ease;
-}
-
-.content-index-sidebar .back-link:hover,
-.content-index-sidebar .back-link:focus-visible {
-  background: transparent;
-  color: var(--color-primary-strong);
-}
-
-.content-index-header {
-  display: grid;
-  gap: 0.5rem;
-}
-
-.content-index-header h1 {
-  margin: 0;
-  color: var(--color-primary-strong);
-  font-size: clamp(1.65rem, 2.4vw, 2.15rem);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.08;
-}
-
-.content-index-header p {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: 0.88rem;
-  line-height: 1.55;
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--color-divider);
+  padding-top: 1rem;
 }
 
 .content-index-tally {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--color-divider);
-  margin-top: 0.5rem;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
 }
 
 .content-index-tally strong {
@@ -89,9 +46,6 @@
 .content-list-controls {
   display: grid;
   gap: 0.65rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--color-divider);
-  margin-top: 1rem;
 }
 
 .content-list-controls .input-shell .app-icon {
@@ -189,10 +143,8 @@
 .content-index-list {
   --card-highlight: var(--color-surface-soft);
   display: grid;
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  overflow: hidden;
+  border-block: 1px solid var(--color-divider);
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .content-list-card-link {
@@ -269,7 +221,7 @@
   grid-template-columns: 5.5rem minmax(0, 1fr) auto;
   gap: 1.15rem;
   align-items: start;
-  padding: 1.1rem 1.25rem;
+  padding: 1.2rem 0.65rem;
 }
 
 .content-list-card-no-art {
@@ -288,6 +240,7 @@
 
 .content-list-card-main {
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .content-list-title-row {
@@ -321,7 +274,7 @@
 .content-list-title-row h2 {
   margin: 0;
   color: var(--color-text-primary);
-  font-size: 1.05rem;
+  font-size: 1.1rem;
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.3;
@@ -401,18 +354,23 @@
   white-space: nowrap;
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 780px) {
+  .content-list-page {
+    padding-block: 1rem 2.5rem;
+  }
+
   .content-index-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
   }
 
-  .content-index-sidebar {
+  .content-index-tools {
     position: static;
+    margin-top: 1rem;
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 1023px) {
   .content-list-card {
     grid-template-columns: 4.75rem minmax(0, 1fr);
     gap: 0.85rem 1rem;
@@ -431,7 +389,7 @@
   }
 
   .content-list-card-no-art {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .content-list-card-no-art .content-list-card-date {
@@ -440,20 +398,19 @@
 }
 
 @media (max-width: 640px) {
-  .content-list-page {
-    padding-block: 1.35rem 3rem;
+  .content-list-title-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 0.35rem;
   }
 
-  .content-index-sidebar {
-    padding: 1.1rem;
-  }
-
-  .content-index-selects {
-    grid-template-columns: 1fr;
+  .content-list-status-pill {
+    grid-column: 2;
+    justify-self: start;
   }
 
   .content-list-card {
-    padding: 1rem;
+    padding: 1rem 0.25rem;
   }
 }
 
@@ -461,7 +418,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
-  margin-top: 0.85rem;
+  margin-top: 0.25rem;
 }
 
 .content-list-status-filter .pill {

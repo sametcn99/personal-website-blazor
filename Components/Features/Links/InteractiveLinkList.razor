@@ -14,88 +14,89 @@
     var groups = ordered.GroupBy(link => _sort == "category" ? link.Category : "").ToList();
 }
 
-<div class="page-container profiles">
-    <BackToHome />
+<div class="profiles">
+    <IllustratedIndex Title="@Localizer["Links_Heading"]" Intro="@Localizer["Page_Links_Description"]"
+                      Illustration="images/profiles.svg">
+        <Filters>
+            <div class="input-shell">
+                <AppIcon Name="search" />
+                <input type="search" class="input-native" @bind="_search" @bind:event="oninput"
+                       placeholder="@Localizer["Links_SearchPlaceholder"]"
+                       aria-label="@Localizer["Links_SearchPlaceholder"]"
+                       data-umami-event="links-search-input-click" />
+            </div>
 
-    <header class="profiles-header">
-        <h1>@Localizer["Links_Heading"]</h1>
-        <div class="input-shell">
-            <AppIcon Name="search" />
-            <input type="search" class="input-native" @bind="_search" @bind:event="oninput"
-                   placeholder="@Localizer["Links_SearchPlaceholder"]"
-                   aria-label="@Localizer["Links_SearchPlaceholder"]"
-                   data-umami-event="links-search-input-click" />
-        </div>
-    </header>
-
-    <div class="profiles-tools">
-        <div class="profiles-filters" role="group" aria-label="@Localizer["Links_AllCategories"]">
-            <button type="button" aria-pressed="@Pressed(null)" @onclick="() => _category = null"
-                    data-umami-event="links-category-select">
-                @Localizer["Links_All"] <span>@matches.Count</span>
-            </button>
-            @foreach (var category in _categories)
-            {
-                <button type="button" aria-pressed="@Pressed(category)" @onclick="() => _category = category"
-                        data-umami-event="links-category-select">
-                    @CategoryName(category) <span>@matches.Count(link => link.Category == category)</span>
-                </button>
-            }
-        </div>
-        <label class="profiles-sort">
-            <select aria-label="@Localizer["Links_Sort"]" @bind="_sort" data-umami-event="links-sort-select">
-                <option value="category">@Localizer["Links_ByCategory"]</option>
-                <option value="asc">@Localizer["Sort_AtoZ"]</option>
-                <option value="desc">@Localizer["Sort_ZtoA"]</option>
-            </select>
-            <AppIcon Name="chevron-down" />
-        </label>
-    </div>
-
-    @if (groups.Count == 0)
-    {
-        <div class="profiles-empty">
-            <p role="status">@string.Format(Localizer["Links_NoResultsFoundForFormat"], _search.Trim())</p>
-            <button type="button" class="button button-outline" @onclick="ResetFilters">@Localizer["Links_Reset"]</button>
-        </div>
-    }
-    else
-    {
-        <div class="profiles-directory @(groups.Count == 1 ? "single-group" : null)">
-            @foreach (var group in groups)
-            {
-                var groupCategory = group.Key == "" ? _category : group.Key;
-                <section>
-                    <h2>@CategoryName(groupCategory)</h2>
-                    @if (groupCategory == "Social Media")
+            <div class="profiles-tools">
+                <div class="profiles-filters" role="group" aria-label="@Localizer["Links_AllCategories"]">
+                    <button type="button" aria-pressed="@Pressed(null)" @onclick="() => _category = null"
+                            data-umami-event="links-category-select">
+                        @Localizer["Links_All"] <span>@matches.Count</span>
+                    </button>
+                    @foreach (var category in _categories)
                     {
-                        <p class="profiles-media-note" lang="en">@Localizer["Links_MediaNote"]</p>
+                        <button type="button" aria-pressed="@Pressed(category)" @onclick="() => _category = category"
+                                data-umami-event="links-category-select">
+                            @CategoryName(category) <span>@matches.Count(link => link.Category == category)</span>
+                        </button>
                     }
-                    <ul>
-                        @foreach (var link in group)
-                        {
-                            var path = $"/link/{link.Type[0]}";
-                            var name = Label(link);
-                            var copyLabel = string.Format(Localizer["Links_Copy"], name);
-                            <li @key="link">
-                                <a class="interactive-card" href="@path" data-umami-event='@UmamiEvent.Click("links-list", link.Label)'
-                                   title="@LinkTitle(link, path)">
-                                    <AppIcon Name="@Icon(link)" Class="profile-symbol" />
-                                    <span class="profile-name card-accent">@name</span>
-                                    <span class="profile-handle">@Handle(link)</span>
-                                    <span class="profile-arrow card-accent" aria-hidden="true">@(link.External ? "↗" : "→")</span>
-                                </a>
-                                <button type="button" class="copy-link" aria-label="@copyLabel"
-                                        title="@($"{copyLabel} · {path}")" @onclick="() => CopyAsync(path, name)">
-                                    <AppIcon Name="@(_copied == path ? "check" : "copy")" />
-                                </button>
-                            </li>
-                        }
-                    </ul>
-                </section>
+                </div>
+                <label class="profiles-sort">
+                    <select aria-label="@Localizer["Links_Sort"]" @bind="_sort" data-umami-event="links-sort-select">
+                        <option value="category">@Localizer["Links_ByCategory"]</option>
+                        <option value="asc">@Localizer["Sort_AtoZ"]</option>
+                        <option value="desc">@Localizer["Sort_ZtoA"]</option>
+                    </select>
+                    <AppIcon Name="chevron-down" />
+                </label>
+            </div>
+        </Filters>
+        <Results>
+            @if (groups.Count == 0)
+            {
+                <div class="profiles-empty">
+                    <p role="status">@string.Format(Localizer["Links_NoResultsFoundForFormat"], _search.Trim())</p>
+                    <button type="button" class="button button-outline" @onclick="ResetFilters">@Localizer["Links_Reset"]</button>
+                </div>
             }
-        </div>
-    }
+            else
+            {
+                <div class="profiles-directory">
+                    @foreach (var group in groups)
+                    {
+                        var groupCategory = group.Key == "" ? _category : group.Key;
+                        <section>
+                            <h2>@CategoryName(groupCategory)</h2>
+                            @if (groupCategory == "Social Media")
+                            {
+                                <p class="profiles-media-note" lang="en">@Localizer["Links_MediaNote"]</p>
+                            }
+                            <ul>
+                                @foreach (var link in group)
+                                {
+                                    var path = $"/link/{link.Type[0]}";
+                                    var name = Label(link);
+                                    var copyLabel = string.Format(Localizer["Links_Copy"], name);
+                                    <li @key="link">
+                                        <a class="interactive-card" href="@path" data-umami-event='@UmamiEvent.Click("links-list", link.Label)'
+                                           title="@LinkTitle(link, path)">
+                                            <AppIcon Name="@Icon(link)" Class="profile-symbol" />
+                                            <span class="profile-name card-accent">@name</span>
+                                            <span class="profile-handle">@Handle(link)</span>
+                                            <span class="profile-arrow card-accent" aria-hidden="true">@(link.External ? "↗" : "→")</span>
+                                        </a>
+                                        <button type="button" class="copy-link" aria-label="@copyLabel"
+                                                title="@($"{copyLabel} · {path}")" @onclick="() => CopyAsync(path, name)">
+                                            <AppIcon Name="@(_copied == path ? "check" : "copy")" />
+                                        </button>
+                                    </li>
+                                }
+                            </ul>
+                        </section>
+                    }
+                </div>
+            }
+        </Results>
+    </IllustratedIndex>
     <div role="status" class="profiles-notice">@_notice</div>
 </div>
 

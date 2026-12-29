@@ -1,0 +1,4 @@
+.now { overflow-wrap: anywhere; }
+.now ::deep p { line-height: 1.7; margin: 0 0 2rem; }
+.now ::deep p:first-child { color: var(--color-text-secondary); }
+.now ::deep img { max-width: 100%; }

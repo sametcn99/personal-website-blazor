@@ -1,11 +1,7 @@
 <div class="page-container illustrated-page">
     <BackToHome />
     <div class="page-columns">
-        <header>
-            <h1>@Title</h1>
-            <p>@Intro</p>
-            <img src="@Assets[Illustration]" alt="" width="400" height="275" />
-        </header>
+        <IllustratedIntro Title="@Title" Intro="@Intro" Illustration="@Illustration" />
         <div class="page-sections">
             @ChildContent
         </div>

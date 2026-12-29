@@ -1,0 +1,144 @@
+@using personal_website_blazor.Services
+@inject IStringLocalizer<SharedResources> L
+
+@if (_choices.Length == 0)
+{
+    <p class="notice" role="status">@L["Lists_Unavailable"]</p>
+}
+else
+{
+    var selected = _choices[_index];
+    var results = selected.Items.Where(Matches).ToArray();
+    var source = Source(selected);
+    <div class="library">
+        <nav aria-label="@L["Lists_Choose"]">
+            @foreach (var category in ActivityService.Sources)
+            {
+                var choices = _choices.Where(list => list.Category == category.Category).ToArray();
+                var platform = Platform(category.Category);
+                <section>
+                    <h2><AppIcon Name="@platform.ToLowerInvariant()" /> @platform</h2>
+                    @foreach (var list in choices)
+                    {
+                        <button type="button" aria-pressed="@(list == selected ? "true" : "false")"
+                                @onclick="() => Choose(Array.IndexOf(_choices, list))">
+                            @Name(list) <span>@list.Items.Length</span>
+                        </button>
+                    }
+                    @if (choices.Length == 0)
+                    {
+                        <small>@L[Personal ? "Lists_NoLists" : "Lists_Unavailable"]</small>
+                    }
+                </section>
+            }
+        </nav>
+        <div class="collection">
+            <select aria-label="@L["Lists_Choose"]" value="@_index" @onchange="e => Choose(int.Parse(e.Value!.ToString()!))">
+                @for (var i = 0; i < _choices.Length; i++)
+                {
+                    var list = _choices[i];
+                    <option value="@i">@Platform(list.Category) · @Name(list) (@list.Items.Length)</option>
+                }
+            </select>
+            <header>
+                <div>
+                    <h2>@Name(selected) <span>@selected.Items.Length</span></h2>
+                    @if (source != null)
+                    {
+                        <a class="source" href="@source" target="_blank" rel="noopener noreferrer">@L["Lists_Open", Platform(selected.Category)] ↗</a>
+                    }
+                </div>
+                @if (selected.Items.Length > 0)
+                {
+                    <label>
+                        <AppIcon Name="search" />
+                        <input type="search" placeholder="@L["Lists_Search"]" aria-label="@L["Lists_Search"]"
+                               @bind="_query" @bind:event="oninput" @bind:after="ResetLimit" />
+                    </label>
+                }
+            </header>
+            @if (results.Length == 0)
+            {
+                <p class="notice" role="status">@L[selected.Items.Length == 0 ? "Lists_Empty" : "Diary_NoMatch"]</p>
+                @if (_query.Length > 0)
+                {
+                    <button type="button" class="more" @onclick="() => Choose(_index)">@L["Diary_Reset"]</button>
+                }
+            }
+            else
+            {
+                <ol class="posters" aria-label="@Name(selected)">
+                    @foreach (var item in results.Take(_limit))
+                    {
+                        <li @key="item">
+                            <a href="@item.Url" target="_blank" rel="noopener noreferrer">
+                                <ListArtwork Item="item" Category="@selected.Category" />
+                                <strong>@item.Title</strong>
+                                <span class="meta">
+                                    @if (item.Rank is int rank) { <b>#@rank</b> }
+                                    @item.Year
+                                    @if (item.Rating is { } rating) { <em>★ @rating</em> }
+                                </span>
+                                @if (!string.IsNullOrEmpty(item.Info)) { <small>@item.Info</small> }
+                            </a>
+                        </li>
+                    }
+                </ol>
+                @if (_limit < results.Length)
+                {
+                    <button class="more" type="button" @onclick="() => _limit += PageSize">
+                        @L["Lists_More"] <span>@_limit / @results.Length</span>
+                    </button>
+                }
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public ArchiveList[] Lists { get; set; } = [];
+    [Parameter] public bool Personal { get; set; }
+
+    private const int PageSize = 15;
+    private ArchiveList[] _choices = [];
+    private int _index;
+    private int _limit = PageSize;
+    private string _query = "";
+
+    protected override void OnParametersSet()
+    {
+        _choices = Lists.Where(l => Personal ? l.Kind == ListKind.Personal
+            : l.Kind is ListKind.Watchlist or ListKind.Backlog or ListKind.Wishlist).ToArray();
+        if (_index >= _choices.Length) Choose(0);
+    }
+
+    private void Choose(int index)
+    {
+        _index = index;
+        _query = "";
+        ResetLimit();
+    }
+
+    private void ResetLimit() => _limit = PageSize;
+    private bool Matches(ListEntry item) => new[] { item.Title, item.Info, item.Year }
+        .Any(value => value?.Contains(_query.Trim(), StringComparison.OrdinalIgnoreCase) == true);
+
+    private string Name(ArchiveList list) => list.Kind == ListKind.Personal ? list.Name
+        : L["Lists_" + (list.Kind == ListKind.Watchlist ? list.Category : list.Kind.ToString())].Value;
+
+    private static string Platform(string category) => category switch
+    {
+        "films" => "Letterboxd",
+        "series" => "Serializd",
+        _ => "Backloggd"
+    };
+
+    private static string? Source(ArchiveList list) => list.Kind switch
+    {
+        ListKind.Watchlist when list.Category == "films" => "https://letterboxd.com/sametc001/watchlist/",
+        ListKind.Watchlist => "https://serializd.com/user/sametc001/watchlist",
+        ListKind.Backlog => "https://backloggd.com/u/sametc001/games/backlog/",
+        ListKind.Wishlist => "https://backloggd.com/u/sametc001/games/wishlist/",
+        _ => list.Url
+    };
+}

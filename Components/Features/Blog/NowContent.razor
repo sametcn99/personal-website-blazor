@@ -1,0 +1,119 @@
+@using HtmlAgilityPack
+@using personal_website_blazor.Services
+@inject IStringLocalizer<SharedResources> L
+
+<div class="now-content">
+    @foreach (var list in Lists.Where(l => l.Kind == ListKind.Current && l.Items.Length > 0))
+    {
+        var games = list.Category == "games";
+        <section>
+            <div class="section-title">
+                <h3>@L[games ? "Lists_Playing" : "Lists_Watching"]</h3>
+                <a href="@StatusUrl(list)" target="_blank" rel="noopener noreferrer">
+                    @(games ? "Backloggd" : "Serializd") ↗
+                </a>
+            </div>
+            @foreach (var item in list.Items)
+            {
+                var title = item.Year == null ? item.Title : $"{item.Title} ({item.Year})";
+                <a class="@(games ? "game" : "series")" @key="item" href="@item.Url" target="_blank" rel="noopener noreferrer"
+                   aria-label="@(title + (games ? " · IGDB" : " · IMDb"))">
+                    <ListArtwork Item="item" Category="@list.Category" ShowCredits="games" />
+                    <span>
+                        <strong>@item.Title</strong> <small>@item.Year</small>
+                        @if ((_comments.GetValueOrDefault(item.Url ?? "") ?? item.Info) is { } info)
+                        {
+                            <span class="progress">@info</span>
+                        }
+                    </span>
+                </a>
+            }
+        </section>
+    }
+    @if (_notes.Length > 0)
+    {
+        <div class="notes" lang="en">@((MarkupString)_notes)</div>
+    }
+</div>
+
+@code {
+    [Parameter] public string? Html { get; set; }
+    [Parameter, EditorRequired] public ArchiveList[] Lists { get; set; } = [];
+    private string _notes = "";
+    private readonly Dictionary<string, string> _comments = new();
+    private string? _previousHtml;
+    private ArchiveList[]? _previousLists;
+
+    protected override void OnParametersSet()
+    {
+        if (Html == _previousHtml && Lists == _previousLists) return;
+        (_previousHtml, _previousLists) = (Html, Lists);
+        _comments.Clear();
+        // Keep the public Now text as the fallback when a status table isn't available.
+        var doc = new HtmlDocument();
+        doc.LoadHtml(Html ?? "");
+        foreach (var list in Lists.Where(l => l.Kind == ListKind.Current))
+        {
+            var heading = list.Category == "series" ? "Currently watching" : "What I’m playing";
+            var start = doc.DocumentNode.Elements("h2").FirstOrDefault(h =>
+                HtmlEntity.DeEntitize(h.InnerText).Trim().Replace('’', '\'') == heading.Replace('’', '\''));
+            if (start == null) continue;
+            for (var node = start.NextSibling; node != null && node.Name != "h2";)
+            {
+                var next = node.NextSibling;
+                if (node.Name == "ul")
+                {
+                    foreach (var row in node.Elements("li").ToArray()) ReadStatus(row, list);
+                    if (!node.Elements("li").Any()) node.Remove();
+                }
+                else if (node.Name == "p") ReadStatus(node, list);
+                node = next;
+            }
+            start.Remove();
+        }
+        // Outline notes may also contain local links, fragments and email addresses.
+        var site = new Uri(ProfileUrls.SiteOrigin);
+        foreach (var anchor in doc.DocumentNode.Descendants("a"))
+        {
+            var href = HtmlEntity.DeEntitize(anchor.GetAttributeValue("href", ""));
+            if (!Uri.TryCreate(site, href, out var uri) || uri.Scheme is not ("http" or "https")
+                || uri.Host == site.Host) continue;
+
+            anchor.SetAttributeValue("target", "_blank");
+            anchor.SetAttributeValue("rel", "noopener noreferrer");
+        }
+        _notes = doc.DocumentNode.InnerHtml;
+    }
+
+    private static string StatusUrl(ArchiveList list) => list.Category == "games"
+        ? "https://backloggd.com/u/sametc001/games/playing/"
+        : "https://serializd.com/user/sametc001/currently_watching";
+
+    private void ReadStatus(HtmlNode row, ArchiveList list)
+    {
+        var link = row.Descendants("a").FirstOrDefault();
+        if (link == null) return;
+        var url = link.GetAttributeValue("href", "");
+        // The status header already links to the list. Keep any surrounding personal notes.
+        if (list.Items.Length > 0 && url.TrimEnd('/') == StatusUrl(list).TrimEnd('/')
+            && row.InnerHtml.Trim() == link.OuterHtml)
+        {
+            row.Remove();
+            return;
+        }
+
+        var host = list.Category == "games" ? "igdb.com" : "imdb.com";
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
+            (uri.Host != host && uri.Host != "www." + host)) return;
+
+        // Keep a personal note attached to its release, never to its position in the list.
+        var item = list.Items.FirstOrDefault(i => i.Url?.TrimEnd('/') == url.TrimEnd('/'));
+        if (item?.Url != null && (item.Info == null || list.Category == "games"))
+        {
+            link.Remove();
+            var note = HtmlEntity.DeEntitize(row.InnerText).Trim(' ', '·', '\n');
+            if (note.Length > 0) _comments[item.Url] = note;
+        }
+        row.Remove();
+    }
+}

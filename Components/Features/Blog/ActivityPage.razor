@@ -1,0 +1,207 @@
+@page "/activity"
+@using System.Globalization
+@using personal_website_blazor.Services
+@inject IJSRuntime JS
+@inject ActivityService Activity
+@inject ISocialLinkProvider Profiles
+@inject IStringLocalizer<SharedResources> L
+
+<PageTitle>@L["Diary_activity"] | @ProfileUrls.AuthorName</PageTitle>
+<HeadContent>
+    <link rel="canonical" href="@(ProfileUrls.SiteOrigin + "/activity")" />
+    <meta name="description" content="@L["Diary_Intro"]" />
+    <link rel="alternate" type="application/rss+xml" title="@L["Diary_activity"]" href="/rss/activity.xml" />
+</HeadContent>
+
+<div class="page-container diary">
+    <header class="intro">
+        <div>
+            <h1>@L["Diary_activity"]</h1>
+            <p>@L["Diary_Intro"]</p>
+            <nav class="shortcuts" aria-label="@L["Diary_Profiles"]">
+                @foreach (var profile in Profiles.Links.Where(p => p.Label is "Letterboxd" or "Serializd" or "Backloggd"))
+                {
+                    <a href="@profile.Link" target="_blank" rel="noopener noreferrer"><AppIcon Name="@profile.Label.ToLowerInvariant()" /> @profile.Label</a>
+                }
+            </nav>
+            <div class="about">
+                <a href="/rss/activity.xml"><AppIcon Name="rss" /> @L["Diary_Subscribe"]</a>
+                @if (HasNow && View == "timeline")
+                {
+                    <button class="mobile-now" type="button" aria-controls="current" aria-expanded="@(_showNow ? "true" : "false")"
+                            @onclick="() => _showNow = !_showNow">@L["Diary_Now"] <AppIcon Name="chevron-down" /></button>
+                }
+                <div class="how" @ref="_help">
+                    <button class="how-toggle desktop-help" type="button" aria-describedby="diary-tip">
+                        <AppIcon Name="info" /> @L["Diary_How"]
+                    </button>
+                    <div id="diary-tip" role="tooltip" popover="auto">
+                        @HelpText
+                    </div>
+                    <button class="how-toggle mobile-help" type="button" aria-haspopup="dialog" aria-controls="diary-how">
+                        <AppIcon Name="info" /> @L["Diary_How"]
+                    </button>
+                    <dialog id="diary-how" aria-labelledby="diary-how-title" closedby="any">
+                        <div class="how-panel">
+                            <header>
+                                <h2 id="diary-how-title">@L["Diary_How"]</h2>
+                                <form method="dialog">
+                                    <button class="icon-button" aria-label="@L["Nav_Close"]"><AppIcon Name="close" /></button>
+                                </form>
+                            </header>
+                            @HelpText
+                        </div>
+                    </dialog>
+                </div>
+            </div>
+        </div>
+        <img src="@Assets["images/diary.svg"]" width="520" height="214" alt="" />
+    </header>
+
+    <nav class="views" aria-label="@L["Lists_Views"]">
+        @foreach (var view in new[] { "timeline", "watchlists", "lists" })
+        {
+            <a href="@(view == "timeline" ? "/activity" : "/activity?view=" + view)"
+               aria-current="@(View == view ? "page" : null)">
+                @L["Lists_" + view]
+                <span>@Count(view)</span>
+            </a>
+        }
+    </nav>
+
+    @if (View != "timeline")
+    {
+        <ActivityLists @key="View" Lists="_lists" Personal="@(View == "lists")" />
+    }
+    else if (_entries is null)
+    {
+        <p role="status">@L["Diary_Unavailable"]</p>
+    }
+    else
+    {
+        var matches = _entries.Where(Matches).ToArray();
+        <div class="tools">
+            <div class="filters" role="group" aria-label="@L["Diary_Filter"]">
+                @foreach (var category in Categories)
+                {
+                    <button type="button" aria-pressed="@(_category == category ? "true" : "false")"
+                            @onclick="() => _category = category">
+                        @L["Diary_" + category]
+                        <span>@_entries.Count(e => category == "All" || e.Category == category)</span>
+                    </button>
+                }
+            </div>
+            <div class="fields">
+                <label>
+                    <AppIcon Name="search" />
+                    <input type="search" placeholder="@L["Diary_Search"]" aria-label="@L["Diary_Search"]"
+                           @bind="_query" @bind:event="oninput" />
+                </label>
+                <label>
+                    <select @bind="_year" aria-label="@L["Diary_Year"]">
+                        <option value="0">@L["Diary_Years"]</option>
+                        @foreach (var year in _entries.Select(e => e.Date.Year).Distinct())
+                        {
+                            <option value="@year">@year</option>
+                        }
+                    </select>
+                    <AppIcon Name="chevron-down" />
+                </label>
+            </div>
+        </div>
+
+        <div class="columns">
+            <div class="timeline">
+                <span class="announcer" role="status">@L["Diary_Count", matches.Length]</span>
+                @if (matches.Length == 0)
+                {
+                    <div class="empty">
+                        @if (_category == "games" && !_entries.Any(e => e.Category == "games"))
+                        {
+                            <p>@L["Diary_GamesEmpty"]</p>
+                            <a href="https://backloggd.com/u/sametc001/games/" target="_blank" rel="noopener noreferrer">@L["Lists_Open", "Backloggd"] ↗</a>
+                        }
+                        else
+                        {
+                            <p>@L[_entries.Length == 0 ? "Diary_Empty" : "Diary_NoMatch"]</p>
+                        }
+                        @if (_entries.Length > 0)
+                        {
+                            <button type="button" @onclick="Reset">@L["Diary_Reset"]</button>
+                        }
+                    </div>
+                }
+                @foreach (var month in matches.GroupBy(e => (e.Date.Year, e.Date.Month)))
+                {
+                    <section class="month" @key="month.Key">
+                        <h2>@month.First().Date.ToString("MMMM yyyy", CultureInfo.CurrentUICulture)
+                            <small>@month.Count()</small>
+                        </h2>
+                        <ul>
+                            @foreach (var entry in month)
+                            {
+                                <DiaryRow Entry="entry" @key="entry.Id" />
+                            }
+                        </ul>
+                    </section>
+                }
+            </div>
+            @if (HasNow)
+            {
+                <aside class="@(_showNow ? "visible" : null)" aria-labelledby="now-title" id="current">
+                    <h2 id="now-title"><a href="/now" aria-label="@L["Diary_NowLink"]">@L["Diary_Now"] <span aria-hidden="true">→</span></a></h2>
+                    <NowContent Html="@_now" Lists="_lists" />
+                </aside>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private ElementReference _help;
+    private RenderFragment HelpText => @<div class="how-copy">
+        <p>@L["Diary_About"]</p>
+        <p>@L["Diary_DetailsSource"]</p>
+    </div>;
+
+    private static readonly string[] Categories = ["All", "films", "series", "games"];
+    private DiaryEntry[]? _entries;
+    private string _category = "All";
+    private string _query = "";
+    private int _year;
+    private string? _now;
+    [SupplyParameterFromQuery(Name = "view")] public string? SelectedView { get; set; }
+    private string View => SelectedView is "watchlists" or "lists" ? SelectedView : "timeline";
+    private ArchiveList[] _lists = [];
+    private bool HasNow => _now != null || _lists.Any(l => l.Kind == ListKind.Current && l.Items.Length > 0);
+    private int? Count(string view) => view switch
+    {
+        "timeline" => _entries?.Length,
+        "lists" => _lists.Count(l => l.Kind == ListKind.Personal),
+        _ => _lists.Where(l => l.Kind is ListKind.Watchlist or ListKind.Backlog or ListKind.Wishlist)
+            .Sum(l => l.Items.Length)
+    };
+    private bool _showNow;
+
+    private bool Matches(DiaryEntry entry) =>
+        (_category == "All" || entry.Category == _category) && (_year == 0 || entry.Date.Year == _year)
+        && entry.Title.Contains(_query.Trim(), StringComparison.OrdinalIgnoreCase);
+
+    private void Reset() => (_query, _year, _category) = ("", 0, "All");
+
+    protected override async Task OnInitializedAsync()
+    {
+        _entries = await Activity.EntriesAsync();
+        _now = await Activity.NowAsync();
+        _lists = await Activity.ListsAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await using var dom = await JS.InvokeAsync<IJSObjectReference>("import", $"/{Assets["dist/js/dom.min.js"].TrimStart('/')}");
+            await dom.InvokeVoidAsync("initDiaryHelp", _help);
+        }
+    }
+}
