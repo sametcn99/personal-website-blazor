@@ -315,7 +315,6 @@ Start at the entry page and follow a link that adds context to the question. The
   <data name="Diary_life" xml:space="preserve"><value>Life</value></data>
   <data name="Diary_LifeUpdates" xml:space="preserve"><value>Life updates</value></data>
   <data name="Diary_LifeEmpty" xml:space="preserve"><value>No life updates yet.</value></data>
-  <data name="Diary_LifeFeed" xml:space="preserve"><value>Life RSS</value></data>
   <data name="Diary_films" xml:space="preserve"><value>Films</value></data>
   <data name="Diary_series" xml:space="preserve"><value>TV series</value></data>
   <data name="Diary_games" xml:space="preserve"><value>Games</value></data>

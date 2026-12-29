@@ -315,7 +315,6 @@ Start at the entry page and follow a link that adds context to the question. The
   <data name="Diary_life" xml:space="preserve"><value>Hayat</value></data>
   <data name="Diary_LifeUpdates" xml:space="preserve"><value>Hayatımdan notlar</value></data>
   <data name="Diary_LifeEmpty" xml:space="preserve"><value>Henüz bir not paylaşmadım.</value></data>
-  <data name="Diary_LifeFeed" xml:space="preserve"><value>Hayat RSS akışı</value></data>
   <data name="Diary_films" xml:space="preserve"><value>Filmler</value></data>
   <data name="Diary_series" xml:space="preserve"><value>Diziler</value></data>
   <data name="Diary_games" xml:space="preserve"><value>Oyunlar</value></data>

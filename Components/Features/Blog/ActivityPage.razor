@@ -27,8 +27,8 @@
                 }
             </nav>
             <div class="about">
-                <a href="@(IsLife ? "/rss/life.xml" : "/rss/activity.xml")">
-                    <AppIcon Name="rss" /> @L[IsLife ? "Diary_LifeFeed" : "Diary_Subscribe"]
+                <a href="/rss">
+                    <AppIcon Name="rss" /> @L["Diary_Subscribe"]
                 </a>
                 @if (HasNow && View == "timeline")
                 {

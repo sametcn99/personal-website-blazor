@@ -211,6 +211,7 @@ public sealed class ActivityTests(WebApplicationFactory<Program> factory) : ICla
 
     [Theory]
     [InlineData("/activity", "https://serializd.com/user/sametc001/")]
+    [InlineData("/activity?category=life", "https://serializd.com/user/sametc001/")]
     [InlineData("/activity?view=watchlists", "https://www.igdb.com/games/upcoming-game/")]
     [InlineData("/activity?view=lists", "https://www.imdb.com/title/tt1234568/")]
     [InlineData("/now", "https://letterboxd.com/film/example/")]
@@ -227,6 +228,8 @@ public sealed class ActivityTests(WebApplicationFactory<Program> factory) : ICla
             Assert.Contains(links, link => link.Attributes["href"].Value == expected);
             if (route == "/now")
                 Assert.Contains(links, link => link.Attributes["href"].Value == "https://sametcc.me/");
+            else
+                Assert.NotNull(doc.DocumentNode.SelectSingleNode("//header[@class='intro']//a[@href='/rss']"));
             foreach (var link in links)
             {
                 var href = link.Attributes["href"].Value;
