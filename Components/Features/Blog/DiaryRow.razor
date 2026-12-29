@@ -3,8 +3,9 @@
 @inject IStringLocalizer<SharedResources> L
 @inject MediaDetailsService Media
 
-<li id="@("entry-" + Entry.Id)">
-    <button type="button" aria-expanded="@(_open ? "true" : "false")" @onclick="ToggleAsync">
+<li class="@(_open ? "open" : null)" id="@("entry-" + Entry.Id)">
+    <button type="button" aria-expanded="@(_open ? "true" : "false")"
+            aria-controls="@("details-" + Entry.Id)" @onclick="ToggleAsync">
         <time datetime="@Entry.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">
             @Entry.Date.ToString("dd")
             <span>@Entry.Date.ToString("ddd", CultureInfo.CurrentUICulture)</span>
@@ -18,7 +19,15 @@
         </span>
         <span class="title">
             <small><AppIcon Name="@Icon" /> @L["Diary_Type_" + Entry.Category] · @L["Diary_" + Entry.Action]</small>
-            <strong>@Entry.Title</strong>
+            @if (Entry.Category == "series" && Entry.Title.Split(" · ", 2) is [var title, var episode])
+            {
+                <strong>@title</strong>
+                <span class="episode">@episode</span>
+            }
+            else
+            {
+                <strong>@Entry.Title</strong>
+            }
             @if (decimal.TryParse(Entry.Rating, CultureInfo.InvariantCulture, out var score))
             {
                 <span class="rating" role="img" aria-label="@L["Diary_Rating", score]">
@@ -27,48 +36,69 @@
                 </span>
             }
         </span>
-        <AppIcon Name="chevron-down" Class="expand" />
+        <span class="expand"><AppIcon Name="chevron-down" /></span>
     </button>
-    @if (_open)
-    {
-        <div class="details">
-            @if (_loading)
+    <div class="panel" id="@("details-" + Entry.Id)" inert="@(!_open)">
+        <div class="clip">
+            @if (_visited)
             {
-                <p role="status">@L["Loading_Page"]</p>
+                <div class="details">
+                    <div class="links">
+                        @foreach (var source in Entry.SourceLinks())
+                        {
+                            <a href="@source.Href" target="_blank" rel="noopener noreferrer">
+                                @source.Label <AppIcon Name="external-link" />
+                            </a>
+                        }
+                    </div>
+                    @if (Entry.Description.Length > 0)
+                    {
+                        <p lang="en">@Entry.Description</p>
+                    }
+                    @if (Entry.Director is { Length: > 0 } director)
+                    {
+                        <p class="credit"><b>@L["Diary_Director"]</b> @director</p>
+                    }
+                    <div class="metadata" aria-busy="@(_loading ? "true" : "false")" aria-live="polite">
+                        @if (_loading)
+                        {
+                            <div class="placeholder" aria-hidden="true">
+                                @if (Entry.Description.Length == 0 && Entry.Category != "games")
+                                {
+                                    <span></span><span></span><span></span>
+                                }
+                                <span></span><span></span>
+                            </div>
+                        }
+                        else if (_details is { } info)
+                        {
+                            @if (Entry.Description.Length == 0 && info.Summary is { Length: > 0 } summary)
+                            {
+                                <p lang="en">@summary</p>
+                            }
+                            @if (info.Duration is { Length: > 0 } || info.Genres is { Length: > 0 })
+                            {
+                                <p class="facts">@string.Join(" · ", new[] { info.Duration, info.Genres }.Where(s => !string.IsNullOrEmpty(s)))</p>
+                            }
+                            @if (info.Credits is { Length: > 0 } credits)
+                            {
+                                <p class="credit"><b>@L[Entry.Category == "games" ? "Diary_Studio" : "Diary_Cast"]</b> @credits</p>
+                            }
+                        }
+                        else
+                        {
+                            <p class="facts">@L["Diary_NoDetails"]</p>
+                        }
+                    </div>
+                </div>
             }
-            @if (_details is not null)
-            {
-                <p class="facts">@string.Join(" · ", new[] { _details.Duration, _details.Genres }.Where(s => !string.IsNullOrEmpty(s)))</p>
-            }
-            @if ((Entry.Description.Length > 0 ? Entry.Description : _details?.Summary) is { Length: > 0 } summary)
-            {
-                <p lang="en">@summary</p>
-            }
-            @if (Entry.Director is { Length: > 0 } director)
-            {
-                <p><b>@L["Diary_Director"]</b> @director</p>
-            }
-            @if (_details?.Credits is { Length: > 0 } credits)
-            {
-                <p><b>@L[Entry.Category == "games" ? "Diary_Studio" : "Diary_Cast"]</b> @credits</p>
-            }
-            <div class="links">
-                @foreach (var source in Entry.SourceLinks())
-                {
-                    <a href="@source.Href" target="_blank" rel="noopener noreferrer">@source.Label ↗</a>
-                }
-                @if (_details == null && !_loading)
-                {
-                    <span>@L["Diary_NoDetails"]</span>
-                }
-            </div>
         </div>
-    }
+    </div>
 </li>
 
 @code {
     [Parameter, EditorRequired] public DiaryEntry Entry { get; set; } = default!;
-    private bool _open, _broken, _loading;
+    private bool _open, _broken, _loading, _visited;
     private MediaDetails? _details;
     private string Icon => Entry.Category switch { "series" => "tv", "games" => "gamepad", _ => "film" };
 
@@ -76,6 +106,8 @@
     {
         _open = !_open;
         if (!_open || _loading || _details != null) return;
+        // Keep the panel mounted after the first visit so it can animate closed.
+        _visited = true;
         _loading = true;
         try { _details = await Media.LookupAsync(Entry); }
         finally { _loading = false; }
