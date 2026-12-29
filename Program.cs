@@ -122,6 +122,7 @@ builder.Services.AddHttpClient("PublicMedia", client =>
     client.MaxResponseContentBufferSize = 2 * 1024 * 1024;
     client.DefaultRequestHeaders.UserAgent.ParseAdd("sametcc.me/1.0");
 }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { UseCookies = false, AllowAutoRedirect = false });
+builder.Services.AddSingleton<MediaDetailsCache>();
 builder.Services.AddSingleton<MediaDetailsService>();
 builder.Services.AddSingleton<ActivityService>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<ActivityService>());

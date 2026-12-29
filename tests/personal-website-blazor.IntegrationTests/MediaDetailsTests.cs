@@ -2,13 +2,32 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Configuration;
 using personal_website_blazor.Services;
 using Xunit;
 
 namespace personal_website_blazor.IntegrationTests;
 
-public class MediaDetailsTests
+public class MediaDetailsTests : IDisposable
 {
+    private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory();
+    private readonly Clock _clock = new();
+
+    private sealed class Clock : TimeProvider
+    {
+        public DateTimeOffset Now = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        public override DateTimeOffset GetUtcNow() => Now;
+    }
+
+    private MediaDetailsCache Store(IMemoryCache memory, string? path = null)
+    {
+        var config = new ConfigurationBuilder().AddInMemoryCollection(
+            new Dictionary<string, string?> { ["Media:CachePath"] = path ?? _directory.FullName }).Build();
+        return new MediaDetailsCache(memory, _clock, config, NullLogger<MediaDetailsCache>.Instance);
+    }
+
+    public void Dispose() => _directory.Delete(recursive: true);
+
     private sealed class Api(params object[] responses) : HttpMessageHandler, IHttpClientFactory
     {
         public List<Uri> Requests { get; } = [];
@@ -36,7 +55,7 @@ public class MediaDetailsTests
         var entry = Assert.Single(DiaryParser.Parse("films", source));
         using var api = new Api(new { meta = new { imdb_id = "tt1234567", runtime = "98 min", genres = new[] { "Drama" } } });
         using var cache = new MemoryCache(new MemoryCacheOptions());
-        var service = new MediaDetailsService(api, cache, NullLogger<MediaDetailsService>.Instance);
+        var service = new MediaDetailsService(api, Store(cache));
         var details = await service.LookupAsync(entry);
         Assert.Equal("98 min", details?.Duration);
         Assert.Equal([("IMDb", "https://www.imdb.com/title/tt1234567/"), ("Letterboxd", "https://boxd.it/2")],
@@ -46,6 +65,9 @@ public class MediaDetailsTests
         Assert.Equal("3", entry.Rating);
         Assert.Same(details, await service.LookupAsync(entry));
         Assert.Equal("/meta/movie/tt1234567.json", Assert.Single(api.Requests).AbsolutePath);
+        using var restarted = new MemoryCache(new MemoryCacheOptions());
+        var second = new MediaDetailsService(api, Store(restarted));
+        Assert.Equal(details, await second.LookupAsync(entry));
         Assert.Null(await service.LookupAsync(entry with { ImdbId = null }));
         Assert.Single(api.Requests);
     }
@@ -56,7 +78,7 @@ public class MediaDetailsTests
         using var api = new Api(new { meta = new { imdb_id = "tt1234568" } },
             new { items = new[] { new { id = 1, name = "One" }, new { id = 2, name = "One" } } });
         using var cache = new MemoryCache(new MemoryCacheOptions());
-        var service = new MediaDetailsService(api, cache, NullLogger<MediaDetailsService>.Instance);
+        var service = new MediaDetailsService(api, Store(cache));
         var entry = new DiaryEntry("sample", new DateOnly(2026, 1, 1), "series", "Watched",
             "Example", null, null, "", "tt1234567");
         Assert.Null(await service.LookupAsync(entry));
@@ -80,7 +102,7 @@ public class MediaDetailsTests
         var game = new { name = "Hades", release_date = new { date = "Sep 17, 2020" }, header_image = image };
         using var api = new Api(new Dictionary<string, object> { ["1145360"] = new { data = game } });
         using var cache = new MemoryCache(new MemoryCacheOptions());
-        var service = new MediaDetailsService(api, cache, NullLogger<MediaDetailsService>.Instance);
+        var service = new MediaDetailsService(api, Store(cache));
         Assert.Equal(image, (await service.LookupAsync(entry))?.Image);
         Assert.Equal(url, entry.Url);
         Assert.Equal([("IGDB", url), ("Backloggd", "https://backloggd.com/u/sametc001/journal/")],
@@ -98,10 +120,145 @@ public class MediaDetailsTests
         using var api = new Api(new { items = new[] { new { name = "Example", id = 42 } } },
             new Dictionary<string, object> { ["42"] = new { data = game } });
         using var cache = new MemoryCache(new MemoryCacheOptions());
-        var service = new MediaDetailsService(api, cache, NullLogger<MediaDetailsService>.Instance);
+        var service = new MediaDetailsService(api, Store(cache));
         var result = await service.GameAsync($"Example ({year})", null);
         Assert.Equal(expected, result != null);
         Assert.Null(result?.Image);
         if (expected) Assert.Equal("Studio", result?.Credits);
+    }
+
+    private static readonly MediaDetails First = new(null, "98 min", "Drama", null, null);
+    private static readonly MediaDetails Updated = First with { Duration = "100 min" };
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);
+
+    [Fact]
+    public async Task ColdMissesShareOneFetchWithoutBlockingOtherKeys()
+    {
+        using var memory = new MemoryCache(new MemoryCacheOptions());
+        var store = Store(memory);
+        var release = new TaskCompletionSource<MediaDetails?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var requests = 0;
+        var visitors = Enumerable.Range(0, 50).Select(_ => store.GetAsync("movie/1", () =>
+        {
+            Interlocked.Increment(ref requests);
+            return release.Task;
+        })).ToArray();
+        Assert.Equal(Updated, await store.GetAsync("series/1", () => Task.FromResult<MediaDetails?>(Updated)).WaitAsync(Timeout));
+        release.SetResult(First);
+        Assert.All(await Task.WhenAll(visitors).WaitAsync(Timeout), value => Assert.Same(First, value));
+        Assert.Equal(1, requests);
+        Assert.Equal(2, _directory.GetFiles().Length);
+    }
+
+    [Fact]
+    public async Task WeekOldDiskHitReturnsImmediatelyAndRefreshesOnceForAllVisitors()
+    {
+        var key = "steam/../../Example/2020";
+        using (var original = new MemoryCache(new MemoryCacheOptions()))
+            await Store(original).GetAsync(key, () => Task.FromResult<MediaDetails?>(First));
+        Assert.Single(_directory.GetFiles("*.json"));
+
+        using var memory = new MemoryCache(new MemoryCacheOptions());
+        var store = Store(memory);
+        var requests = 0;
+        var release = new TaskCompletionSource<MediaDetails?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        Task<MediaDetails?> Fetch()
+        {
+            Interlocked.Increment(ref requests);
+            started.TrySetResult();
+            return release.Task;
+        }
+
+        _clock.Now += TimeSpan.FromDays(7) - TimeSpan.FromSeconds(1);
+        Assert.Equal(First, await store.GetAsync(key, Fetch).WaitAsync(Timeout));
+        Assert.Equal(0, requests);
+        _clock.Now += TimeSpan.FromSeconds(1);
+        using var afterRestart = new MemoryCache(new MemoryCacheOptions());
+        var stale = Store(afterRestart);
+        var hits = Enumerable.Range(0, 50).Select(_ => stale.GetAsync(key, Fetch));
+        Assert.All(await Task.WhenAll(hits).WaitAsync(Timeout), value => Assert.Equal(First, value));
+        await started.Task.WaitAsync(Timeout);
+        Assert.Equal(1, requests);
+        release.SetResult(Updated);
+        using var budget = new CancellationTokenSource(Timeout);
+        while (await stale.GetAsync(key, Fetch) != Updated)
+            await Task.Delay(10, budget.Token);
+
+        using var again = new MemoryCache(new MemoryCacheOptions());
+        Assert.Equal(Updated, await Store(again).GetAsync(key, Fetch));
+        Assert.Equal(1, requests);
+        Assert.Single(_directory.GetFiles());
+    }
+
+    [Fact]
+    public async Task FailuresBackOffAndExpiredDataIsNotServedForever()
+    {
+        using var memory = new MemoryCache(new MemoryCacheOptions());
+        var store = Store(memory);
+        const string key = "movie/2";
+        var requests = 0;
+        Task<MediaDetails?> Fail()
+        {
+            Interlocked.Increment(ref requests);
+            throw new HttpRequestException("Unavailable");
+        }
+
+        Assert.Null(await store.GetAsync(key, Fail));
+        _clock.Now += TimeSpan.FromMinutes(14);
+        Assert.Null(await store.GetAsync(key, Fail));
+        Assert.Equal(1, requests);
+        _clock.Now += TimeSpan.FromMinutes(1);
+        Assert.Equal(First, await store.GetAsync(key, () => Task.FromResult<MediaDetails?>(First)));
+        _clock.Now += TimeSpan.FromDays(30);
+        Assert.Null(await store.GetAsync(key, Fail));
+        Assert.Equal(2, requests);
+    }
+
+    [Fact]
+    public async Task FailedRefreshKeepsLastGoodCopyWithoutExtendingItsAge()
+    {
+        using var memory = new MemoryCache(new MemoryCacheOptions());
+        var store = Store(memory);
+        const string key = "movie/4";
+        await store.GetAsync(key, () => Task.FromResult<MediaDetails?>(First));
+        var file = Assert.Single(_directory.GetFiles()).FullName;
+        var original = await File.ReadAllTextAsync(file);
+        _clock.Now += TimeSpan.FromDays(10);
+        var failed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var requests = 0;
+        Task<MediaDetails?> Fail()
+        {
+            Interlocked.Increment(ref requests);
+            failed.TrySetResult();
+            return Task.FromResult<MediaDetails?>(null);
+        }
+
+        Assert.Equal(First, await store.GetAsync(key, Fail));
+        await failed.Task.WaitAsync(Timeout);
+        Assert.Equal(First, await store.GetAsync(key, Fail));
+        Assert.Equal(1, requests);
+        Assert.Equal(original, await File.ReadAllTextAsync(file));
+
+        using var restart = new MemoryCache(new MemoryCacheOptions());
+        _clock.Now += TimeSpan.FromDays(20);
+        Assert.Equal(Updated, await Store(restart).GetAsync(key, () => Task.FromResult<MediaDetails?>(Updated)));
+    }
+
+    [Fact]
+    public async Task UnreadableOrUnwritableDiskDoesNotBreakLookups()
+    {
+        const string key = "series/3";
+        using var first = new MemoryCache(new MemoryCacheOptions());
+        await Store(first).GetAsync(key, () => Task.FromResult<MediaDetails?>(First));
+        var path = Assert.Single(_directory.GetFiles()).FullName;
+        await File.WriteAllTextAsync(path, "{bad data");
+        using var second = new MemoryCache(new MemoryCacheOptions());
+        Assert.Equal(Updated, await Store(second).GetAsync(key, () => Task.FromResult<MediaDetails?>(Updated)));
+
+        using var third = new MemoryCache(new MemoryCacheOptions());
+        var unwritable = Store(third, path);
+        Assert.Same(First, await unwritable.GetAsync(key, () => Task.FromResult<MediaDetails?>(First)));
+        Assert.Same(First, await unwritable.GetAsync(key, () => Task.FromResult<MediaDetails?>(Updated)));
     }
 }

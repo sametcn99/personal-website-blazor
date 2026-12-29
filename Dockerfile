@@ -31,7 +31,7 @@ WORKDIR /app
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/* \
-    && install -d -o app -g app -m 0700 /app/data-protection-keys
+    && install -d -o app -g app -m 0700 /app/data-protection-keys /app/media-cache
 
 EXPOSE 8080
 
@@ -45,6 +45,7 @@ ENV ASPNETCORE_ENVIRONMENT=Production
 ENV ASPNETCORE_hostBuilder__reloadConfigOnChange=false
 ENV PORT=8080
 ENV TrustedProxies=coolify-proxy
+ENV Media__CachePath=/app/media-cache
 ENV DataProtection__KeysPath=/app/data-protection-keys
 
 USER app

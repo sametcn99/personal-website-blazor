@@ -1,15 +1,13 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using Microsoft.Extensions.Caching.Memory;
 
 namespace personal_website_blazor.Services;
 
 public sealed record MediaDetails(string? Image, string? Duration, string? Genres, string? Credits,
     string? Summary);
 
-public sealed class MediaDetailsService(IHttpClientFactory clients, IMemoryCache cache,
-    ILogger<MediaDetailsService> logger)
+public sealed class MediaDetailsService(IHttpClientFactory clients, MediaDetailsCache cache)
 {
     private static readonly Regex Imdb = new(@"^tt[0-9]{7,10}$");
 
@@ -70,22 +68,10 @@ public sealed class MediaDetailsService(IHttpClientFactory clients, IMemoryCache
     }
 
     private Task<MediaDetails?> CachedAsync(string key, Func<HttpClient, Task<MediaDetails?>> fetch) =>
-        cache.GetOrCreateAsync("activity-media/" + key, async item =>
+        cache.GetAsync(key, async () =>
         {
-            item.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(15);
-            try
-            {
-                using var client = clients.CreateClient("PublicMedia");
-                var result = await fetch(client);
-                if (result != null) item.AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(1);
-                return result;
-            }
-            catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException
-                or JsonException or FormatException or KeyNotFoundException or InvalidOperationException or IOException)
-            {
-                logger.LogDebug(ex, "Public media lookup unavailable");
-                return null;
-            }
+            using var client = clients.CreateClient("PublicMedia");
+            return await fetch(client);
         });
 
     private static async Task<JsonElement> ReadAsync(HttpClient client, string url)
