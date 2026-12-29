@@ -46,6 +46,7 @@ ENV ASPNETCORE_hostBuilder__reloadConfigOnChange=false
 ENV PORT=8080
 ENV TrustedProxies=coolify-proxy
 ENV Media__CachePath=/app/media-cache
+ENV Activity__CachePath=/app/media-cache/activity
 ENV DataProtection__KeysPath=/app/data-protection-keys
 
 USER app

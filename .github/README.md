@@ -90,6 +90,8 @@ GitHub API access is optional. Configure GitHub__Token through the platform secr
 
 Activity caches successful film, series and game metadata for seven days. Each process shares one lookup per key. The first request after a week triggers a background refresh and can use the old result until it is 30 days old. Failed lookups back off for 15 minutes in memory. Mount a dedicated named volume at `/app/media-cache` (writable by the app user) to preserve results across container replacements. Override `Media__CachePath` to relocate it. The cache stores metadata and image URLs. Browsers still load images from the original provider.
 
+The container stores the public Outline snapshots in a separate `activity` subdirectory of the same volume. Set `Activity__CachePath` separately if you move the volume. The diary, lists, Now and Life Updates keep their own 15-minute refresh interval.
+
 GET /health checks liveness. GET /health/ready checks the content index, profiles and web assets independently of GitHub. The PersonalWebsite meter tracks disconnects, rejected requests, publication count and repository snapshot age in seconds (-1 before the first success). ASP.NET Core provides request duration metrics.
 
 Use AllowedHosts for accepted host names and TrustedProxies for semicolon-separated IP addresses or DNS names of the immediate proxy. Only the last hop can forward the protocol and client IP. The container defaults to coolify-proxy. Restart it after a proxy address change. Public links use https://sametcc.me. The app runs as the app user. Keys require a writable /app/data-protection-keys directory. Without shared storage, replacing a container can invalidate open forms.
