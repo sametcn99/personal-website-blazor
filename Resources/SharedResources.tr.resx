@@ -298,6 +298,26 @@ Start at the entry page and follow a link that adds context to the question. The
   <data name="Lists_Backlog" xml:space="preserve"><value>Oynayacağım oyunlar</value></data>
   <data name="Lists_Wishlist" xml:space="preserve"><value>İstek listem</value></data>
   <data name="Lists_Search" xml:space="preserve"><value>Listede ara</value></data>
+  <data name="Lists_All" xml:space="preserve"><value>Tüm içerikler</value></data>
+  <data name="Lists_Layout" xml:space="preserve"><value>Görünüm</value></data>
+  <data name="Lists_Grid" xml:space="preserve"><value>Izgara görünümü</value></data>
+  <data name="Lists_Rows" xml:space="preserve"><value>Liste görünümü</value></data>
+  <data name="Lists_Genre" xml:space="preserve"><value>Türe göre filtrele</value></data>
+  <data name="Lists_Genres" xml:space="preserve"><value>Tüm türler</value></data>
+  <data name="Lists_Sort" xml:space="preserve"><value>Sıralama</value></data>
+  <data name="Lists_Default" xml:space="preserve"><value>Liste sırası</value></data>
+  <data name="Lists_TitleAsc" xml:space="preserve"><value>Ad · A–Z</value></data>
+  <data name="Lists_TitleDesc" xml:space="preserve"><value>Ad · Z–A</value></data>
+  <data name="Lists_Newest" xml:space="preserve"><value>En yeni yapımlar</value></data>
+  <data name="Lists_Oldest" xml:space="preserve"><value>En eski yapımlar</value></data>
+  <data name="Lists_Recent" xml:space="preserve"><value>Son eklenenler</value></data>
+  <data name="Lists_Earliest" xml:space="preserve"><value>İlk eklenenler</value></data>
+  <data name="Lists_Shortest" xml:space="preserve"><value>Önce en kısa</value></data>
+  <data name="Lists_Longest" xml:space="preserve"><value>Önce en uzun</value></data>
+  <data name="Lists_Added" xml:space="preserve"><value>Eklenme tarihi</value></data>
+  <data name="Lists_Rating" xml:space="preserve"><value>Puanım</value></data>
+  <data name="Lists_Loading" xml:space="preserve"><value>Ayrıntılar yükleniyor…</value></data>
+  <data name="Lists_Minutes" xml:space="preserve"><value>{0} dk</value></data>
   <data name="Lists_Open" xml:space="preserve"><value>{0} üzerinde aç</value></data>
   <data name="Lists_More" xml:space="preserve"><value>Daha fazla göster</value></data>
   <data name="Lists_Playing" xml:space="preserve"><value>Şu an oynadıklarım</value></data>

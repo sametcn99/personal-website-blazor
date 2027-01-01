@@ -9,7 +9,13 @@ namespace personal_website_blazor.Services;
 public enum ListKind { Watchlist, Backlog, Wishlist, Personal, Current }
 
 public sealed record ListEntry(string Title, string? Year, string? Url, string? ImdbId,
-    string? Info, DateOnly? Added, int? Rank, string? Rating);
+    string? Info, DateOnly? Added, int? Rank, string? Rating,
+    string? Synopsis = null, string? Genres = null, string? Country = null, int? Minutes = null,
+    string? Cast = null, string? Director = null)
+{
+    public string[] GenreNames() => Genres?.Split([',', '·'], StringSplitOptions.TrimEntries |
+        StringSplitOptions.RemoveEmptyEntries) ?? [];
+}
 
 public sealed record ArchiveList(string Category, ListKind Kind, string Name, string? Url, ListEntry[] Items);
 
@@ -88,7 +94,10 @@ public static class ArchiveListParser
                 entries.Add(new(name, year, url, id.Length > 0 ? id : null, info,
                     DateOnly.TryParseExact(Value("Added"), "yyyy-MM-dd", CultureInfo.InvariantCulture,
                         DateTimeStyles.None, out var date) ? date : null,
-                    int.TryParse(Value("Rank"), out var rank) ? rank : null, Value("Rating")?.Split(' ')[0]));
+                    int.TryParse(Value("Rank"), out var rank) ? rank : null, Value("Rating")?.Split(' ')[0],
+                    Value("Synopsis"), Value("Genres") ?? Value("Genre"), Value("Country") ?? Value("Origin"),
+                    int.TryParse(Value("Min"), out var minutes) && minutes > 0 ? minutes : null,
+                    Value("Cast"), Value("Director")));
             }
             yield return new(category, kind.Value, kind == ListKind.Personal ? heading : kind.Value.ToString(),
                 listUrl, entries.ToArray());

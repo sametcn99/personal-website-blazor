@@ -298,6 +298,26 @@ Start at the entry page and follow a link that adds context to the question. The
   <data name="Lists_Backlog" xml:space="preserve"><value>Backlog</value></data>
   <data name="Lists_Wishlist" xml:space="preserve"><value>Wishlist</value></data>
   <data name="Lists_Search" xml:space="preserve"><value>Search this list</value></data>
+  <data name="Lists_All" xml:space="preserve"><value>All titles</value></data>
+  <data name="Lists_Layout" xml:space="preserve"><value>Display mode</value></data>
+  <data name="Lists_Grid" xml:space="preserve"><value>Grid view</value></data>
+  <data name="Lists_Rows" xml:space="preserve"><value>List view</value></data>
+  <data name="Lists_Genre" xml:space="preserve"><value>Filter by genre</value></data>
+  <data name="Lists_Genres" xml:space="preserve"><value>All genres</value></data>
+  <data name="Lists_Sort" xml:space="preserve"><value>Sort by</value></data>
+  <data name="Lists_Default" xml:space="preserve"><value>List order</value></data>
+  <data name="Lists_TitleAsc" xml:space="preserve"><value>Title · A–Z</value></data>
+  <data name="Lists_TitleDesc" xml:space="preserve"><value>Title · Z–A</value></data>
+  <data name="Lists_Newest" xml:space="preserve"><value>Newest releases</value></data>
+  <data name="Lists_Oldest" xml:space="preserve"><value>Oldest releases</value></data>
+  <data name="Lists_Recent" xml:space="preserve"><value>Recently added</value></data>
+  <data name="Lists_Earliest" xml:space="preserve"><value>First added</value></data>
+  <data name="Lists_Shortest" xml:space="preserve"><value>Shortest first</value></data>
+  <data name="Lists_Longest" xml:space="preserve"><value>Longest first</value></data>
+  <data name="Lists_Added" xml:space="preserve"><value>Added</value></data>
+  <data name="Lists_Rating" xml:space="preserve"><value>My rating</value></data>
+  <data name="Lists_Loading" xml:space="preserve"><value>Loading details…</value></data>
+  <data name="Lists_Minutes" xml:space="preserve"><value>{0} min</value></data>
   <data name="Lists_Open" xml:space="preserve"><value>View on {0}</value></data>
   <data name="Lists_More" xml:space="preserve"><value>Show more</value></data>
   <data name="Lists_Playing" xml:space="preserve"><value>Currently playing</value></data>

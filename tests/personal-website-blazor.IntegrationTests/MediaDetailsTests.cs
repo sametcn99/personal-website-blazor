@@ -64,6 +64,8 @@ public class MediaDetailsTests : IDisposable
         Assert.Equal("A. Director", entry.Director);
         Assert.Equal("3", entry.Rating);
         Assert.Same(details, await service.LookupAsync(entry));
+        var watchlistItem = new ListEntry("Example", "2000", null, entry.ImdbId, null, null, null, null);
+        Assert.Same(details, await service.LookupAsync("films", watchlistItem));
         Assert.Equal("/meta/movie/tt1234567.json", Assert.Single(api.Requests).AbsolutePath);
         using var restarted = new MemoryCache(new MemoryCacheOptions());
         var second = new MediaDetailsService(api, Store(restarted));

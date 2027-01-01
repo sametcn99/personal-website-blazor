@@ -1,0 +1,83 @@
+@using personal_website_blazor.Services
+@inject IStringLocalizer<SharedResources> L
+@inject MediaDetailsService Media
+@inject IJSRuntime JS
+
+<dialog @ref="_dialog" aria-labelledby="list-detail-title" closedby="any">
+    <div class="sheet">
+        <form method="dialog">
+            <button type="submit" class="icon-button" aria-label="@L["Nav_Close"]" autofocus><AppIcon Name="close" /></button>
+        </form>
+        <div class="poster">
+            <ListArtwork Item="Item" Category="@Category" />
+        </div>
+        <div class="heading">
+            <small>@L["Diary_Type_" + Category]</small>
+            <h2 id="list-detail-title" dir="auto">@Item.Title</h2>
+            <div class="facts">@string.Join(" · ", new[] { Item.Year, Duration, Item.Country }.Where(s => !string.IsNullOrWhiteSpace(s)))</div>
+            <div>@(Item.Genres ?? _extra?.Genres)</div>
+        </div>
+        <div class="body" aria-live="polite">
+            @if ((Item.Synopsis ?? _extra?.Summary) is { Length: > 0 } synopsis)
+            {
+                <p lang="en">@synopsis</p>
+            }
+            <dl>
+                @if (Item.Director is { } director)
+                {
+                    <dt>@L["Diary_Director"]</dt><dd>@director</dd>
+                }
+                @if (Credits is { Length: > 0 } credits)
+                {
+                    <dt>@L[Category == "games" ? "Diary_Studio" : "Diary_Cast"]</dt><dd>@credits</dd>
+                }
+                @if (Item.Added is { } added)
+                {
+                    <dt>@L["Lists_Added"]</dt><dd>@added.ToString("D")</dd>
+                }
+                @if (Item.Rating is { } rating)
+                {
+                    <dt>@L["Lists_Rating"]</dt><dd>★ @rating / 5</dd>
+                }
+            </dl>
+            @if (_loading)
+            {
+                <small role="status">@L["Lists_Loading"]</small>
+            }
+            else if (_extra == null && Item.Synopsis == null && Credits == null)
+            {
+                <small>@L["Diary_NoDetails"]</small>
+            }
+            @if (Item.Url != null)
+            {
+                <a href="@Item.Url" target="_blank" rel="noopener noreferrer">@L["Lists_Open", SourceName] <AppIcon Name="external-link" /></a>
+            }
+        </div>
+    </div>
+</dialog>
+
+@code {
+    [Parameter, EditorRequired] public ListEntry Item { get; set; } = default!;
+    [Parameter, EditorRequired] public string Category { get; set; } = "";
+    [Parameter, EditorRequired] public string SourceName { get; set; } = "";
+    private ElementReference _dialog;
+    private MediaDetails? _extra;
+    private bool _loading;
+    private string? Duration => Item.Minutes is int minutes ? L["Lists_Minutes", minutes].Value : _extra?.Duration;
+    private string? Credits => Item.Cast ?? (Category == "games" && Item.Info != Item.Genres ? Item.Info : null) ?? _extra?.Credits;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Item.Synopsis != null && Item.Cast != null && Item.Minutes != null && Item.Genres != null) return;
+        _loading = true;
+        try { _extra = await Media.LookupAsync(Category, Item); }
+        finally { _loading = false; }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await using var dom = await JS.InvokeAsync<IJSObjectReference>("import", $"/{Assets["dist/js/dom.min.js"].TrimStart('/')}");
+        await dom.InvokeVoidAsync("openListDetails", _dialog);
+    }
+}

@@ -182,3 +182,11 @@ export const shareCurrentPage = async (title, text) => {
     return "failed"
   }
 }
+
+export const openListDetails = (dialog) => {
+  if (!dialog?.isConnected) return
+  dialog.showModal()
+  dialog.onclick = event => {
+    if (event.target === dialog) dialog.close()
+  }
+}

@@ -7,11 +7,18 @@
 }
 else
 {
-    var selected = _choices[_index];
-    var results = selected.Items.Where(Matches).ToArray();
-    var source = Source(selected);
+    var selected = _index < 0 ? null : _choices[_index];
+    var name = selected == null ? L["Lists_All"].Value : Name(selected);
+    var results = ArchiveListQuery.Apply(_items, _query, _year, _genre, _order);
+    var count = results.Length == _items.Length ? $"{results.Length}" : $"{results.Length} / {_items.Length}";
     <div class="library">
         <nav aria-label="@L["Lists_Choose"]">
+            @if (!Personal)
+            {
+                <button class="all" type="button" aria-pressed="@Pressed(selected == null)" @onclick="() => Choose(-1)">
+                    @L["Lists_All"] <span>@Total</span>
+                </button>
+            }
             @foreach (var category in ActivityService.Sources)
             {
                 var choices = _choices.Where(list => list.Category == category.Category).ToArray();
@@ -20,7 +27,7 @@ else
                     <h2><AppIcon Name="@platform.ToLowerInvariant()" /> @platform</h2>
                     @foreach (var list in choices)
                     {
-                        <button type="button" aria-pressed="@(list == selected ? "true" : "false")"
+                        <button type="button" aria-pressed="@Pressed(list == selected)"
                                 @onclick="() => Choose(Array.IndexOf(_choices, list))">
                             @Name(list) <span>@list.Items.Length</span>
                         </button>
@@ -33,7 +40,11 @@ else
             }
         </nav>
         <div class="collection">
-            <select aria-label="@L["Lists_Choose"]" value="@_index" @onchange="e => Choose(int.Parse(e.Value!.ToString()!))">
+            <select class="choose" aria-label="@L["Lists_Choose"]" @bind="_index" @bind:after="LoadList">
+                @if (!Personal)
+                {
+                    <option value="-1">@L["Lists_All"] (@Total)</option>
+                }
                 @for (var i = 0; i < _choices.Length; i++)
                 {
                     var list = _choices[i];
@@ -42,45 +53,88 @@ else
             </select>
             <header>
                 <div>
-                    <h2>@Name(selected) <span>@selected.Items.Length</span></h2>
-                    @if (source != null)
+                    <h2>@name <span role="status">@count</span></h2>
+                    @if (selected != null && Source(selected) is { } source)
                     {
                         <a class="source" href="@source" target="_blank" rel="noopener noreferrer">@L["Lists_Open", Platform(selected.Category)] ↗</a>
                     }
                 </div>
-                @if (selected.Items.Length > 0)
-                {
+                <div class="layout" role="group" aria-label="@L["Lists_Layout"]">
+                    <button type="button" aria-pressed="@Pressed(!_rows)" title="@L["Lists_Grid"]" aria-label="@L["Lists_Grid"]"
+                            @onclick="() => _rows = false"><AppIcon Name="grid" /></button>
+                    <button type="button" aria-pressed="@Pressed(_rows)" title="@L["Lists_Rows"]" aria-label="@L["Lists_Rows"]"
+                            @onclick="() => _rows = true"><AppIcon Name="list" /></button>
+                </div>
+            </header>
+            @if (_items.Length > 0)
+            {
+                <div class="tools">
                     <label>
                         <AppIcon Name="search" />
                         <input type="search" placeholder="@L["Lists_Search"]" aria-label="@L["Lists_Search"]"
                                @bind="_query" @bind:event="oninput" @bind:after="ResetLimit" />
                     </label>
+                    @if (_genres.Length > 0)
+                    {
+                        <select aria-label="@L["Lists_Genre"]" @bind="_genre" @bind:after="ResetLimit">
+                            <option value="">@L["Lists_Genres"]</option>
+                            @foreach (var genre in _genres) { <option value="@genre">@genre</option> }
+                        </select>
+                    }
+                    @if (_years.Length > 0)
+                    {
+                        <select aria-label="@L["Diary_Year"]" @bind="_year" @bind:after="ResetLimit">
+                            <option value="">@L["Diary_Years"]</option>
+                            @foreach (var year in _years) { <option value="@year">@year</option> }
+                        </select>
+                    }
+                    <select aria-label="@L["Lists_Sort"]" @bind="_order" @bind:after="ResetLimit">
+                        @foreach (var order in _orders) { <option value="@order">@L["Lists_" + order]</option> }
+                    </select>
+                </div>
+                @if (_query.Length > 0 || !string.IsNullOrEmpty(_genre) || !string.IsNullOrEmpty(_year) || _order != ListOrder.Default)
+                {
+                    <button type="button" class="reset" @onclick="Reset"><AppIcon Name="close" />@L["Diary_Reset"]</button>
                 }
-            </header>
+            }
             @if (results.Length == 0)
             {
-                <p class="notice" role="status">@L[selected.Items.Length == 0 ? "Lists_Empty" : "Diary_NoMatch"]</p>
-                @if (_query.Length > 0)
-                {
-                    <button type="button" class="more" @onclick="() => Choose(_index)">@L["Diary_Reset"]</button>
-                }
+                <p class="notice" role="status">@L[_items.Length == 0 ? "Lists_Empty" : "Diary_NoMatch"]</p>
             }
             else
             {
-                <ol class="posters" aria-label="@Name(selected)">
-                    @foreach (var item in results.Take(_limit))
+                <ol class="posters @(_rows ? "rows" : null)" aria-label="@name">
+                    @foreach (var result in results.Take(_limit))
                     {
-                        <li @key="item">
-                            <a href="@item.Url" target="_blank" rel="noopener noreferrer">
-                                <ListArtwork Item="item" Category="@selected.Category" />
-                                <strong>@item.Title</strong>
-                                <span class="meta">
-                                    @if (item.Rank is int rank) { <b>#@rank</b> }
-                                    @item.Year
-                                    @if (item.Rating is { } rating) { <em>★ @rating</em> }
+                        var item = result.Entry;
+                        var category = result.List.Category;
+                        <li @key="result">
+                            <button class="entry" type="button" aria-haspopup="dialog" @onclick="() => Open(result)">
+                                <ListArtwork Item="item" Category="@category" />
+                                <span class="copy">
+                                    <strong dir="auto">@item.Title</strong>
+                                    <span class="meta">
+                                        @if (item.Rank is int rank) { <b>#@rank</b> }
+                                        @if (selected == null) { <AppIcon Name="@(category switch { "games" => "gamepad", "series" => "tv", _ => "film" })" Decorative="false" Title="@L["Diary_Type_" + category]" /> }
+                                        @item.Year
+                                        @if (item.Minutes is int minutes) { <span>@L["Lists_Minutes", minutes]</span> }
+                                        @if (item.Rating is { } rating) { <em>★ @rating</em> }
+                                    </span>
+                                    @if (!string.IsNullOrEmpty(item.Info)) { <small>@item.Info</small> }
                                 </span>
-                                @if (!string.IsNullOrEmpty(item.Info)) { <small>@item.Info</small> }
-                            </a>
+                                @if (_rows)
+                                {
+                                    @if (item.Genres != item.Info) { <small class="genres">@item.Genres</small> }
+                                    @if (item.Added is { } added) { <time title="@L["Lists_Added"]">@added.ToString("d")</time> }
+                                }
+                            </button>
+                            @if (item.Url is { } url)
+                            {
+                                <a class="external" href="@url" target="_blank" rel="noopener noreferrer"
+                                   title="@L["Lists_Open", SourceName(item, category)]" aria-label="@L["Lists_Open", SourceName(item, category)] · @item.Title">
+                                    <AppIcon Name="external-link" />
+                                </a>
+                            }
                         </li>
                     }
                 </ol>
@@ -93,6 +147,11 @@ else
             }
         </div>
     </div>
+    @if (_detail is { } detail)
+    {
+        <ListDetails @key="_visit" Item="detail.Entry" Category="@detail.List.Category"
+                     SourceName="@SourceName(detail.Entry, detail.List.Category)" />
+    }
 }
 
 @code {
@@ -101,27 +160,75 @@ else
 
     private const int PageSize = 15;
     private ArchiveList[] _choices = [];
-    private int _index;
-    private int _limit = PageSize;
+    private LibraryItem[] _items = [];
+    private LibraryItem? _detail;
+    private int _visit;
+    private string[] _years = [], _genres = [];
+    private ListOrder[] _orders = [];
+    private int _index, _limit;
+    private bool _rows;
     private string _query = "";
+    private string? _year, _genre;
+    private ListOrder _order;
+    private int Total => _choices.Sum(l => l.Items.Length);
+    private static string Pressed(bool value) => value ? "true" : "false";
 
     protected override void OnParametersSet()
     {
-        _choices = Lists.Where(l => Personal ? l.Kind == ListKind.Personal
+        var choices = Lists.Where(l => Personal ? l.Kind == ListKind.Personal
             : l.Kind is ListKind.Watchlist or ListKind.Backlog or ListKind.Wishlist).ToArray();
-        if (_index >= _choices.Length) Choose(0);
+        if (_choices.SequenceEqual(choices)) return;
+        _choices = choices;
+        if (choices.Length > 0) Choose(Personal ? 0 : -1);
+    }
+
+    // Each visit mounts a fresh native dialog, including when reopening the same title.
+    private void Open(LibraryItem item)
+    {
+        _detail = item;
+        _visit++;
     }
 
     private void Choose(int index)
     {
         _index = index;
+        LoadList();
+    }
+
+    private void LoadList()
+    {
+        ArchiveList[] lists = _index < 0 ? _choices : [_choices[_index]];
+        _items = lists.SelectMany(l => l.Items.Select(item => new LibraryItem(l, item))).ToArray();
+        _years = _items.Select(i => i.Entry.Year).OfType<string>().Distinct().OrderDescending().ToArray();
+        _genres = _items.SelectMany(i => i.Entry.GenreNames()).Distinct(StringComparer.OrdinalIgnoreCase).Order().ToArray();
+        var dated = _items.Any(i => i.Entry.Added != null);
+        var timed = _items.Any(i => i.Entry.Minutes != null);
+        _orders = Enum.GetValues<ListOrder>().Where(order => order switch
+        {
+            ListOrder.Recent or ListOrder.Earliest => dated,
+            ListOrder.Shortest or ListOrder.Longest => timed,
+            ListOrder.Newest or ListOrder.Oldest => _years.Length > 0,
+            _ => true
+        }).ToArray();
+        Reset();
+    }
+
+    private void Reset()
+    {
         _query = "";
+        _year = _genre = null;
+        _order = ListOrder.Default;
         ResetLimit();
     }
 
-    private void ResetLimit() => _limit = PageSize;
-    private bool Matches(ListEntry item) => new[] { item.Title, item.Info, item.Year }
-        .Any(value => value?.Contains(_query.Trim(), StringComparison.OrdinalIgnoreCase) == true);
+    private void ResetLimit()
+    {
+        _detail = null;
+        _limit = PageSize;
+    }
+
+    private static string SourceName(ListEntry item, string category) =>
+        category == "games" ? "IGDB" : item.ImdbId != null ? "IMDb" : "Letterboxd";
 
     private string Name(ArchiveList list) => list.Kind == ListKind.Personal ? list.Name
         : L["Lists_" + (list.Kind == ListKind.Watchlist ? list.Category : list.Kind.ToString())].Value;

@@ -24,8 +24,7 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender || Category != "games") return;
-        var title = Item.Year == null ? Item.Title : $"{Item.Title} ({Item.Year})";
-        _game = await Media.GameAsync(title, Item.Url);
+        _game = await Media.LookupAsync(Category, Item);
         if (_game != null) StateHasChanged();
     }
 }

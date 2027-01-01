@@ -17,17 +17,23 @@ public sealed class MediaDetailsService(IHttpClientFactory clients, MediaDetails
         id != null && Imdb.IsMatch(id)
             ? $"https://images.metahub.space/poster/small/{id}/img" : null;
 
-    public Task<MediaDetails?> LookupAsync(DiaryEntry entry)
+    public Task<MediaDetails?> LookupAsync(DiaryEntry entry) => entry.Category == "games"
+        ? GameAsync(entry.Title, entry.Url) : ScreenAsync(entry.Category, entry.ImdbId);
+
+    public Task<MediaDetails?> LookupAsync(string category, ListEntry item) => category == "games"
+        ? GameAsync(item.Year == null ? item.Title : $"{item.Title} ({item.Year})", item.Url)
+        : ScreenAsync(category, item.ImdbId);
+
+    private Task<MediaDetails?> ScreenAsync(string category, string? imdbId)
     {
-        if (entry.Category == "games") return GameAsync(entry.Title, entry.Url);
-        if (entry.ImdbId is not { } id || !Imdb.IsMatch(id)) return Task.FromResult<MediaDetails?>(null);
-        var type = entry.Category == "series" ? "series" : "movie";
+        if (imdbId is not { } id || !Imdb.IsMatch(id)) return Task.FromResult<MediaDetails?>(null);
+        var type = category == "series" ? "series" : "movie";
         return CachedAsync($"{type}/{id}", async client =>
         {
             var json = await ReadAsync(client, $"https://v3-cinemeta.strem.io/meta/{type}/{id}.json");
             var meta = json.GetProperty("meta");
             if (Text(meta, "imdb_id") != id) return null;
-            return new MediaDetails(Poster(entry), Text(meta, "runtime"), Join(meta, "genres"),
+            return new MediaDetails(PosterFor(id), Text(meta, "runtime"), Join(meta, "genres"),
                 Join(meta, "cast"), Text(meta, "description"));
         });
     }

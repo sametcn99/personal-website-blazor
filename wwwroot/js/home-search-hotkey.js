@@ -15,7 +15,8 @@ export const register = (dotNetRef) => {
   keydownHandler = (event) => {
     if (event.defaultPrevented || isEditableTarget(event.target) || event.target?.closest?.(".sloppy-bird-game")) return
 
-    // Keep Escape and other keys with the open popover.
+    // Let native dialogs and popovers handle their own keys.
+    if (event.target?.closest?.("dialog[open]:not(#archive-search-dialog)")) return
     if ("popover" in HTMLElement.prototype && document.querySelector(":popover-open")) return
 
     const isCharacter = event.key.length === 1 && event.key !== " " && !event.ctrlKey && !event.metaKey && !event.altKey
